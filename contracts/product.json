@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "product.json",
+  "title": "Product",
+  "description": "鞋型（漏斗计数单位）。字段级 provenance：性能评级必须 expert_assessment。",
+  "type": "object",
+  "required": [
+    "product_id",
+    "brand",
+    "model",
+    "court_type",
+    "dusty_court_traction",
+    "outsole_durability",
+    "lateral_stability",
+    "torsion_support",
+    "breakin_sessions_required",
+    "ankle_brace_compatible",
+    "fit_width_bias",
+    "attribute_provenance"
+  ],
+  "properties": {
+    "product_id": { "type": "string" },
+    "brand": { "type": "string" },
+    "model": { "type": "string" },
+    "generation": { "type": ["string", "null"] },
+    "signature_line": { "type": ["string", "null"], "description": "签名球星线，如 LeBron/Curry/Wade；无则 null" },
+    "name_usage_note": {
+      "type": "string",
+      "default": "名称仅用于商品识别，不表示合作或背书"
+    },
+    "position_tags": { "type": "array", "items": { "type": "string", "enum": ["guard", "wing", "big", "all"] } },
+    "play_style_tags": { "type": "array", "items": { "type": "string" } },
+    "weight_class": { "type": "string", "enum": ["light", "medium", "heavy"] },
+    "court_type": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["indoor", "outdoor_concrete", "outdoor_plastic", "all"] },
+      "minItems": 1
+    },
+    "dusty_court_traction": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "outsole_durability": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "lateral_stability": { "type": "string", "enum": ["high", "medium", "low", "unknown"] },
+    "heel_lockdown": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "torsion_support": { "type": "boolean" },
+    "outrigger": { "type": "boolean", "description": "防侧翻外延" },
+    "cushion_setup": { "type": ["string", "null"], "description": "官方科技名（official_snapshot）" },
+    "cushion_feel": { "type": "string", "enum": ["soft", "balanced", "firm", "unknown"] },
+    "cushion_level": { "type": "string", "enum": ["high", "medium", "low", "unknown"] },
+    "breakin_sessions_required": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "ankle_brace_compatible": { "type": "boolean" },
+    "instep_pressure_risk": { "type": "string", "enum": ["high", "medium", "low", "unknown"] },
+    "fit_length_bias": { "type": "string", "enum": ["long", "true", "short", "unknown"] },
+    "fit_width_bias": { "type": "string", "enum": ["wide", "true", "narrow", "unknown"] },
+    "sock_thickness_bias": { "type": "string", "enum": ["thick", "thin", "any", "unknown"] },
+    "weight_grams": { "type": ["integer", "null"] },
+    "upper_material": { "type": ["string", "null"] },
+    "ventilation_rep": { "type": "string", "enum": ["good", "average", "poor", "unknown"], "description": "真实口碑透气性（非官方宣传）" },
+    "durability_risks": { "type": "array", "items": { "type": "string" } },
+    "real_review_themes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "快照采集时人工浏览真实评价记录的主题词（不抄原文）。深采 7 双必须 ≥3 条"
+    },
+    "attribute_provenance": {
+      "type": "object",
+      "description": "关键字段的 provenance 标注，key 为字段名",
+      "additionalProperties": { "$ref": "provenance.json" }
+    },
+    "msrp_cny": { "type": ["integer", "null"], "description": "官方发售价（快照）" },
+    "snapshot_urls": { "type": "array", "items": { "type": "string" } },
+    "narrative_role": {
+      "type": "string",
+      "enum": [
+        "hero_main",
+        "hero_easy",
+        "hero_star",
+        "reject_indoor_flagship",
+        "reject_star",
+        "reject_clearance",
+        "reject_oos",
+        "budget_sub",
+        "s9_backup",
+        "filler"
+      ],
+      "description": "叙事角色（数据深度分层依据）"
+    }
+  },
+  "additionalProperties": false
+}

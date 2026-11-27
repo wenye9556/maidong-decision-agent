@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "product_sku.json",
+  "title": "ProductSku",
+  "description": "SKU = 鞋型 × 配色 × 渠道。交易字段全部带快照元数据。",
+  "type": "object",
+  "required": [
+    "sku_id",
+    "product_id",
+    "colorway",
+    "platform",
+    "channel_type",
+    "list_price",
+    "final_price",
+    "stock_by_size",
+    "shipping_days",
+    "return_policy",
+    "captured_at"
+  ],
+  "properties": {
+    "sku_id": { "type": "string" },
+    "product_id": { "type": "string" },
+    "colorway": { "type": "string" },
+    "colorway_hex": { "type": ["array", "null"], "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "配色色块（衣橱搭配 swatch 用）" },
+    "platform": { "type": "string", "enum": ["taobao", "tmall", "jd", "dewu", "shihuo", "official"] },
+    "channel_type": { "type": "string", "enum": ["brand_flagship", "platform_self", "authorized_dealer", "personal_seller"] },
+    "msrp": { "type": ["integer", "null"] },
+    "list_price": { "type": "integer", "minimum": 0 },
+    "coupon_rule_ids": { "type": "array", "items": { "type": "string" } },
+    "final_price": { "type": "integer", "minimum": 0, "description": "用尽全部适用券后的理论最低到手价（校验器第 18 条）" },
+    "coupon_eligibility": {
+      "type": "string",
+      "enum": ["verified", "unverified", "none"],
+      "description": "券资格核验状态；unverified 时前端展示『条件到手价』"
+    },
+    "price_conditions": { "type": ["string", "null"], "description": "到手价条件说明，如『需加入店铺会员领券』" },
+    "stock_by_size": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 },
+      "description": "key 为欧码字符串如 \"42.5\""
+    },
+    "shipping_days": { "type": "integer", "minimum": 0 },
+    "shipping_fee": { "type": "integer", "minimum": 0, "default": 0 },
+    "return_policy": {
+      "type": "object",
+      "required": ["days", "indoor_tryon_only", "free_return_shipping"],
+      "properties": {
+        "days": { "type": "integer" },
+        "indoor_tryon_only": { "type": "boolean" },
+        "free_return_shipping": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "captured_at": { "type": "string", "description": "快照采集日期 ISO 格式" },
+    "source_url": { "type": ["string", "null"] },
+    "region": { "type": "string", "default": "cn" },
+    "provenance": { "$ref": "provenance.json" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "requirement_profile.json",
+  "title": "RequirementProfile",
+  "description": "LLM 需求画像（10 组维度，每字段带 confidence/evidence_quote/source/user_edited）",
+  "type": "object",
+  "required": ["fields", "overall_confidence", "source_input"],
+  "properties": {
+    "fields": {
+      "type": "object",
+      "required": [
+        "scene_intensity",
+        "position",
+        "price_sensitivity",
+        "aesthetics_pull",
+        "performance_focus",
+        "body_condition",
+        "time_pressure",
+        "emotional_driver",
+        "buy_motive",
+        "experience_level"
+      ],
+      "properties": {
+        "scene_intensity": { "$ref": "#/definitions/profileField" },
+        "position": { "$ref": "#/definitions/profileField" },
+        "price_sensitivity": { "$ref": "#/definitions/profileField" },
+        "aesthetics_pull": { "$ref": "#/definitions/profileField" },
+        "performance_focus": { "$ref": "#/definitions/profileFieldList" },
+        "body_condition": { "$ref": "#/definitions/profileFieldList" },
+        "time_pressure": { "$ref": "#/definitions/profileField" },
+        "emotional_driver": { "$ref": "#/definitions/profileField" },
+        "buy_motive": { "$ref": "#/definitions/profileField" },
+        "experience_level": { "$ref": "#/definitions/profileField" }
+      },
+      "additionalProperties": false
+    },
+    "overall_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "source_input": { "type": "string", "description": "用户原始输入句" },
+    "fallback_used": { "type": "boolean", "default": false, "description": "LLM 失败时关键词规则解析回退" },
+    "weight_prior": {
+      "type": "string",
+      "enum": ["casual", "regular", "amateur_match", "budget_first"],
+      "description": "确定性映射后落位的先验档位（仅作基线，非分类）"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "profileField": {
+      "type": "object",
+      "required": ["value", "confidence", "source"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence_quote": { "type": ["string", "null"], "description": "原句证据" },
+        "source": { "type": "string", "enum": ["llm_extract", "rule_fallback", "user_edit", "default_prior"] },
+        "user_edited": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    },
+    "profileFieldList": {
+      "type": "object",
+      "required": ["value", "confidence", "source"],
+      "properties": {
+        "value": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence_quote": { "type": ["string", "null"] },
+        "source": { "type": "string", "enum": ["llm_extract", "rule_fallback", "user_edit", "default_prior"] },
+        "user_edited": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    }
+  }
+}

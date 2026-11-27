@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "provenance.json",
+  "title": "Provenance",
+  "description": "字段级来源标注六类（v1.2）。任何进入证据链的数据必须携带。",
+  "type": "string",
+  "enum": [
+    "official_snapshot",
+    "manual_snapshot",
+    "synthetic_review",
+    "expert_assessment",
+    "derived_rule",
+    "user_input"
+  ],
+  "x-labels": {
+    "official_snapshot": "官方快照",
+    "manual_snapshot": "人工快照",
+    "synthetic_review": "模拟评价",
+    "expert_assessment": "人工研判",
+    "derived_rule": "规则计算",
+    "user_input": "用户输入"
+  }
+}

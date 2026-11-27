@@ -1,0 +1,247 @@
+"""LLM 服务：四职责（需求画像+约束抽取/追问/解释/报告）。
+
+边界铁律：
+- LLM 只做理解与表达；过滤、评分、价格判断全部由确定性引擎完成
+- 抽取输出必须过 schema/枚举校验，失败回退关键词规则解析
+- 解释输出为结构化 claims，后端校验 evidence_id 存在性+字段映射+极性，失败剥离回退模板
+- 两次调用限时：抽取 2.5s、解释 4.0s
+"""
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+from .config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT_EXTRACT, LLM_TIMEOUT_EXPLAIN
+
+# ---------- 抽取 ----------
+
+EXTRACT_ENUMS = {
+    "scene_intensity": {"casual", "regular", "amateur_match", "league", None},
+    "position": {"guard", "wing", "big", "unknown", None},
+    "price_sensitivity": {"low", "medium", "high", None},
+    "aesthetics_pull": {"none", "mild", "strong", None},
+    "time_pressure": {"deadline", "flexible", None},
+    "emotional_driver": {"none", "star_fan", "impulse_new", None},
+    "buy_motive": {"self", "gift", "impulse_star", "collection", None},
+    "experience_level": {"novice", "casual", "veteran", None},
+}
+
+EXTRACT_SYSTEM_PROMPT = """你是购物需求理解器。从用户的非标准需求描述中抽取结构化画像。
+只输出 JSON，不要输出任何其他文字。每个字段给出 confidence(0-1) 与 evidence_quote（原句中的证据片段，无则 null）。
+禁止输出医疗建议相关字段。拿不准的字段 value 给 null。
+
+输出 schema：
+{
+  "scene_intensity": {"value": "casual|regular|amateur_match|league|null", "confidence": 0-1, "evidence_quote": "..."},
+  "position": {"value": "guard|wing|big|unknown|null", ...},
+  "price_sensitivity": {"value": "low|medium|high|null", ...},
+  "aesthetics_pull": {"value": "none|mild|strong|null", ...},
+  "performance_focus": {"value": ["court_grip","durability","cushion","ankle_support","lightweight","ventilation"], ...},
+  "body_condition": {"value": ["weight_heavy","wide_foot","narrow_foot","ankle_injury","knee_issue","flat_foot"], ...},
+  "time_pressure": {"value": "deadline|flexible|null", ...},
+  "emotional_driver": {"value": "none|star_fan|impulse_new|null", ...},
+  "buy_motive": {"value": "self|gift|impulse_star|collection|null", ...},
+  "experience_level": {"value": "novice|casual|veteran|null", ...},
+  "hard_constraints": {
+    "budget": number|null,
+    "court": "indoor|outdoor_concrete|outdoor_plastic|null",
+    "deadline_days": number|null,
+    "brace_required": true|false|null,
+    "star_player": string|null,
+    "size_hint": string|null
+  }
+}"""
+
+
+def validate_extraction(data: dict) -> bool:
+    """枚举与结构校验。"""
+    if not isinstance(data, dict):
+        return False
+    for field, allowed in EXTRACT_ENUMS.items():
+        node = data.get(field)
+        if not isinstance(node, dict):
+            return False
+        if node.get("value") not in allowed:
+            return False
+        conf = node.get("confidence")
+        if not isinstance(conf, (int, float)) or not (0 <= conf <= 1):
+            return False
+    for list_field in ("performance_focus", "body_condition"):
+        node = data.get(list_field)
+        if not isinstance(node, dict) or not isinstance(node.get("value"), list):
+            return False
+    if not isinstance(data.get("hard_constraints"), dict):
+        return False
+    return True
+
+
+def rule_based_fallback(user_input: str) -> dict:
+    """LLM 失败时的关键词规则解析回退（低置信标注）。"""
+    def field(value, quote=None):
+        return {"value": value, "confidence": 0.45, "evidence_quote": quote, "source": "rule_fallback", "user_edited": False}
+
+    def listfield(values, quote=None):
+        return {"value": values, "confidence": 0.45, "evidence_quote": quote, "source": "rule_fallback", "user_edited": False}
+
+    scene = None
+    if re.search(r"联赛|比赛|对抗", user_input):
+        scene = "amateur_match"
+    elif re.search(r"随便|养生|娱乐", user_input):
+        scene = "casual"
+    elif re.search(r"训练|常打", user_input):
+        scene = "regular"
+
+    focus = []
+    if re.search(r"水泥|外场|室外", user_input):
+        focus += ["durability", "court_grip"]
+    if re.search(r"缓震|膝盖", user_input):
+        focus.append("cushion")
+    if re.search(r"踝|崴", user_input):
+        focus.append("ankle_support")
+
+    body = []
+    if re.search(r"踝|崴", user_input):
+        body.append("ankle_injury")
+    if re.search(r"宽脚|脚宽", user_input):
+        body.append("wide_foot")
+
+    budget = None
+    m = re.search(r"预算\s*(\d+)", user_input)
+    if m:
+        budget = int(m.group(1))
+
+    return {
+        "fields": {
+            "scene_intensity": field(scene),
+            "position": field(None),
+            "price_sensitivity": field("high" if budget and budget < 600 else None),
+            "aesthetics_pull": field("strong" if re.search(r"帅|颜值|好看|配色", user_input) else None),
+            "performance_focus": listfield(focus),
+            "body_condition": listfield(body),
+            "time_pressure": field("deadline" if re.search(r"下周|明天|周末|周六|周日", user_input) else None),
+            "emotional_driver": field("star_fan" if re.search(r"詹姆斯|库里|科比|韦德|哈登|杜兰特|欧文|约基奇", user_input) else None),
+            "buy_motive": field("gift" if re.search(r"送|给.*买", user_input) else "self"),
+            "experience_level": field(None),
+        },
+        "overall_confidence": 0.45,
+        "source_input": user_input,
+        "fallback_used": True,
+        "weight_prior": "amateur_match" if scene == "amateur_match" else "regular",
+        "hard_constraints": {
+            "budget": budget,
+            "court": "outdoor_concrete" if re.search(r"水泥", user_input) else None,
+            "deadline_days": 6 if re.search(r"下周", user_input) else None,
+            "brace_required": True if re.search(r"护踝", user_input) else None,
+            "star_player": None,
+            "size_hint": None,
+        },
+    }
+
+
+def normalize_llm_extraction(raw: dict, user_input: str) -> dict:
+    """LLM 抽取结果 → RequirementProfile 形状。"""
+    def norm(node, src="llm_extract"):
+        return {
+            "value": node.get("value"),
+            "confidence": node.get("confidence", 0.5),
+            "evidence_quote": node.get("evidence_quote"),
+            "source": src,
+            "user_edited": False,
+        }
+
+    fields = {}
+    for name in (
+        "scene_intensity", "position", "price_sensitivity", "aesthetics_pull",
+        "performance_focus", "body_condition", "time_pressure",
+        "emotional_driver", "buy_motive", "experience_level",
+    ):
+        fields[name] = norm(raw.get(name, {}))
+
+    scene = fields["scene_intensity"]["value"]
+    prior = {
+        "casual": "casual",
+        "regular": "regular",
+        "amateur_match": "amateur_match",
+        "league": "amateur_match",
+    }.get(scene, "regular")
+
+    return {
+        "fields": fields,
+        "overall_confidence": min((f["confidence"] for f in fields.values()), default=0.5),
+        "source_input": user_input,
+        "fallback_used": False,
+        "weight_prior": prior,
+        "hard_constraints": raw.get("hard_constraints", {}),
+    }
+
+
+def extract_requirement(user_input: str, timeout: float = LLM_TIMEOUT_EXTRACT) -> dict:
+    """主入口：LLM 抽取，任何失败回退规则解析。"""
+    if not LLM_API_KEY:
+        return rule_based_fallback(user_input)
+    try:
+        import httpx
+
+        payload = {
+            "model": LLM_MODEL or "deepseek-chat",
+            "messages": [
+                {"role": "system", "content": EXTRACT_SYSTEM_PROMPT},
+                {"role": "user", "content": user_input},
+            ],
+            "response_format": {"type": "json_object"},
+            "temperature": 0.1,
+            "max_tokens": 1200,
+        }
+        with httpx.Client(timeout=timeout) as client:
+            resp = client.post(
+                f"{LLM_BASE_URL or 'https://api.deepseek.com'}/v1/chat/completions",
+                headers={"Authorization": f"Bearer {LLM_API_KEY}"},
+                json=payload,
+            )
+            resp.raise_for_status()
+            content = resp.json()["choices"][0]["message"]["content"]
+            data = json.loads(content)
+        if not validate_extraction(data):
+            return rule_based_fallback(user_input)
+        profile = normalize_llm_extraction(data, user_input)
+        profile["hard_constraints"] = data.get("hard_constraints", {})
+        return profile
+    except Exception:
+        return rule_based_fallback(user_input)
+
+
+# ---------- 解释 claims 校验 ----------
+
+CLAIM_TYPE_FIELD_MAP = {
+    "price": ["sku:", "price:", "rule:buy_wait"],
+    "sizing": ["sku:", "prod:", "user:"],
+    "performance": ["prod:", "rev:"],
+    "stock": ["sku:"],
+    "logistics": ["sku:"],
+    "review": ["rev:"],
+    "fit": ["prod:", "rev:", "user:"],
+    "wardrobe": ["ward:"],
+    "authorization": ["rule:"],
+    "general": [],
+}
+
+
+def validate_claims(claims: list[dict], valid_evidence_ids: set[str]) -> tuple[list[dict], list[dict]]:
+    """校验 claims：evidence_id 存在 + claim_type 字段映射。返回 (通过, 剥离)。"""
+    passed, dropped = [], []
+    for claim in claims:
+        ids = claim.get("evidence_ids") or []
+        ctype = claim.get("claim_type", "general")
+        if not ids or not claim.get("statement"):
+            dropped.append(claim)
+            continue
+        if any(eid not in valid_evidence_ids for eid in ids):
+            dropped.append(claim)
+            continue
+        prefixes = CLAIM_TYPE_FIELD_MAP.get(ctype, [])
+        if prefixes and not any(any(eid.startswith(p) for p in prefixes) for eid in ids):
+            dropped.append(claim)
+            continue
+        passed.append(claim)
+    return passed, dropped

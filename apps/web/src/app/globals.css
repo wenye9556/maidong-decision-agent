@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #070b12;
+  --color-bg-subtle: #0b111b;
+  --color-surface-base: #0f1724;
+  --color-surface-raised: #141f2e;
+  --color-glass-fill: rgba(17, 27, 42, 0.72);
+  --color-glass-strong: rgba(18, 29, 45, 0.88);
+  --color-text-primary: #f2f6fb;
+  --color-text-secondary: #b8c4d4;
+  --color-text-muted: #8d9bad;
+  --color-accent-primary: #72e4cd;
+  --color-accent-hover: #91edd9;
+  --color-state-info: #82b4ff;
+  --color-state-warning: #f5c66d;
+  --color-state-danger: #ff8e98;
+  --color-state-success: #65d6a4;
+  --color-state-star: #c5a8ff;
+  --color-state-unknown: #aab5c6;
+  --color-text-onaccent: #07120f;
+  --color-border-interactive: #52677c;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-text-primary);
+  font-family: "Inter", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.glass {
+  background: rgba(17, 27, 42, 0.72);
+  backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid rgba(188, 211, 235, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 16px 48px rgba(0, 0, 0, 0.28);
+}
+
+.glass-strong {
+  background: rgba(18, 29, 45, 0.88);
+  backdrop-filter: blur(18px) saturate(125%);
+  border-bottom: 1px solid rgba(188, 211, 235, 0.14);
+}
+
+.shadow-l1 {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.shadow-l2 {
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.36),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.selected-glow {
+  box-shadow:
+    0 0 0 1px rgba(114, 228, 205, 0.28),
+    0 0 28px rgba(114, 228, 205, 0.1);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #91edd9;
+  outline-offset: 3px;
+}
+
+/* 投影模式：更大字号、更实填充、更粗分隔线 */
+.projector .glass {
+  background: rgba(17, 27, 42, 0.92);
+  backdrop-filter: blur(8px);
+}
+.projector body,
+.projector {
+  font-size: 16px;
+  line-height: 26px;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #26344a;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

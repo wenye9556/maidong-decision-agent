@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "price_quote.json",
+  "title": "PriceQuote",
+  "description": "价格判断输出：到手价瀑布 + 30 天序列 + 买/等结论",
+  "type": "object",
+  "required": [
+    "sku_id",
+    "list_price",
+    "coupon_breakdown",
+    "final_price",
+    "price_series_30d",
+    "series_provenance",
+    "timing_advice",
+    "timing_inputs"
+  ],
+  "properties": {
+    "sku_id": { "type": "string" },
+    "list_price": { "type": "integer" },
+    "coupon_breakdown": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "label", "amount"],
+        "properties": {
+          "rule_id": { "type": "string" },
+          "label": { "type": "string" },
+          "amount": { "type": "integer" },
+          "scope": { "type": "string", "enum": ["store", "platform", "single_sku"] },
+          "condition": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "final_price": { "type": "integer" },
+    "is_conditional": { "type": "boolean", "description": "券资格未核验=true，前端展示『条件到手价』" },
+    "price_series_30d": {
+      "type": "array",
+      "description": "30 天分段常量序列（每天一个 final 价）。若非真实逐日历史，series_provenance 必须 synthetic_series",
+      "items": {
+        "type": "object",
+        "required": ["day_offset", "final_price"],
+        "properties": {
+          "day_offset": { "type": "integer", "minimum": -29, "maximum": 0, "description": "相对 T0 的天数偏移，0=今天" },
+          "final_price": { "type": "integer" },
+          "list_price": { "type": ["integer", "null"] },
+          "promo_label": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "series_provenance": {
+      "type": "string",
+      "enum": ["snapshot_daily", "synthetic_series"],
+      "description": "synthetic_series 时文案必须写『在该演示序列内』"
+    },
+    "series_min_final": { "type": "integer" },
+    "final_vs_series_min": { "type": "number", "description": "final/series_min 比值，≤1.03 视为接近低位" },
+    "timing_advice": { "type": "string", "enum": ["BUY_NOW", "WAIT", "HOLD_REVIEW"] },
+    "timing_inputs": {
+      "type": "object",
+      "required": ["price_position", "arrival_buffer_days", "stock_at_snapshot"],
+      "properties": {
+        "price_position": { "type": "string", "description": "如『30 天序列内最低』『高于序列最低 8%』" },
+        "arrival_buffer_days": { "type": "integer", "description": "距赛天数−(物流+磨合)" },
+        "stock_at_snapshot": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "stock_note": { "type": "string", "description": "统一口径：『快照时记录为 N 双』" },
+    "channel_risk": { "type": ["string", "null"] },
+    "disclaimer": {
+      "type": "string",
+      "default": "价格判断非收益承诺；价格与库存为快照口径，以平台实时页面为准"
+    }
+  },
+  "additionalProperties": false
+}

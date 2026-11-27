@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "constraint_card.json",
+  "title": "ConstraintCard",
+  "description": "约束卡：带元数据（置信度/来源句/类型/敏感标）的约束字段卡",
+  "type": "object",
+  "required": [
+    "id",
+    "field",
+    "label",
+    "value",
+    "confidence",
+    "source",
+    "constraint_type",
+    "sensitive",
+    "updated_at"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^c-" },
+    "field": { "type": "string" },
+    "label": { "type": "string" },
+    "value": {},
+    "previous_value": {},
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "source": {
+      "type": "string",
+      "enum": ["user_dialog", "profile", "wardrobe", "llm_infer", "user_edit", "default"]
+    },
+    "evidence_quote": { "type": ["string", "null"] },
+    "constraint_type": {
+      "type": "string",
+      "enum": ["hard_gate", "weight_shift", "preference_bonus", "context", "blacklist"]
+    },
+    "weight_delta": { "type": ["number", "null"] },
+    "sensitive": { "type": "boolean" },
+    "updated_at": { "type": "string", "description": "相对 DEMO_TODAY 的演示时钟字符串" }
+  },
+  "additionalProperties": false
+}

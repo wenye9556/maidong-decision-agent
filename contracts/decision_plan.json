@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "decision_plan.json",
+  "title": "DecisionPlan",
+  "description": "三方案 + 焦点拒绝 + 缺口结论。所有论断必须带 evidence_ids。",
+  "type": "object",
+  "required": ["gap_verdict", "plans", "notable_rejections", "funnel_counts"],
+  "properties": {
+    "gap_verdict": {
+      "type": "object",
+      "required": ["status", "summary", "evidence_ids"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["purchase_needed", "no_purchase_needed", "needs_info", "defer_purchase"]
+        },
+        "summary": { "type": "string" },
+        "evidence_ids": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "funnel_counts": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "description": "如 [28,12,9,6,3]"
+    },
+    "plans": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["tier_tag", "product_id", "sku_id", "fit_report", "price_quote", "claims"],
+        "properties": {
+          "tier_tag": { "type": "string", "enum": ["best_fit", "worry_free", "value", "star_alternative"] },
+          "title": { "type": "string", "description": "如『最合适·有条件推荐』" },
+          "product_id": { "type": "string" },
+          "sku_id": { "type": "string" },
+          "fit_report": { "$ref": "fit_report.json" },
+          "price_quote": { "$ref": "price_quote.json" },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["statement", "evidence_ids", "polarity"],
+              "properties": {
+                "statement": { "type": "string" },
+                "evidence_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                "polarity": { "type": "string", "enum": ["positive", "negative", "neutral", "uncertain"] },
+                "claim_type": {
+                  "type": "string",
+                  "enum": ["price", "sizing", "performance", "stock", "logistics", "review", "fit", "wardrobe", "authorization", "general"]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "cost_per_game_note": { "type": ["string", "null"], "description": "成本均摊一句话，如『按每周 2 场穿 18 个月≈每场 ¥4.7』" },
+          "uncertainty_actions": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "不确定性的解决路径（排进比赛倒计时）"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "notable_rejections": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["product_id", "rejection_reasons", "failed_gate"],
+        "properties": {
+          "product_id": { "type": "string" },
+          "headline": { "type": "string" },
+          "rejection_reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["reason", "evidence_ids", "gate"],
+              "properties": {
+                "reason": { "type": "string" },
+                "evidence_ids": { "type": "array", "items": { "type": "string" } },
+                "gate": { "type": "string", "enum": ["G1", "G2", "G3", "G4"] }
+              },
+              "additionalProperties": false
+            }
+          },
+          "failed_gate": { "type": "string", "enum": ["G1", "G2", "G3", "G4"] },
+          "preference_bonus_shown": { "type": ["number", "null"], "description": "球星时刻：加成被永远展示" },
+          "score_shown": { "type": ["number", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "outfit_note": {
+      "type": ["object", "null"],
+      "description": "衣橱搭配 swatch 兑现（v1.2 P1）",
+      "properties": {
+        "jersey_colors": { "type": "array", "items": { "type": "string" } },
+        "matching_note": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

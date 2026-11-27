@@ -1,0 +1,181 @@
+"""五闸评估（全矩阵，非顺序早退）。
+
+每双鞋都计算全部四个硬闸的结果与拒绝理由——漏斗只是计数视图。
+v1.2：G3 预算判定必须用"用尽全部适用券的理论最低到手价"。
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from .coupons import best_final_price
+
+# G1 耐磨门槛：1—10 评分中 ≥5 视为 medium 以上
+DURABILITY_MEDIUM_MIN = 5
+# G2 物流上限（演示剧本：≤3 天）
+SHIPPING_DAYS_MAX = 3
+# G4 磨合上限（比赛周六，周三到货，周四五磨合 1—2 次）
+BREAKIN_MAX_SESSIONS = 2
+
+
+def needed_size(product: dict, base_size: float, snug_upsize: float) -> float:
+    """偏窄楦需大半码：normal=42.5 / snug_last=43。"""
+    if product.get("fit_width_bias") == "narrow":
+        return snug_upsize
+    return base_size
+
+
+def size_key(size: float) -> str:
+    return str(int(size)) if float(size).is_integer() else str(size)
+
+
+def evaluate_gates(
+    product: dict,
+    sku_candidates: list[dict],
+    coupons: list[dict],
+    constraints: dict,
+) -> dict[str, Any]:
+    """单鞋全矩阵评估。
+
+    constraints: {budget, base_size, snug_size, brace_required, shipping_days_max}
+    返回 CandidateEvaluation 形状的字典（评分字段由 scoring 模块后补）。
+    """
+    g: dict[str, dict] = {}
+    reasons: list[dict] = []
+
+    # ---- 最优合规 SKU：final_price 最低的 SKU（券后理论最低）----
+    enriched = []
+    for sku in sku_candidates:
+        final, used = best_final_price(sku, coupons)
+        enriched.append({**sku, "_final": final, "_coupons_used": used})
+    if not enriched:
+        return {
+            "product_id": product["product_id"],
+            "best_sku_id": None,
+            "gate_results": {
+                "G1": {"passed": False, "reasons": ["无在售 SKU"]},
+                "G2": {"passed": False, "reasons": ["无在售 SKU"]},
+                "G3": {"passed": False, "reasons": ["无在售 SKU"]},
+                "G4": {"passed": False, "reasons": ["无在售 SKU"]},
+            },
+            "first_failed_gate": "G1",
+            "rejection_reasons": [
+                {"gate": "G1", "reason": "无在售 SKU", "evidence_ids": [f"prod:{product['product_id']}"]}
+            ],
+            "passed_all_gates": False,
+            "best_final": None,
+        }
+    best = min(enriched, key=lambda s: s["_final"])
+
+    pid = product["product_id"]
+
+    # ---- G1 场地/场景 ----
+    g1_fail = []
+    courts = product.get("court_type", [])
+    if "outdoor_concrete" not in courts and "all" not in courts:
+        g1_fail.append({
+            "gate": "G1",
+            "reason": "非室外水泥地设计（室内取向）",
+            "evidence_ids": [f"prod:{pid}.court_type"],
+        })
+    if product.get("outsole_durability", 0) < DURABILITY_MEDIUM_MIN:
+        g1_fail.append({
+            "gate": "G1",
+            "reason": f"外底耐磨不足（{product.get('outsole_durability')}/10 < 5），水泥地磨损快",
+            "evidence_ids": [f"prod:{pid}.outsole_durability"],
+        })
+    g["G1"] = {"passed": not g1_fail, "reasons": [r["reason"] for r in g1_fail]}
+    reasons.extend(g1_fail)
+
+    # ---- G2 尺码/库存/物流 ----
+    size = needed_size(product, constraints["base_size"], constraints["snug_size"])
+    sk = size_key(size)
+    stock = best.get("stock_by_size", {}).get(sk, 0)
+    g2_fail = []
+    if stock < 1:
+        g2_fail.append({
+            "gate": "G2",
+            "reason": f"目标尺码 {sk} 快照时无库存",
+            "evidence_ids": [f"sku:{best['sku_id']}.stock.{sk}"],
+        })
+    if best.get("shipping_days", 99) > constraints.get("shipping_days_max", SHIPPING_DAYS_MAX):
+        g2_fail.append({
+            "gate": "G2",
+            "reason": f"物流 {best.get('shipping_days')} 天超过 {constraints.get('shipping_days_max', SHIPPING_DAYS_MAX)} 天上限",
+            "evidence_ids": [f"sku:{best['sku_id']}.shipping_days"],
+        })
+    g["G2"] = {"passed": not g2_fail, "reasons": [r["reason"] for r in g2_fail]}
+    reasons.extend(g2_fail)
+
+    # ---- G3 预算硬闸（v1.2：理论最低到手价）----
+    over = best["_final"] - constraints["budget"]
+    g3_fail = []
+    if over > 0:
+        g3_fail.append({
+            "gate": "G3",
+            "reason": f"用尽全部适用券后到手 ¥{best['_final']}，超预算 ¥{over}",
+            "evidence_ids": [f"sku:{best['sku_id']}.final_price", "rule:budget_gate"],
+        })
+    g["G3"] = {"passed": not g3_fail, "reasons": [r["reason"] for r in g3_fail]}
+    reasons.extend(g3_fail)
+
+    # ---- G4 稳定/护踝/耐磨收敛 ----
+    g4_fail = []
+    if constraints.get("brace_required") and not product.get("ankle_brace_compatible", False):
+        g4_fail.append({
+            "gate": "G4",
+            "reason": "鞋内空间与硬质护踝冲突",
+            "evidence_ids": [f"prod:{pid}.ankle_brace_compatible"],
+        })
+    if product.get("lateral_stability") != "high":
+        g4_fail.append({
+            "gate": "G4",
+            "reason": f"侧向稳定性 {product.get('lateral_stability', 'unknown')}（联赛强度需 high）",
+            "evidence_ids": [f"prod:{pid}.lateral_stability"],
+        })
+    if not product.get("torsion_support", False):
+        g4_fail.append({
+            "gate": "G4",
+            "reason": "缺少抗扭结构",
+            "evidence_ids": [f"prod:{pid}.torsion_support"],
+        })
+    if product.get("breakin_sessions_required", 0) > BREAKIN_MAX_SESSIONS:
+        g4_fail.append({
+            "gate": "G4",
+            "reason": f"需 {product.get('breakin_sessions_required')} 次磨合，赛前窗口不足",
+            "evidence_ids": [f"prod:{pid}.breakin_sessions_required"],
+        })
+    g["G4"] = {"passed": not g4_fail, "reasons": [r["reason"] for r in g4_fail]}
+    reasons.extend(g4_fail)
+
+    first_failed = None
+    for gate in ("G1", "G2", "G3", "G4"):
+        if not g[gate]["passed"]:
+            first_failed = gate
+            break
+
+    return {
+        "product_id": pid,
+        "best_sku_id": best["sku_id"],
+        "gate_results": g,
+        "first_failed_gate": first_failed,
+        "rejection_reasons": reasons,
+        "passed_all_gates": first_failed is None,
+        "best_final": best["_final"],
+        "best_sku": best,
+    }
+
+
+def funnel_counts(evaluations: list[dict]) -> list[int]:
+    """漏斗计数：[全部, 过G1, 过G1+G2, 过G1+G2+G3, 过全部]（顺序视图）。"""
+    total = len(evaluations)
+    after_g1 = sum(1 for e in evaluations if e["gate_results"]["G1"]["passed"])
+    after_g2 = sum(
+        1 for e in evaluations
+        if e["gate_results"]["G1"]["passed"] and e["gate_results"]["G2"]["passed"]
+    )
+    after_g3 = sum(
+        1 for e in evaluations
+        if all(e["gate_results"][g]["passed"] for g in ("G1", "G2", "G3"))
+    )
+    after_g4 = sum(1 for e in evaluations if e["passed_all_gates"])
+    return [total, after_g1, after_g2, after_g3, after_g4]

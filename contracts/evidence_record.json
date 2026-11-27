@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "evidence_record.json",
+  "title": "EvidenceRecord",
+  "description": "证据记录：来源类型/原始值或摘录/快照日期/计算过程——证据抽屉五段式的数据基座",
+  "type": "object",
+  "required": ["evidence_id", "provenance", "summary", "captured_or_computed_at"],
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^(prod|sku|rev|price|ward|user|rule|eval):[A-Za-z0-9_.\\-]+",
+      "description": "如 sku:OUT-01.final_price、rev:blogger-07、rule:buy_wait"
+    },
+    "provenance": { "$ref": "provenance.json" },
+    "summary": { "type": "string", "description": "结论一句话" },
+    "raw_value": { "description": "原始值（数字/文本/布尔）" },
+    "raw_excerpt": { "type": ["string", "null"], "description": "快照摘录（不得冒充真实用户原话）" },
+    "source_url": { "type": ["string", "null"] },
+    "captured_or_computed_at": { "type": "string" },
+    "computation": { "type": ["string", "null"], "description": "derived_rule 时的计算过程说明" },
+    "sensitive": { "type": "boolean", "default": false }
+  },
+  "additionalProperties": false
+}

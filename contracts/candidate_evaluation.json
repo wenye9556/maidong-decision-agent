@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "candidate_evaluation.json",
+  "title": "CandidateEvaluation",
+  "description": "单鞋全矩阵评估结果：各闸结果/拒绝理由/二级分/覆盖率——全矩阵评估（非顺序早退）的证据",
+  "type": "object",
+  "required": ["product_id", "gate_results", "rejection_reasons", "passed_all_gates"],
+  "properties": {
+    "product_id": { "type": "string" },
+    "best_sku_id": { "type": ["string", "null"], "description": "该鞋型最优合规 SKU" },
+    "gate_results": {
+      "type": "object",
+      "required": ["G1", "G2", "G3", "G4"],
+      "properties": {
+        "G1": { "$ref": "#/definitions/gateResult" },
+        "G2": { "$ref": "#/definitions/gateResult" },
+        "G3": { "$ref": "#/definitions/gateResult" },
+        "G4": { "$ref": "#/definitions/gateResult" }
+      },
+      "additionalProperties": false
+    },
+    "first_failed_gate": { "type": ["string", "null"], "enum": ["G1", "G2", "G3", "G4", null] },
+    "rejection_reasons": {
+      "type": "array",
+      "description": "全矩阵：所有闸的拒绝原因都收集（不止第一个失败闸）",
+      "items": {
+        "type": "object",
+        "required": ["gate", "reason", "evidence_ids"],
+        "properties": {
+          "gate": { "type": "string", "enum": ["G1", "G2", "G3", "G4"] },
+          "reason": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "passed_all_gates": { "type": "boolean" },
+    "subscores": {
+      "type": ["object", "null"],
+      "description": "二级指标分（合格者计算）",
+      "additionalProperties": { "type": ["number", "null"] }
+    },
+    "coverage": {
+      "type": ["object", "null"],
+      "additionalProperties": { "type": "number" }
+    },
+    "base_score": { "type": ["number", "null"] },
+    "preference_bonus": { "type": "number", "default": 0 },
+    "ranking_score": { "type": ["number", "null"] },
+    "ranking_eligible": { "type": "boolean", "description": "覆盖率门禁：所有一级 ≥0.6 才 true" },
+    "conditional_only": { "type": "boolean", "description": "任一级 0.6—0.8 时 true → 仅可有条件推荐" }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "gateResult": {
+      "type": "object",
+      "required": ["passed", "reasons"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "reasons": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

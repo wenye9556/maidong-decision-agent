@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "audit_record.json",
+  "title": "AuditRecord",
+  "description": "授权与审计记录。所有动作均为模拟策略演示，不真实执行。",
+  "type": "object",
+  "required": [
+    "audit_id",
+    "decision_id",
+    "action",
+    "authorization_level",
+    "user_confirmed",
+    "simulated",
+    "created_at",
+    "integrity_marker"
+  ],
+  "properties": {
+    "audit_id": { "type": "string" },
+    "decision_id": { "type": "string" },
+    "action": {
+      "type": "string",
+      "enum": ["alert_create", "checklist_generate", "constraint_edit", "feedback_rerun", "auth_level_change"]
+    },
+    "action_detail": { "type": "string" },
+    "authorization_level": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "user_confirmed": { "type": "boolean" },
+    "simulated": { "type": "boolean", "const": true },
+    "evidence_snapshot_refs": { "type": "array", "items": { "type": "string" } },
+    "redacted_snapshot": {
+      "type": "object",
+      "description": "脱敏后的关键上下文；敏感字段已替换为 [SENSITIVE:field]"
+    },
+    "created_at": { "type": "string" },
+    "integrity_marker": {
+      "type": "string",
+      "const": "SIMULATED_POLICY_DEMO_NO_EXTERNAL_EXECUTION"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sse_event_envelope.json",
+  "title": "SSEEventEnvelope",
+  "description": "SSE 事件信封（一级契约）。所有舞台驱动事件统一格式。",
+  "type": "object",
+  "required": ["seq_id", "decision_id", "event_type", "timestamp", "stage_label", "summary_text", "payload"],
+  "properties": {
+    "seq_id": { "type": "integer", "minimum": 0 },
+    "decision_id": { "type": "string" },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "session_started",
+        "constraint_delta",
+        "requirement_profile",
+        "tool_start",
+        "tool_result",
+        "wardrobe_matched",
+        "candidate_filter",
+        "candidate_rejected",
+        "score_computed",
+        "plan_generated",
+        "price_evaluated",
+        "reviews_summarized",
+        "followup_suggested",
+        "state_change",
+        "authorization_requested",
+        "authorization_granted",
+        "audit_written",
+        "golden_answer",
+        "error",
+        "done"
+      ]
+    },
+    "timestamp": { "type": "string" },
+    "stage_label": {
+      "type": "string",
+      "enum": ["gap", "which", "when", "auth", "meta"],
+      "description": "金线四步：该不该买/买哪双/现在买还是等/允许做什么"
+    },
+    "summary_text": { "type": "string" },
+    "payload": { "type": "object" },
+    "mode": {
+      "type": "string",
+      "enum": ["replay", "local_recompute", "live_llm"],
+      "description": "演示三态标记"
+    }
+  },
+  "additionalProperties": false
+}

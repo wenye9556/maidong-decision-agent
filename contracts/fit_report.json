@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "fit_report.json",
+  "title": "FitReport",
+  "description": "个人适配度报告：六维状态 + 基础分 + 覆盖率 + 三源摘要",
+  "type": "object",
+  "required": [
+    "product_id",
+    "base_score",
+    "preference_bonus",
+    "ranking_score",
+    "dimensions",
+    "coverage",
+    "verdict",
+    "evidence_ids"
+  ],
+  "properties": {
+    "product_id": { "type": "string" },
+    "base_score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "preference_bonus": { "type": "number", "minimum": 0, "maximum": 15, "description": "球星偏好分，独立展示不进颜值" },
+    "ranking_score": { "type": "number", "minimum": 0, "maximum": 100, "description": "R=min(100,S+偏好分)" },
+    "dimensions": {
+      "type": "object",
+      "required": ["traction", "durability", "stability", "sizing", "stock_logistics", "breakin"],
+      "properties": {
+        "traction": { "$ref": "#/definitions/dimension" },
+        "durability": { "$ref": "#/definitions/dimension" },
+        "stability": { "$ref": "#/definitions/dimension" },
+        "sizing": { "$ref": "#/definitions/dimension" },
+        "stock_logistics": { "$ref": "#/definitions/dimension" },
+        "breakin": { "$ref": "#/definitions/dimension" }
+      },
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "description": "各一级指标覆盖率 0—1；<0.6 不进正式排序",
+      "required": ["price", "performance", "aesthetics", "reputation", "fit"],
+      "properties": {
+        "price": { "type": "number", "minimum": 0, "maximum": 1 },
+        "performance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "aesthetics": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reputation": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fit": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["recommended", "conditional", "uncertain", "not_recommended", "cannot_recommend"],
+      "description": "conditional=有条件推荐（如试穿核验）；cannot_recommend=缺货等硬原因"
+    },
+    "verdict_reasons": { "type": "array", "items": { "type": "string" } },
+    "category_scores": {
+      "type": "object",
+      "description": "一级指标得分 0—10（展示用）",
+      "properties": {
+        "price": { "type": "number" },
+        "performance": { "type": "number" },
+        "aesthetics": { "type": "number" },
+        "reputation": { "type": "number" },
+        "fit": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "review_summary": {
+      "type": ["object", "null"],
+      "description": "三源摘要",
+      "properties": {
+        "blogger_count": { "type": "integer" },
+        "user_count": { "type": "integer" },
+        "conflict_pairs": { "type": "array", "items": { "type": "string" } },
+        "top_positive_themes": { "type": "array", "items": { "type": "string" } },
+        "top_negative_themes": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "evidence_ids": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "dimension": {
+      "type": "object",
+      "required": ["status", "reason", "evidence_ids"],
+      "properties": {
+        "status": { "type": "string", "enum": ["green", "yellow", "red", "unknown"] },
+        "reason": { "type": "string" },
+        "evidence_ids": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}
