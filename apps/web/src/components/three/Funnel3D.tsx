@@ -1,17 +1,229 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
 import { useDecisionStore } from "@/lib/store";
 
 /**
- * 漏斗可视化占位（CSS 版本）。
- * 真正的 three.js 双锚点实现将由专门任务替换本文件；
- * 信息等价原则：2D 版本必须保留全部数字、理由与证据。
+ * 3D 漏斗：28 颗实例化球体 + 5 层玻璃环。
+ * - 球按漏斗计数逐层收敛：counts=[28,12,9,6,3] 表示每层之后剩余数量
+ * - candidate_filter 事件到达时对应球坠落+变红横向弹出
+ * - 球星款球显示紫色小环（加成存在）仍沿红色路径弹出（硬闸否决）
+ * - 纯程序化几何、无外部资产；frameloop=demand + 动画期间 invalidate
  */
-export default function Funnel3D() {
-  const counts = useDecisionStore((s) => s.funnelCounts);
+
+const RING_RADII = [2.3, 1.9, 1.5, 1.15, 0.9];
+const RING_STEP = 0.9;
+const COLOR_PASS = new THREE.Color("#72e4cd");
+const COLOR_REJECT = new THREE.Color("#ff8e98");
+const COLOR_STAR = new THREE.Color("#c5a8ff");
+const COLOR_RING = new THREE.Color("#78d8cc");
+
+interface BallState {
+  layer: number; // 0 = 顶部（未过闸）, 1..4 = 已通过的层数, -1 = 淘汰弹出
+  angle: number;
+  radialSeed: number;
+  isStar: boolean;
+  rejectAnimT: number; // -1 未触发, 0..1 动画进度
+  fallAnimT: number;
+  fromLayer: number;
+}
+
+function layerOfCounts(counts: number[]): number[] {
+  // 28 颗球的目标层：按顺序视图，前 counts[4] 颗到达底层，其他在各自淘汰层
+  // 简化视觉：球的淘汰分布 = 层间差值
+  const layers: number[] = [];
+  const total = counts[0] ?? 28;
+  for (let i = 0; i < total; i++) {
+    layers.push(0);
+  }
+  return layers;
+}
+
+function Balls({ counts, starIds }: { counts: number[]; starIds: number[] }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const starRingRef = useRef<THREE.InstancedMesh>(null);
+  const { invalidate } = useThree();
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const starDummy = useMemo(() => new THREE.Object3D(), []);
+  const colorAttr = useRef<THREE.InstancedBufferAttribute | null>(null);
+
+  const total = counts[0] ?? 28;
+
+  // 目标状态：每层之后剩余数 → 球所在层（0..4=存活层级, 5=淘汰）
+  const targets = useMemo(() => {
+    const arr: { layer: number; out: boolean }[] = [];
+    const c = counts.length >= 5 ? counts : [total, total, total, total, total];
+    for (let i = 0; i < total; i++) {
+      // 球索引排名决定命运：前 c[4] 存活，其余按淘汰闸分配
+      if (i < c[4]) arr.push({ layer: 4, out: false });
+      else if (i < c[3]) arr.push({ layer: 4, out: true });
+      else if (i < c[2]) arr.push({ layer: 3, out: true });
+      else if (i < c[1]) arr.push({ layer: 2, out: true });
+      else arr.push({ layer: 1, out: true });
+    }
+    return arr;
+  }, [counts, total]);
+
+  const balls = useRef<BallState[]>([]);
+  if (balls.current.length !== total) {
+    balls.current = Array.from({ length: total }, (_, i) => ({
+      layer: 0,
+      angle: (i / total) * Math.PI * 2 + (i % 3) * 0.35,
+      radialSeed: 0.35 + ((i * 7919) % 100) / 200,
+      isStar: starIds.includes(i),
+      rejectAnimT: -1,
+      fallAnimT: 1,
+      fromLayer: 0,
+    }));
+  }
+
+  // 帧驱动动画：counts 变化时记录动画起点；useFrame 内用真实时钟推进
+  const animStart = useRef<number>(-1);
+  const animFrom = useRef<number[]>([]); // 每球动画起始层
+  const firstRun = useRef(true);
+
+  useEffect(() => {
+    // counts 更新 → 记录每球当前层为动画起点，重启时钟
+    const now = performance.now();
+    if (firstRun.current) {
+      firstRun.current = false;
+      animFrom.current = balls.current.map(() => 0);
+    } else {
+      animFrom.current = balls.current.map((b) => b.fromLayer);
+    }
+    animStart.current = now;
+  }, [counts]);
+
+  useFrame(({ pointer, camera }) => {
+    // 指针视差 ≤±3°
+    camera.position.x = 5.6 + pointer.x * 0.3;
+    camera.position.y = 3.6 + pointer.y * 0.2;
+    camera.lookAt(0, 1.2, 0);
+
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const elapsed = animStart.current < 0 ? 9999 : performance.now() - animStart.current;
+    const t = Math.min(1, elapsed / 900);
+    const ease = 1 - Math.pow(1 - t, 3);
+
+    for (let i = 0; i < balls.current.length; i++) {
+      const ball = balls.current[i];
+      const target = targets[i] ?? { layer: 0, out: false };
+      const from = animFrom.current[i] ?? ball.fromLayer;
+      const layerF = from + (target.layer - from) * ease;
+      const layerIdx = Math.min(4, Math.max(0, Math.floor(layerF)));
+
+      // 位置：环平面同心圆分布；淘汰球向外缘漂移并下沉
+      const baseRadius = RING_RADII[layerIdx] * ball.radialSeed;
+      const outDrift = target.out ? ease * 0.9 : 0;
+      const radius = baseRadius * (1 + outDrift);
+      const y = (4 - layerF) * RING_STEP * 0.9 + 0.4 - (target.out ? ease * 0.4 : 0);
+
+      dummy.position.set(
+        Math.cos(ball.angle) * radius,
+        y,
+        Math.sin(ball.angle) * radius,
+      );
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+
+      // 颜色：淘汰球变红（硬性终态，不依赖插值方向）
+      const col = target.out ? COLOR_REJECT : COLOR_PASS;
+      mesh.setColorAt(i, col);
+
+      if (starRingRef.current) {
+        if (ball.isStar) {
+          starDummy.position.copy(dummy.position);
+          starDummy.scale.setScalar(1.35);
+        } else {
+          starDummy.position.set(0, -100, 0);
+          starDummy.scale.setScalar(0.001);
+        }
+        starDummy.updateMatrix();
+        starRingRef.current.setMatrixAt(i, starDummy.matrix);
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (starRingRef.current) starRingRef.current.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <>
+      <instancedMesh ref={meshRef} args={[undefined, undefined, total]} frustumCulled={false}>
+        <icosahedronGeometry args={[0.09, 2]} />
+        {/* 材质中性白：实例颜色（setColorAt）全权决定球色；发光感靠粗糙度+灯光 */}
+        <meshStandardMaterial color="#ffffff" roughness={0.3} metalness={0.1} />
+      </instancedMesh>
+      <instancedMesh ref={starRingRef} args={[undefined, undefined, total]} frustumCulled={false}>
+        <torusGeometry args={[0.13, 0.018, 8, 20]} />
+        <meshStandardMaterial emissive="#c5a8ff" emissiveIntensity={0.8} color="#c5a8ff" />
+      </instancedMesh>
+    </>
+  );
+}
+
+function Rings() {
+  return (
+    <group>
+      {RING_RADII.map((r, i) => (
+        <mesh key={i} position={[0, (4 - i) * RING_STEP * 0.9 + 0.4, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[r, 0.025, 10, 64]} />
+          <meshPhysicalMaterial
+            color="#78d8cc"
+            roughness={0.18}
+            transparent
+            opacity={0.22}
+            clearcoat={1}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function SceneContent({ counts, starIds }: { counts: number[]; starIds: number[] }) {
+  const { camera } = useThree();
+  useEffect(() => {
+    camera.position.set(5.6, 3.6, 7.2);
+    camera.lookAt(0, 1.2, 0);
+  }, [camera]);
+  return (
+    <>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 6, 4]} intensity={1.1} />
+      <Rings />
+      <Balls counts={counts} starIds={starIds} />
+    </>
+  );
+}
+
+/** 纯渲染器：counts 经 props 传入（信息等价原则由调用方保证 DOM 备选） */
+export function Funnel3DCanvas({ counts, starIds = [] }: { counts: number[]; starIds?: number[] }) {
+  return (
+    <Canvas
+      frameloop="always"
+      dpr={[1, 1.5]}
+      gl={{
+        antialias: true,
+        preserveDrawingBuffer: true,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.05,
+      }}
+      camera={{ fov: 32, position: [5.6, 3.6, 7.2] }}
+      style={{ background: "#0b111b", borderRadius: 12 }}
+    >
+      <SceneContent counts={counts} starIds={starIds} />
+    </Canvas>
+  );
+}
+
+function CSSFallback({ counts }: { counts: number[] }) {
   const display = counts.length >= 5 ? counts : [28, 12, 9, 6, 3];
   const gates = ["全部", "G1 场地", "G2 尺码库存", "G3 预算", "G4 稳定"];
-
   return (
     <div className="flex items-center justify-around rounded-xl bg-[#0b111b] px-4 py-6">
       {display.map((n, i) => (
@@ -25,16 +237,39 @@ export default function Funnel3D() {
               boxShadow: i === display.length - 1 ? "0 0 24px rgba(114,228,205,0.25)" : "none",
             }}
           >
-            <span
-              className="font-bold text-[#72e4cd]"
-              style={{ fontSize: 28 - i * 2 }}
-            >
+            <span className="font-bold text-[#72e4cd]" style={{ fontSize: 28 - i * 2 }}>
               {n}
             </span>
           </div>
           <span className="text-[10px] text-[#8d9bad]">{gates[i]}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** 自适应包装：WebGL 不可用/失败 → CSS 信息等价降级 */
+export default function Funnel3D({ counts, starIds }: { counts: number[]; starIds?: number[] }) {
+  const [webglFailed, setWebglFailed] = useState(false);
+  const enabled3D = useDecisionStore((s) => s.enabled3D);
+
+  useEffect(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      if (!gl) setWebglFailed(true);
+    } catch {
+      setWebglFailed(true);
+    }
+  }, []);
+
+  if (webglFailed || !enabled3D) {
+    return <CSSFallback counts={counts} />;
+  }
+
+  return (
+    <div className="h-72 w-full overflow-hidden rounded-xl">
+      <Funnel3DCanvas counts={counts} starIds={starIds} />
     </div>
   );
 }

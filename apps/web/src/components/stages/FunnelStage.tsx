@@ -5,7 +5,11 @@ import dynamic from "next/dynamic";
 
 const Funnel3D = dynamic(() => import("@/components/three/Funnel3D"), {
   ssr: false,
-  loading: () => <FunnelFallback />,
+  loading: () => (
+    <div className="flex h-72 items-center justify-center rounded-xl bg-[#0b111b] text-xs text-[#8d9bad]">
+      3D 加载中…
+    </div>
+  ),
 });
 
 const GATE_LABELS: Record<string, string> = {
@@ -14,25 +18,6 @@ const GATE_LABELS: Record<string, string> = {
   G3: "预算硬闸",
   G4: "稳定/护踝/耐磨",
 };
-
-function FunnelFallback() {
-  const counts = useDecisionStore((s) => s.funnelCounts);
-  return (
-    <div className="flex h-64 items-center justify-center gap-6 rounded-xl bg-[#0b111b]">
-      {(counts.length ? counts : [28]).map((n, i) => (
-        <div key={i} className="flex flex-col items-center">
-          <div
-            className="flex items-center justify-center rounded-full border border-[#72e4cd]/40"
-            style={{ width: 90 - i * 12, height: 90 - i * 12 }}
-          >
-            <span className="text-2xl font-bold text-[#72e4cd]">{n}</span>
-          </div>
-          <span className="mt-1 text-[10px] text-[#8d9bad]">{["全部", "G1", "G2", "G3", "G4"][i] ?? ""}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function FunnelStage() {
   const gateEvents = useDecisionStore((s) => s.gateEvents);
@@ -43,7 +28,7 @@ export default function FunnelStage() {
     <div className="flex flex-col gap-4">
       <h2 className="text-xl font-semibold">第二步：28 双全矩阵过滤</h2>
 
-      <Funnel3D />
+      <Funnel3D counts={counts.length >= 5 ? counts : [28, 28, 28, 28, 28]} starIds={[3]} />
 
       <div className="grid grid-cols-2 gap-2">
         {gateEvents.map((ev) => {

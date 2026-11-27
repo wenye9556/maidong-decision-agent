@@ -19,6 +19,8 @@ interface DecisionState {
   funnelCounts: number[];
   gateEvents: SSEEventEnvelope[];
   gapSummary: string | null;
+  enabled3D: boolean;
+  toggle3D: () => void;
   connect: (decisionId: string) => void;
   releaseNext: () => void;
   releaseStageBatch: () => void;
@@ -41,6 +43,8 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
   funnelCounts: [],
   gateEvents: [],
   gapSummary: null,
+  enabled3D: true,
+  toggle3D: () => set((s) => ({ enabled3D: !s.enabled3D })),
 
   connect: (decisionId: string) => {
     if (eventSource) {
