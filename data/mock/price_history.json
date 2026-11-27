@@ -1,0 +1,878 @@
+{
+ "meta": {
+  "series_kind": "synthetic_series",
+  "note": "30 天序列为演示构造序列（非真实逐日历史）；文案口径必须用「在该演示序列内」。分段常量+活动窗口，贴近真实电商价格形态。"
+ },
+ "series_provenance": {
+  "s-qc14e-tmall": "synthetic_series",
+  "s-kai1-tmall": "synthetic_series",
+  "s-wow11-tmall": "synthetic_series",
+  "s-lbj23-dewu": "synthetic_series",
+  "s-wnz6-tmall": "synthetic_series",
+  "s-witness8-tb": "synthetic_series",
+  "s-yushuai20-tmall": "synthetic_series"
+ },
+ "series": {
+  "s-qc14e-tmall": [
+   {
+    "day_offset": -29,
+    "final_price": 489
+   },
+   {
+    "day_offset": -28,
+    "final_price": 489
+   },
+   {
+    "day_offset": -27,
+    "final_price": 489
+   },
+   {
+    "day_offset": -26,
+    "final_price": 489
+   },
+   {
+    "day_offset": -25,
+    "final_price": 489
+   },
+   {
+    "day_offset": -24,
+    "final_price": 489
+   },
+   {
+    "day_offset": -23,
+    "final_price": 489
+   },
+   {
+    "day_offset": -22,
+    "final_price": 489
+   },
+   {
+    "day_offset": -21,
+    "final_price": 479
+   },
+   {
+    "day_offset": -20,
+    "final_price": 479,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 479
+   },
+   {
+    "day_offset": -18,
+    "final_price": 449
+   },
+   {
+    "day_offset": -17,
+    "final_price": 449
+   },
+   {
+    "day_offset": -16,
+    "final_price": 449
+   },
+   {
+    "day_offset": -15,
+    "final_price": 449
+   },
+   {
+    "day_offset": -14,
+    "final_price": 449
+   },
+   {
+    "day_offset": -13,
+    "final_price": 449
+   },
+   {
+    "day_offset": -12,
+    "final_price": 459
+   },
+   {
+    "day_offset": -11,
+    "final_price": 459
+   },
+   {
+    "day_offset": -10,
+    "final_price": 459
+   },
+   {
+    "day_offset": -9,
+    "final_price": 459
+   },
+   {
+    "day_offset": -8,
+    "final_price": 459
+   },
+   {
+    "day_offset": -7,
+    "final_price": 459
+   },
+   {
+    "day_offset": -6,
+    "final_price": 459
+   },
+   {
+    "day_offset": -5,
+    "final_price": 459
+   },
+   {
+    "day_offset": -4,
+    "final_price": 459
+   },
+   {
+    "day_offset": -3,
+    "final_price": 440
+   },
+   {
+    "day_offset": -2,
+    "final_price": 440
+   },
+   {
+    "day_offset": -1,
+    "final_price": 440
+   },
+   {
+    "day_offset": 0,
+    "final_price": 440
+   }
+  ],
+  "s-kai1-tmall": [
+   {
+    "day_offset": -29,
+    "final_price": 489
+   },
+   {
+    "day_offset": -28,
+    "final_price": 489
+   },
+   {
+    "day_offset": -27,
+    "final_price": 489
+   },
+   {
+    "day_offset": -26,
+    "final_price": 489
+   },
+   {
+    "day_offset": -25,
+    "final_price": 489
+   },
+   {
+    "day_offset": -24,
+    "final_price": 489
+   },
+   {
+    "day_offset": -23,
+    "final_price": 489
+   },
+   {
+    "day_offset": -22,
+    "final_price": 489
+   },
+   {
+    "day_offset": -21,
+    "final_price": 489
+   },
+   {
+    "day_offset": -20,
+    "final_price": 489,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 489
+   },
+   {
+    "day_offset": -18,
+    "final_price": 489
+   },
+   {
+    "day_offset": -17,
+    "final_price": 489
+   },
+   {
+    "day_offset": -16,
+    "final_price": 489
+   },
+   {
+    "day_offset": -15,
+    "final_price": 489
+   },
+   {
+    "day_offset": -14,
+    "final_price": 489
+   },
+   {
+    "day_offset": -13,
+    "final_price": 489
+   },
+   {
+    "day_offset": -12,
+    "final_price": 489
+   },
+   {
+    "day_offset": -11,
+    "final_price": 489
+   },
+   {
+    "day_offset": -10,
+    "final_price": 489
+   },
+   {
+    "day_offset": -9,
+    "final_price": 489
+   },
+   {
+    "day_offset": -8,
+    "final_price": 489
+   },
+   {
+    "day_offset": -7,
+    "final_price": 489
+   },
+   {
+    "day_offset": -6,
+    "final_price": 489
+   },
+   {
+    "day_offset": -5,
+    "final_price": 459
+   },
+   {
+    "day_offset": -4,
+    "final_price": 459
+   },
+   {
+    "day_offset": -3,
+    "final_price": 459
+   },
+   {
+    "day_offset": -2,
+    "final_price": 459
+   },
+   {
+    "day_offset": -1,
+    "final_price": 459
+   },
+   {
+    "day_offset": 0,
+    "final_price": 459
+   }
+  ],
+  "s-wow11-tmall": [
+   {
+    "day_offset": -29,
+    "final_price": 649
+   },
+   {
+    "day_offset": -28,
+    "final_price": 649
+   },
+   {
+    "day_offset": -27,
+    "final_price": 649
+   },
+   {
+    "day_offset": -26,
+    "final_price": 649
+   },
+   {
+    "day_offset": -25,
+    "final_price": 649
+   },
+   {
+    "day_offset": -24,
+    "final_price": 649
+   },
+   {
+    "day_offset": -23,
+    "final_price": 649
+   },
+   {
+    "day_offset": -22,
+    "final_price": 649
+   },
+   {
+    "day_offset": -21,
+    "final_price": 649
+   },
+   {
+    "day_offset": -20,
+    "final_price": 629,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 629
+   },
+   {
+    "day_offset": -18,
+    "final_price": 629
+   },
+   {
+    "day_offset": -17,
+    "final_price": 629
+   },
+   {
+    "day_offset": -16,
+    "final_price": 629
+   },
+   {
+    "day_offset": -15,
+    "final_price": 629
+   },
+   {
+    "day_offset": -14,
+    "final_price": 619
+   },
+   {
+    "day_offset": -13,
+    "final_price": 619
+   },
+   {
+    "day_offset": -12,
+    "final_price": 619
+   },
+   {
+    "day_offset": -11,
+    "final_price": 619
+   },
+   {
+    "day_offset": -10,
+    "final_price": 619
+   },
+   {
+    "day_offset": -9,
+    "final_price": 619
+   },
+   {
+    "day_offset": -8,
+    "final_price": 619
+   },
+   {
+    "day_offset": -7,
+    "final_price": 619
+   },
+   {
+    "day_offset": -6,
+    "final_price": 599
+   },
+   {
+    "day_offset": -5,
+    "final_price": 599
+   },
+   {
+    "day_offset": -4,
+    "final_price": 599
+   },
+   {
+    "day_offset": -3,
+    "final_price": 599
+   },
+   {
+    "day_offset": -2,
+    "final_price": 599
+   },
+   {
+    "day_offset": -1,
+    "final_price": 599
+   },
+   {
+    "day_offset": 0,
+    "final_price": 599
+   }
+  ],
+  "s-lbj23-dewu": [
+   {
+    "day_offset": -29,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -28,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -27,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -26,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -25,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -24,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -23,
+    "final_price": 1099
+   },
+   {
+    "day_offset": -22,
+    "final_price": 999
+   },
+   {
+    "day_offset": -21,
+    "final_price": 999
+   },
+   {
+    "day_offset": -20,
+    "final_price": 999,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 999
+   },
+   {
+    "day_offset": -18,
+    "final_price": 999
+   },
+   {
+    "day_offset": -17,
+    "final_price": 999
+   },
+   {
+    "day_offset": -16,
+    "final_price": 999
+   },
+   {
+    "day_offset": -15,
+    "final_price": 899
+   },
+   {
+    "day_offset": -14,
+    "final_price": 899
+   },
+   {
+    "day_offset": -13,
+    "final_price": 899
+   },
+   {
+    "day_offset": -12,
+    "final_price": 899
+   },
+   {
+    "day_offset": -11,
+    "final_price": 899
+   },
+   {
+    "day_offset": -10,
+    "final_price": 899
+   },
+   {
+    "day_offset": -9,
+    "final_price": 828
+   },
+   {
+    "day_offset": -8,
+    "final_price": 828
+   },
+   {
+    "day_offset": -7,
+    "final_price": 828
+   },
+   {
+    "day_offset": -6,
+    "final_price": 828
+   },
+   {
+    "day_offset": -5,
+    "final_price": 828
+   },
+   {
+    "day_offset": -4,
+    "final_price": 799
+   },
+   {
+    "day_offset": -3,
+    "final_price": 799
+   },
+   {
+    "day_offset": -2,
+    "final_price": 799
+   },
+   {
+    "day_offset": -1,
+    "final_price": 799
+   },
+   {
+    "day_offset": 0,
+    "final_price": 799
+   }
+  ],
+  "s-wnz6-tmall": [
+   {
+    "day_offset": -29,
+    "final_price": 599
+   },
+   {
+    "day_offset": -28,
+    "final_price": 599
+   },
+   {
+    "day_offset": -27,
+    "final_price": 599
+   },
+   {
+    "day_offset": -26,
+    "final_price": 599
+   },
+   {
+    "day_offset": -25,
+    "final_price": 599
+   },
+   {
+    "day_offset": -24,
+    "final_price": 599
+   },
+   {
+    "day_offset": -23,
+    "final_price": 599
+   },
+   {
+    "day_offset": -22,
+    "final_price": 599
+   },
+   {
+    "day_offset": -21,
+    "final_price": 599
+   },
+   {
+    "day_offset": -20,
+    "final_price": 599,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 599
+   },
+   {
+    "day_offset": -18,
+    "final_price": 599
+   },
+   {
+    "day_offset": -17,
+    "final_price": 599
+   },
+   {
+    "day_offset": -16,
+    "final_price": 579
+   },
+   {
+    "day_offset": -15,
+    "final_price": 579
+   },
+   {
+    "day_offset": -14,
+    "final_price": 579
+   },
+   {
+    "day_offset": -13,
+    "final_price": 579
+   },
+   {
+    "day_offset": -12,
+    "final_price": 579
+   },
+   {
+    "day_offset": -11,
+    "final_price": 579
+   },
+   {
+    "day_offset": -10,
+    "final_price": 579
+   },
+   {
+    "day_offset": -9,
+    "final_price": 579
+   },
+   {
+    "day_offset": -8,
+    "final_price": 579
+   },
+   {
+    "day_offset": -7,
+    "final_price": 569
+   },
+   {
+    "day_offset": -6,
+    "final_price": 569
+   },
+   {
+    "day_offset": -5,
+    "final_price": 569
+   },
+   {
+    "day_offset": -4,
+    "final_price": 569
+   },
+   {
+    "day_offset": -3,
+    "final_price": 569
+   },
+   {
+    "day_offset": -2,
+    "final_price": 569
+   },
+   {
+    "day_offset": -1,
+    "final_price": 569
+   },
+   {
+    "day_offset": 0,
+    "final_price": 569
+   }
+  ],
+  "s-witness8-tb": [
+   {
+    "day_offset": -29,
+    "final_price": 459
+   },
+   {
+    "day_offset": -28,
+    "final_price": 459
+   },
+   {
+    "day_offset": -27,
+    "final_price": 459
+   },
+   {
+    "day_offset": -26,
+    "final_price": 459
+   },
+   {
+    "day_offset": -25,
+    "final_price": 459
+   },
+   {
+    "day_offset": -24,
+    "final_price": 459
+   },
+   {
+    "day_offset": -23,
+    "final_price": 459
+   },
+   {
+    "day_offset": -22,
+    "final_price": 459
+   },
+   {
+    "day_offset": -21,
+    "final_price": 459
+   },
+   {
+    "day_offset": -20,
+    "final_price": 459,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 459
+   },
+   {
+    "day_offset": -18,
+    "final_price": 459
+   },
+   {
+    "day_offset": -17,
+    "final_price": 459
+   },
+   {
+    "day_offset": -16,
+    "final_price": 459
+   },
+   {
+    "day_offset": -15,
+    "final_price": 459
+   },
+   {
+    "day_offset": -14,
+    "final_price": 459
+   },
+   {
+    "day_offset": -13,
+    "final_price": 459
+   },
+   {
+    "day_offset": -12,
+    "final_price": 459
+   },
+   {
+    "day_offset": -11,
+    "final_price": 459
+   },
+   {
+    "day_offset": -10,
+    "final_price": 439
+   },
+   {
+    "day_offset": -9,
+    "final_price": 439
+   },
+   {
+    "day_offset": -8,
+    "final_price": 439
+   },
+   {
+    "day_offset": -7,
+    "final_price": 439
+   },
+   {
+    "day_offset": -6,
+    "final_price": 439
+   },
+   {
+    "day_offset": -5,
+    "final_price": 439
+   },
+   {
+    "day_offset": -4,
+    "final_price": 439
+   },
+   {
+    "day_offset": -3,
+    "final_price": 439
+   },
+   {
+    "day_offset": -2,
+    "final_price": 439
+   },
+   {
+    "day_offset": -1,
+    "final_price": 439
+   },
+   {
+    "day_offset": 0,
+    "final_price": 439
+   }
+  ],
+  "s-yushuai20-tmall": [
+   {
+    "day_offset": -29,
+    "final_price": 849
+   },
+   {
+    "day_offset": -28,
+    "final_price": 849
+   },
+   {
+    "day_offset": -27,
+    "final_price": 849
+   },
+   {
+    "day_offset": -26,
+    "final_price": 849
+   },
+   {
+    "day_offset": -25,
+    "final_price": 849
+   },
+   {
+    "day_offset": -24,
+    "final_price": 849
+   },
+   {
+    "day_offset": -23,
+    "final_price": 849
+   },
+   {
+    "day_offset": -22,
+    "final_price": 849
+   },
+   {
+    "day_offset": -21,
+    "final_price": 849
+   },
+   {
+    "day_offset": -20,
+    "final_price": 849,
+    "promo_label": "双11 返场窗口"
+   },
+   {
+    "day_offset": -19,
+    "final_price": 849
+   },
+   {
+    "day_offset": -18,
+    "final_price": 849
+   },
+   {
+    "day_offset": -17,
+    "final_price": 849
+   },
+   {
+    "day_offset": -16,
+    "final_price": 849
+   },
+   {
+    "day_offset": -15,
+    "final_price": 849
+   },
+   {
+    "day_offset": -14,
+    "final_price": 849
+   },
+   {
+    "day_offset": -13,
+    "final_price": 849
+   },
+   {
+    "day_offset": -12,
+    "final_price": 849
+   },
+   {
+    "day_offset": -11,
+    "final_price": 849
+   },
+   {
+    "day_offset": -10,
+    "final_price": 849
+   },
+   {
+    "day_offset": -9,
+    "final_price": 849
+   },
+   {
+    "day_offset": -8,
+    "final_price": 849
+   },
+   {
+    "day_offset": -7,
+    "final_price": 849
+   },
+   {
+    "day_offset": -6,
+    "final_price": 849
+   },
+   {
+    "day_offset": -5,
+    "final_price": 849
+   },
+   {
+    "day_offset": -4,
+    "final_price": 849
+   },
+   {
+    "day_offset": -3,
+    "final_price": 849
+   },
+   {
+    "day_offset": -2,
+    "final_price": 849
+   },
+   {
+    "day_offset": -1,
+    "final_price": 849
+   },
+   {
+    "day_offset": 0,
+    "final_price": 849
+   }
+  ]
+ }
+}

@@ -1,0 +1,1339 @@
+{
+ "meta": {
+  "note": "全部为模拟评价（synthetic_review）：聚合摘要，主题蒸馏自快照期真实评价主题，非真实用户原话；博主身份虚构并标注赞助状态。"
+ },
+ "reviews": [
+  {
+   "review_id": "rev-p-qc14e-01",
+   "product_id": "p-qc14e",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 CourtLab·水泥地 3 场实测】外底纹路深且耐磨，灰场抓地维持得不错；缓震软弹适中，启动不拖沓。皮质版包裹对瘦脚友好。",
+   "test_hours": 9,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "灰尘抓地好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-02",
+   "product_id": "p-qc14e",
+   "source": "blogger",
+   "sponsored": true,
+   "platform": "douyin",
+   "sentiment": "positive",
+   "text": "【模拟博主 鞋测局·赞助披露】李宁本季配置良心：全掌超䨻+TPU 稳定片，外场能打的均衡鞋。",
+   "test_hours": 3,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-03",
+   "product_id": "p-qc14e",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 老猫测评】大体重慎入：85kg 以上后掌衰减明显；中型体重后卫锋线很适合。",
+   "test_hours": 12,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "中型体重适配好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [
+    {
+     "tag": "大体重缓震衰减",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-04",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·72kg 后卫·水泥地·8 小时】抓地确实稳，灰大的场子也没怎么擦鞋底。",
+   "test_hours": 8,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "灰尘抓地好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-05",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·窄脚·5 小时】皮质版包裹扎实，瘦脚终于不晃了。",
+   "test_hours": 5,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "窄脚包裹好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-06",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·78kg 锋线·10 小时】后跟帮面前两场磨脚踝，换厚袜第三场才好。",
+   "test_hours": 10,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "初期磨脚踝",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-07",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·90kg 内线·6 小时】后掌打两场就有点塌，大体重别冲。",
+   "test_hours": 6,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "大体重缓震衰减",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-08",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·水泥地·45 分钟连续实战】官方说透气升级，实际 45 分钟后明显闷脚。",
+   "test_hours": 1,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "闷脚",
+     "severity": "low"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-09",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "mixed",
+   "text": "【模拟网友·11 小时】内侧 TPU 有时候有异物感，力线问题见仁见智。",
+   "test_hours": 11,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "内侧异物感",
+     "severity": "low"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-10",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·学生党·20 小时】这个价位外场能打成这样，值。",
+   "test_hours": 20,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "性价比",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-11",
+   "product_id": "p-qc14e",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·3 小时】尺码偏长一丢丢，瘦脚建议厚袜。",
+   "test_hours": 3,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "尺码参考",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-qc14e-12",
+   "product_id": "p-qc14e",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：全掌超䨻轻弹科技 + EURO PLATE 稳定片；宣称「透气升级」「适用室外水泥地」。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-01",
+   "product_id": "p-kai1",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 鞋测局】适配广的实战好鞋：任何脚型脚背都能穿，中后段锁定完美。",
+   "test_hours": 10,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "适配广",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-02",
+   "product_id": "p-kai1",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 老猫测评】舒服脚感型，不是极致快靴；配置党别期待堆料。",
+   "test_hours": 8,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "配置平平",
+     "severity": "low"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-03",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·70kg 后卫·12 小时】即插即用，第一场就不用磨合。",
+   "test_hours": 12,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "零磨合",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-04",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·窄脚低脚背·6 小时】正码正选，锁定很舒服。",
+   "test_hours": 6,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-05",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·宽脚·9 小时】宽脚也能穿，难得。",
+   "test_hours": 9,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-06",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·水泥地·7 小时】橡胶底版本耐磨还行，但别买水晶底配色打外场。",
+   "test_hours": 7,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "配色版本差异",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-07",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·15 小时】透气不错，夏天不闷。",
+   "test_hours": 15,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "透气好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-08",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "mixed",
+   "text": "【模拟网友·4 小时】重心比想象中高一点，但习惯了还好。",
+   "test_hours": 4,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "重心略高",
+     "severity": "low"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-09",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·联赛场景·8 小时】打完全场膝盖无压力，缓震够用。",
+   "test_hours": 8,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-10",
+   "product_id": "p-kai1",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·11 小时】可调节鞋带系统好评，包裹随脚型调。",
+   "test_hours": 11,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "锁定可调",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-kai1-11",
+   "product_id": "p-kai1",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：全掌氮科技中底；欧文签名系列。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-01",
+   "product_id": "p-wow11",
+   "source": "blogger",
+   "sponsored": true,
+   "platform": "douyin",
+   "sentiment": "positive",
+   "text": "【模拟博主 鞋测局·赞助披露】韦德正代水桶旗舰，耐磨没问题，放心冲。",
+   "test_hours": 4,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "耐磨（赞助宣称）",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-02",
+   "product_id": "p-wow11",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 CourtLab·无赞助】性能确实 T0 级，但外底在水泥地 3 场后纹路明显变浅——橡皮擦质疑不是空穴来风。",
+   "test_hours": 9,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "外底磨损快",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-03",
+   "product_id": "p-wow11",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 老猫测评】室内木地板神器：抓地缓震都是顶级。",
+   "test_hours": 6,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "室内性能顶级",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-04",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·75kg 后卫·木地板·10 小时】室内神鞋，没有之一。",
+   "test_hours": 10,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "室内性能顶级",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-05",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·水泥地·8 小时】外场两场就感觉纹路变浅，耐磨真不行。",
+   "test_hours": 8,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "外底磨损快",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-06",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·高脚背·2 小时】偏窄压脚背，高脚背慎入。",
+   "test_hours": 2,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "偏窄压脚背",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-07",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·颜值党】配色确实帅，上脚回头率高。",
+   "test_hours": 3,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "颜值高",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-08",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·窄脚·7 小时】窄脚福音，包裹顶级。",
+   "test_hours": 7,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "窄脚包裹好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-09",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·价格敏感】首发 1399 买的，现在跳水心疼。",
+   "test_hours": 20,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "价格跳水",
+     "severity": "low"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-10",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "mixed",
+   "text": "【模拟网友·12 小时】性能没话说，就是外场耐磨让人纠结。",
+   "test_hours": 12,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "外底磨损快",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-11",
+   "product_id": "p-wow11",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·6 小时】缓震极限高，大体重也够用。",
+   "test_hours": 6,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wow11-12",
+   "product_id": "p-wow11",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：韦德之道正代旗舰，全掌䨻科技。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-gtcut4-01",
+   "product_id": "p-gtcut4",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 老猫测评】室内速度型后卫的天花板之一。",
+   "test_hours": 8,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-gtcut4-02",
+   "product_id": "p-gtcut4",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 CourtLab】千万别拿去干水泥：水晶底+泡棉外露，磨一次心疼一次。",
+   "test_hours": 5,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "室外磨损极快",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-gtcut4-03",
+   "product_id": "p-gtcut4",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·水泥地·1 小时】打了一次外场，外底直接起皮。",
+   "test_hours": 1,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "室外磨损极快",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-gtcut4-04",
+   "product_id": "p-gtcut4",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·高脚背】鞋楦窄，压脚背。",
+   "test_hours": 2,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "偏窄压脚背",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-gtcut4-05",
+   "product_id": "p-gtcut4",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·木地板·10 小时】室内无敌。",
+   "test_hours": 10,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-gtcut4-06",
+   "product_id": "p-gtcut4",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：GT Cut 系列速度型旗舰。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-01",
+   "product_id": "p-lbj23",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 老猫测评】ZoomX 泡棉直接做外底触点，水泥地磨损成本高得离谱；重心也高，后卫别想了。",
+   "test_hours": 6,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "室外磨损成本高",
+     "severity": "high"
+    },
+    {
+     "tag": "重心高",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-02",
+   "product_id": "p-lbj23",
+   "source": "blogger",
+   "sponsored": true,
+   "platform": "douyin",
+   "sentiment": "positive",
+   "text": "【模拟博主 鞋测局·赞助披露】年度鞋王，配置拉满。",
+   "test_hours": 3,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-03",
+   "product_id": "p-lbj23",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·水泥地·4 小时】泡棉外底打外场就是烧钱。",
+   "test_hours": 4,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "室外磨损成本高",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-04",
+   "product_id": "p-lbj23",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·后卫·5 小时】重心高，变向心里没底。",
+   "test_hours": 5,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "重心高",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-05",
+   "product_id": "p-lbj23",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·大体重锋线·9 小时】大体重福音，缓震无敌。",
+   "test_hours": 9,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "大体重缓震好",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-06",
+   "product_id": "p-lbj23",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "mixed",
+   "text": "【模拟网友】鞋是好鞋，但它是给勒布朗准备的，不是给你我准备的。",
+   "test_hours": 7,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-lbj23-07",
+   "product_id": "p-lbj23",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：全掌可拆卸 ZoomX 中底+碳板+皇冠稳定系统；发售 ¥1399。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wnz6-01",
+   "product_id": "p-wnz6",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 老猫测评】2022 年的鞋了，耐磨确实好，但防侧翻结构是上一个时代的东西。",
+   "test_hours": 5,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "防侧翻落后",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wnz6-02",
+   "product_id": "p-wnz6",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 鞋测局】预算有限的外场党可以考虑，尺码记得买小。",
+   "test_hours": 4,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wnz6-03",
+   "product_id": "p-wnz6",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·窄脚·3 小时】偏大太多，窄脚在里面游泳。",
+   "test_hours": 3,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "严重偏大",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wnz6-04",
+   "product_id": "p-wnz6",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·9 小时】中底已经衰减了，脚感又硬又死。",
+   "test_hours": 9,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "中底衰减",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wnz6-05",
+   "product_id": "p-wnz6",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·水泥地·15 小时】耐磨是真的好，水泥克星。",
+   "test_hours": 15,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "耐磨出色",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-wnz6-06",
+   "product_id": "p-wnz6",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照，2022）：Why Not Zer0.6，前掌 Zoom Air。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-witness8-01",
+   "product_id": "p-witness8",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 老猫测评】EP 版大底就是给外场准备的，这个价位耐磨没对手。",
+   "test_hours": 8,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "外场耐磨",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-witness8-02",
+   "product_id": "p-witness8",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 CourtLab】支撑和缓震都是及格线水平，别指望太多。",
+   "test_hours": 6,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "支撑平平",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-witness8-03",
+   "product_id": "p-witness8",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·水泥地·12 小时】外场口粮鞋，磨不心疼。",
+   "test_hours": 12,
+   "profile_match": true,
+   "positive_tags": [
+    {
+     "tag": "外场耐磨",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-witness8-04",
+   "product_id": "p-witness8",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·6 小时】网面前几场包裹一般，要穿几次才贴合。",
+   "test_hours": 6,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "初期包裹一般",
+     "severity": "low"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-witness8-05",
+   "product_id": "p-witness8",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友】42.5 全网断货，气死。",
+   "test_hours": 0,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "热门尺码断货",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-witness8-06",
+   "product_id": "p-witness8",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：LeBron Witness 8 EP，后跟 Max Air+前掌 Phylon。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-01",
+   "product_id": "p-son14",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "mixed",
+   "text": "【模拟博主 老猫测评】滚动感是真的爽，但大底纹路浅，外场长期耐磨我打个问号。",
+   "test_hours": 5,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "纹路浅耐磨存疑",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-02",
+   "product_id": "p-son14",
+   "source": "blogger",
+   "sponsored": false,
+   "platform": "bilibili",
+   "sentiment": "positive",
+   "text": "【模拟博主 鞋测局】宽脚后卫爽鞋，推进感极强。",
+   "test_hours": 4,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-03",
+   "product_id": "p-son14",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·0.5 小时】五星！开箱就爱了！",
+   "test_hours": 0,
+   "profile_match": false,
+   "positive_tags": [
+    {
+     "tag": "开箱好评",
+     "severity": "low"
+    }
+   ],
+   "negative_tags": [],
+   "suspicious_burst_flag": true,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-04",
+   "product_id": "p-son14",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·0.5 小时】五星好评，性价比无敌！",
+   "test_hours": 0,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": true,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-05",
+   "product_id": "p-son14",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "positive",
+   "text": "【模拟网友·1 小时】冲冲冲，不亏！",
+   "test_hours": 1,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": true,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-06",
+   "product_id": "p-son14",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·真实 10 小时】变向时打滑了一次差点崴脚，稳定一般。",
+   "test_hours": 10,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "侧向稳定不足",
+     "severity": "high"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-07",
+   "product_id": "p-son14",
+   "source": "user",
+   "sponsored": false,
+   "platform": null,
+   "sentiment": "negative",
+   "text": "【模拟网友·8 小时】纹路浅，水泥地两周就磨平一块。",
+   "test_hours": 8,
+   "profile_match": true,
+   "positive_tags": [],
+   "negative_tags": [
+    {
+     "tag": "耐磨差",
+     "severity": "medium"
+    }
+   ],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  },
+  {
+   "review_id": "rev-p-son14-08",
+   "product_id": "p-son14",
+   "source": "official",
+   "sponsored": false,
+   "platform": "official",
+   "sentiment": "neutral",
+   "text": "官方页面（快照）：音速14，䨻科技薄底快靴。",
+   "test_hours": null,
+   "profile_match": false,
+   "positive_tags": [],
+   "negative_tags": [],
+   "suspicious_burst_flag": false,
+   "provenance": "synthetic_review",
+   "note": "模拟评价（聚合摘要，主题蒸馏自快照期真实评价主题；非真实用户原话）"
+  }
+ ]
+}

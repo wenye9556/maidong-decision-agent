@@ -1,0 +1,50 @@
+{
+ "items": [
+  {
+   "item_id": "w-jersey-1",
+   "category": "jersey",
+   "name": "业余联赛队服（主）",
+   "color_hex": "#1a3a6e",
+   "color_name": "海军蓝",
+   "condition": "good",
+   "provenance": "user_input"
+  },
+  {
+   "item_id": "w-jersey-2",
+   "category": "jersey",
+   "name": "业余联赛队服（客）",
+   "color_hex": "#e8e4d8",
+   "color_name": "米白",
+   "condition": "good",
+   "provenance": "user_input"
+  },
+  {
+   "item_id": "w-brace-1",
+   "category": "ankle_brace",
+   "name": "硬质绑带护踝（右脚）",
+   "brace_type": "rigid_strap",
+   "side": "right",
+   "thickness": "thick",
+   "must_wear": true,
+   "condition": "good",
+   "provenance": "user_input"
+  },
+  {
+   "item_id": "w-socks-1",
+   "category": "socks",
+   "name": "厚款实战球袜 ×3",
+   "thickness": "thick",
+   "condition": "good",
+   "provenance": "user_input"
+  },
+  {
+   "item_id": "w-shoe-old",
+   "category": "basketball_shoes",
+   "name": "旧实战鞋（2023 年购入）",
+   "outsole_tread_remaining_pct": 15,
+   "wearing_feel": "worn_out",
+   "note": "外底前掌纹路基本磨平，水泥地抓地明显下降",
+   "provenance": "user_input"
+  }
+ ]
+}

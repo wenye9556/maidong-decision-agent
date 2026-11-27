@@ -1,0 +1,50 @@
+{
+ "coupons": [
+  {
+   "rule_id": "c-tmall-cat30",
+   "label": "天猫平台品类券",
+   "scope": "platform",
+   "platform": "tmall",
+   "categories": [
+    "basketball_shoes"
+   ],
+   "amount": 30,
+   "threshold": 399,
+   "stackable": true,
+   "condition": "运动户外品类满 399 可用"
+  },
+  {
+   "rule_id": "c-lining-store20",
+   "label": "李宁官旗店铺券",
+   "scope": "store",
+   "store_id": "lining-flagship-tmall",
+   "amount": 20,
+   "threshold": 299,
+   "stackable": true,
+   "condition": "加入店铺会员可领"
+  },
+  {
+   "rule_id": "c-anta-store30",
+   "label": "安踏官旗店铺券",
+   "scope": "store",
+   "store_id": "anta-flagship-tmall",
+   "amount": 30,
+   "threshold": 399,
+   "stackable": true,
+   "condition": null
+  },
+  {
+   "rule_id": "c-jd-sports80",
+   "label": "京东运动品类券",
+   "scope": "platform",
+   "platform": "jd",
+   "categories": [
+    "basketball_shoes"
+   ],
+   "amount": 80,
+   "threshold": 599,
+   "stackable": true,
+   "condition": "京东运动户外满 599 可用"
+  }
+ ]
+}

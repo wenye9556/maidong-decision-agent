@@ -1,0 +1,592 @@
+{
+ "inventory": [
+  {
+   "sku_id": "s-qc14e-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 3,
+    "42.5": 2,
+    "43": 4,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-qc14e-dewu",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 1,
+    "42.5": 0,
+    "43": 2,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-qc14e-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 0,
+    "42.5": 0,
+    "43": 1,
+    "44": 2,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-kai1-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 9,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 1,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-kai1-jd",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 9,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 1,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-wow11-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 4,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-wow11-jd",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 4,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-gtcut4-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-gtcut4-dewu",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-lbj23-dewu",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 6,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-lbj23-jd",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 6,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-wnz6-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 0,
+    "42.5": 1,
+    "43": 2,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 4,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-witness8-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 2,
+    "42.5": 0,
+    "43": 3,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-witness8-dewu",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 2,
+    "42.5": 0,
+    "43": 3,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-wow12-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-yushuai20-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-luka4-jd",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-luka4-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-fanwu6-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 4,
+    "42.5": 6,
+    "43": 0,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-ag7-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 8,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 7,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-son14-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 7,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-precision7-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-renew-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-hustle3-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-kd19-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-kobe8-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-curry12-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-ja3-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-harden9-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-dame10-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-trae4-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-mb04-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-zoomsep-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-af1-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-dunk-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-aj1low-tmall",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-qc14e-tmall-b",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 3,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-kai1-tmall-b",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 9,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 1,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-wow11-tmall-b",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 4,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-lbj23-tb",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 6,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-witness8-tb-b",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 2,
+    "42.5": 0,
+    "43": 3,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 3,
+   "shipping_fee": 0
+  },
+  {
+   "sku_id": "s-gtcut4-tmall-b",
+   "stock_by_size": {
+    "40": 4,
+    "41": 6,
+    "42": 5,
+    "42.5": 5,
+    "43": 6,
+    "44": 4,
+    "45": 2
+   },
+   "shipping_days": 2,
+   "shipping_fee": 0
+  }
+ ]
+}

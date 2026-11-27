@@ -1,0 +1,61 @@
+{
+ "meta": {
+  "kind": "示例档案",
+  "note": "演示用示例数据（user_input 模拟）；非真实用户"
+ },
+ "profile": {
+  "height_cm": 178,
+  "weight_kg": 78,
+  "position": "guard",
+  "play_style": "突投结合，每周 2—3 场",
+  "foot_width": "narrow",
+  "instep": "normal",
+  "sizing": {
+   "foot_length_mm": 270,
+   "normal_eu": 42.5,
+   "snug_last_eu": 43,
+   "brace_upshift": 0.5,
+   "reference_shoes": [
+    {
+     "brand_model": "李宁 全城12",
+     "size": "42.5",
+     "feel": "正好"
+    },
+    {
+     "brand_model": "Nike 通用款",
+     "size": "43",
+     "feel": "前掌略空"
+    }
+   ]
+  },
+  "injuries": [
+   {
+    "type": "ankle_sprain",
+    "side": "right",
+    "status": "past_injury",
+    "note": "既往扭伤史，比赛必戴硬质护踝"
+   }
+  ],
+  "star_preferences": [
+   {
+    "player": "lebron",
+    "display": "勒布朗·詹姆斯",
+    "affinity": 0.8
+   },
+   {
+    "player": "wade",
+    "display": "德怀恩·韦德",
+    "affinity": 0.5
+   }
+  ],
+  "budget": {
+   "hard_cap": 800,
+   "cooling_off_hours": 24
+  },
+  "authorization_level": 0,
+  "scene_habits": {
+   "usual_court": "outdoor_concrete",
+   "frequency_per_week": 2
+  }
+ }
+}

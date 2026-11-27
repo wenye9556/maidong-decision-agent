@@ -1,0 +1,1287 @@
+{
+ "skus": [
+  {
+   "sku_id": "s-qc14e-tmall",
+   "product_id": "p-qc14e",
+   "colorway": "白蹄乌（皮质版）",
+   "colorway_hex": [
+    "#e8e4d8",
+    "#1a3a6e"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 490,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 440,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": "https://www.shihuo.cn/page/pcGoodsDetail?goodsId=9218907&styleId=1077212250",
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-qc14e-dewu",
+   "product_id": "p-qc14e",
+   "colorway": "白蹄乌（皮质版）",
+   "colorway_hex": [
+    "#e8e4d8",
+    "#1a3a6e"
+   ],
+   "platform": "dewu",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 389,
+   "coupon_rule_ids": [],
+   "final_price": 389,
+   "coupon_eligibility": "verified",
+   "price_conditions": "得物鉴别查验流程，部分商品不支持无理由退换",
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": false
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-qc14e-tb",
+   "product_id": "p-qc14e",
+   "colorway": "白蹄乌（皮质版）",
+   "colorway_hex": [
+    "#e8e4d8",
+    "#1a3a6e"
+   ],
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 310,
+   "coupon_rule_ids": [],
+   "final_price": 310,
+   "coupon_eligibility": "verified",
+   "price_conditions": "淘宝第三方店，价格显著低于官旗，渠道信誉需自行判断",
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": false
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-kai1-tmall",
+   "product_id": "p-kai1",
+   "colorway": "黑武士（编织版橡胶底）",
+   "colorway_hex": [
+    "#1c1c1e",
+    "#3a3a3e"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "anta-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 519,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-anta-store30"
+   ],
+   "final_price": 459,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-anta-store30"
+   ]
+  },
+  {
+   "sku_id": "s-kai1-jd",
+   "product_id": "p-kai1",
+   "colorway": "黑武士（编织版橡胶底）",
+   "colorway_hex": [
+    "#1c1c1e",
+    "#3a3a3e"
+   ],
+   "platform": "jd",
+   "channel_type": "platform_self",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 519,
+   "coupon_rule_ids": [
+    "c-jd-sports80"
+   ],
+   "final_price": 519,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-wow11-tmall",
+   "product_id": "p-wow11",
+   "colorway": "甜橙",
+   "colorway_hex": [
+    "#d43a2f",
+    "#f5e6d0"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 649,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 599,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-wow11-jd",
+   "product_id": "p-wow11",
+   "colorway": "甜橙",
+   "colorway_hex": [
+    "#d43a2f",
+    "#f5e6d0"
+   ],
+   "platform": "jd",
+   "channel_type": "platform_self",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 669,
+   "coupon_rule_ids": [
+    "c-jd-sports80"
+   ],
+   "final_price": 589,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-jd-sports80"
+   ]
+  },
+  {
+   "sku_id": "s-gtcut4-tmall",
+   "product_id": "p-gtcut4",
+   "colorway": "首发白蓝",
+   "colorway_hex": [
+    "#f0f4ff",
+    "#82b4ff"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1199,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 1169,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-gtcut4-dewu",
+   "product_id": "p-gtcut4",
+   "colorway": "首发白蓝",
+   "colorway_hex": null,
+   "platform": "dewu",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1099,
+   "coupon_rule_ids": [],
+   "final_price": 1099,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": false
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-lbj23-dewu",
+   "product_id": "p-lbj23",
+   "colorway": "Stocking Stuffer 红绿",
+   "colorway_hex": [
+    "#c22f2f",
+    "#2f7a3d"
+   ],
+   "platform": "dewu",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 799,
+   "coupon_rule_ids": [],
+   "final_price": 799,
+   "coupon_eligibility": "verified",
+   "price_conditions": "得物渠道价；发售 ¥1399，2026-01 起价格跳水",
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": false
+   },
+   "captured_at": "2026-11-28",
+   "source_url": "docs/research/raw_intl/tt_lb23.txt",
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-lbj23-jd",
+   "product_id": "p-lbj23",
+   "colorway": "惊艳首秀白",
+   "colorway_hex": [
+    "#f0f0f0",
+    "#d4af37"
+   ],
+   "platform": "jd",
+   "channel_type": "brand_flagship",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1399,
+   "coupon_rule_ids": [],
+   "final_price": 1319,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-jd-sports80"
+   ]
+  },
+  {
+   "sku_id": "s-wnz6-tmall",
+   "product_id": "p-wnz6",
+   "colorway": "清仓灰黑",
+   "colorway_hex": [
+    "#4a4a4a",
+    "#1c1c1e"
+   ],
+   "platform": "tmall",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 599,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 569,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-witness8-tb",
+   "product_id": "p-witness8",
+   "colorway": "黑紫湖人",
+   "colorway_hex": [
+    "#1c1c1e",
+    "#5b2d8e"
+   ],
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 439,
+   "coupon_rule_ids": [],
+   "final_price": 439,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-witness8-dewu",
+   "product_id": "p-witness8",
+   "colorway": "黑紫湖人",
+   "colorway_hex": null,
+   "platform": "dewu",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 440,
+   "coupon_rule_ids": [],
+   "final_price": 440,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": false
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-wow12-tmall",
+   "product_id": "p-wow12",
+   "colorway": "马年",
+   "colorway_hex": [
+    "#c22f2f",
+    "#d4af37"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1299,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 1249,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-yushuai20-tmall",
+   "product_id": "p-yushuai20",
+   "colorway": "白蹄乌致敬",
+   "colorway_hex": [
+    "#e8e4d8",
+    "#26344a"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 899,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 849,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-luka4-jd",
+   "product_id": "p-luka4",
+   "colorway": "首发黑紫",
+   "colorway_hex": [
+    "#1c1c1e",
+    "#5b2d8e"
+   ],
+   "platform": "jd",
+   "channel_type": "platform_self",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 999,
+   "coupon_rule_ids": [
+    "c-jd-sports80"
+   ],
+   "final_price": 919,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-jd-sports80"
+   ]
+  },
+  {
+   "sku_id": "s-luka4-tmall",
+   "product_id": "p-luka4",
+   "colorway": "首发黑紫",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "jordan-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 999,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 969,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-fanwu6-tmall",
+   "product_id": "p-fanwu6",
+   "colorway": "川石灰",
+   "colorway_hex": [
+    "#9a9a9a",
+    "#e8e4d8"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 449,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 399,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-ag7-tmall",
+   "product_id": "p-ag7",
+   "colorway": "红酒",
+   "colorway_hex": [
+    "#6e1a2e",
+    "#1c1c1e"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 500,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 470,
+   "coupon_eligibility": "verified",
+   "price_conditions": "新品预售，付款后 7 天内发货",
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-son14-tmall",
+   "product_id": "p-son14",
+   "colorway": "标准白",
+   "colorway_hex": [
+    "#f0f0f0",
+    "#82b4ff"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 399,
+   "coupon_rule_ids": [],
+   "final_price": 349,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-precision7-tb",
+   "product_id": "p-precision7",
+   "colorway": "黑白",
+   "colorway_hex": null,
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 299,
+   "coupon_rule_ids": [],
+   "final_price": 299,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-renew-tb",
+   "product_id": "p-renew",
+   "colorway": "灰白",
+   "colorway_hex": null,
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 279,
+   "coupon_rule_ids": [],
+   "final_price": 279,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-hustle3-tb",
+   "product_id": "p-hustle3",
+   "colorway": "灰蓝粉",
+   "colorway_hex": null,
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 969,
+   "coupon_rule_ids": [],
+   "final_price": 969,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-kd19-tmall",
+   "product_id": "p-kd19",
+   "colorway": "首发橙",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 999,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 969,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-kobe8-tmall",
+   "product_id": "p-kobe8",
+   "colorway": "纯白",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1299,
+   "coupon_rule_ids": [],
+   "final_price": 1269,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-curry12-tmall",
+   "product_id": "p-curry12",
+   "colorway": "主场蓝",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "ua-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1049,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 1019,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-ja3-tmall",
+   "product_id": "p-ja3",
+   "colorway": "暗夜黑",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 649,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 619,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-harden9-tmall",
+   "product_id": "p-harden9",
+   "colorway": "红黑",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "adidas-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 899,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 869,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-dame10-tmall",
+   "product_id": "p-dame10",
+   "colorway": "白黑",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "adidas-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 699,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 669,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-trae4-tmall",
+   "product_id": "p-trae4",
+   "colorway": "冰蓝",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "adidas-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 649,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 619,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-mb04-tmall",
+   "product_id": "p-mb04",
+   "colorway": "银河",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "puma-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 899,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 869,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-zoomsep-tb",
+   "product_id": "p-zoomsep",
+   "colorway": "黑白",
+   "colorway_hex": null,
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 549,
+   "coupon_rule_ids": [],
+   "final_price": 549,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-af1-tmall",
+   "product_id": "p-af1",
+   "colorway": "纯白",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 649,
+   "coupon_rule_ids": [],
+   "final_price": 619,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-dunk-tmall",
+   "product_id": "p-dunk",
+   "colorway": "熊猫",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 599,
+   "coupon_rule_ids": [],
+   "final_price": 569,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-aj1low-tmall",
+   "product_id": "p-aj1low",
+   "colorway": "黑红",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "jordan-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 699,
+   "coupon_rule_ids": [],
+   "final_price": 669,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  },
+  {
+   "sku_id": "s-qc14e-tmall-b",
+   "product_id": "p-qc14e",
+   "colorway": "玄武黑（皮质版）",
+   "colorway_hex": [
+    "#1c1c1e",
+    "#3a3a3e"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 490,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 440,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-kai1-tmall-b",
+   "product_id": "p-kai1",
+   "colorway": "白幽灵（编织版）",
+   "colorway_hex": [
+    "#f0f0f0",
+    "#d4af37"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "anta-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 519,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-anta-store30"
+   ],
+   "final_price": 459,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-anta-store30"
+   ]
+  },
+  {
+   "sku_id": "s-wow11-tmall-b",
+   "product_id": "p-wow11",
+   "colorway": "白热",
+   "colorway_hex": [
+    "#f0f0f0",
+    "#c22f2f"
+   ],
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "lining-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 649,
+   "coupon_rule_ids": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ],
+   "final_price": 599,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30",
+    "c-lining-store20"
+   ]
+  },
+  {
+   "sku_id": "s-lbj23-tb",
+   "product_id": "p-lbj23",
+   "colorway": "惊艳首秀白（滔搏）",
+   "colorway_hex": [
+    "#f0f0f0",
+    "#d4af37"
+   ],
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 828,
+   "coupon_rule_ids": [],
+   "final_price": 828,
+   "coupon_eligibility": "verified",
+   "price_conditions": "滔搏运动，直降促销价",
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-witness8-tb-b",
+   "product_id": "p-witness8",
+   "colorway": "白金",
+   "colorway_hex": null,
+   "platform": "taobao",
+   "channel_type": "authorized_dealer",
+   "store_id": null,
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 429,
+   "coupon_rule_ids": [],
+   "final_price": 429,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": []
+  },
+  {
+   "sku_id": "s-gtcut4-tmall-b",
+   "product_id": "p-gtcut4",
+   "colorway": "暗夜黑",
+   "colorway_hex": null,
+   "platform": "tmall",
+   "channel_type": "brand_flagship",
+   "store_id": "nike-flagship-tmall",
+   "category": "basketball_shoes",
+   "msrp": null,
+   "list_price": 1199,
+   "coupon_rule_ids": [
+    "c-tmall-cat30"
+   ],
+   "final_price": 1169,
+   "coupon_eligibility": "verified",
+   "price_conditions": null,
+   "return_policy": {
+    "days": 7,
+    "indoor_tryon_only": true,
+    "free_return_shipping": true
+   },
+   "captured_at": "2026-11-28",
+   "source_url": null,
+   "region": "cn",
+   "provenance": "manual_snapshot",
+   "_computed_with": [
+    "c-tmall-cat30"
+   ]
+  }
+ ]
+}

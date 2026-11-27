@@ -1,0 +1,92 @@
+{
+ "fields": {
+  "scene_intensity": {
+   "value": "amateur_match",
+   "confidence": 0.95,
+   "evidence_quote": "业余联赛",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "position": {
+   "value": "guard",
+   "confidence": 0.6,
+   "evidence_quote": null,
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "price_sensitivity": {
+   "value": "medium",
+   "confidence": 0.7,
+   "evidence_quote": "预算 800",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "aesthetics_pull": {
+   "value": "mild",
+   "confidence": 0.4,
+   "evidence_quote": null,
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "performance_focus": {
+   "value": [
+    "court_grip",
+    "durability",
+    "ankle_support"
+   ],
+   "confidence": 0.9,
+   "evidence_quote": "室外水泥地……右脚踝旧伤",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "body_condition": {
+   "value": [
+    "ankle_injury"
+   ],
+   "confidence": 0.95,
+   "evidence_quote": "右脚踝旧伤",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "time_pressure": {
+   "value": "deadline",
+   "confidence": 0.97,
+   "evidence_quote": "下周六",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "emotional_driver": {
+   "value": "star_fan",
+   "confidence": 0.6,
+   "evidence_quote": "示例档案",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "buy_motive": {
+   "value": "self",
+   "confidence": 0.95,
+   "evidence_quote": "帮我看看",
+   "source": "llm_extract",
+   "user_edited": false
+  },
+  "experience_level": {
+   "value": "veteran",
+   "confidence": 0.55,
+   "evidence_quote": null,
+   "source": "llm_extract",
+   "user_edited": false
+  }
+ },
+ "overall_confidence": 0.86,
+ "source_input": "下周六业余联赛，室外水泥地，预算 800，右脚踝旧伤，已有球衣护踝，帮我看看买不买新鞋",
+ "fallback_used": false,
+ "weight_prior": "amateur_match",
+ "hard_constraints": {
+  "budget": 800,
+  "court": "outdoor_concrete",
+  "deadline_days": 6,
+  "brace_required": true,
+  "star_player": "lebron",
+  "size_hint": null
+ }
+}
