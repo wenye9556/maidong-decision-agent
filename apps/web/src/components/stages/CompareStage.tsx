@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useDecisionStore } from "@/lib/store";
+
+const ShoeStage = dynamic(() => import("@/components/three/ShoeStage"), {
+  ssr: false,
+  loading: () => <div className="flex h-60 items-center justify-center rounded-xl bg-[#0b111b] text-xs text-[#8d9bad]">3D 鞋台加载中…</div>,
+});
 
 interface Claim {
   statement: string;
@@ -209,8 +215,18 @@ function PlanCard({ plan, selected, onClick }: { plan: Plan; selected: boolean; 
   );
 }
 
+const DIM_HOTSPOT: Record<string, string | null> = {
+  traction: null,
+  durability: null,
+  stability: "lateral",
+  sizing: "tongue",
+  stock_logistics: null,
+  breakin: "heel",
+};
+
 function PlanDetail({ plan }: { plan: Plan }) {
   const dims = plan.fit_report.dimensions;
+  const [hotspot, setHotspot] = useState<string | null>(null);
   const dimLabels: Record<string, string> = {
     traction: "灰尘抓地",
     durability: "外底耐磨",
@@ -221,22 +237,34 @@ function PlanDetail({ plan }: { plan: Plan }) {
   };
   return (
     <div className="glass rounded-2xl p-4">
-      <div className="mb-3 text-sm font-semibold">适配矩阵 · {plan.product_name}</div>
-      <div className="grid grid-cols-2 gap-1.5">
-        {Object.entries(dims).map(([key, dim]) => (
-          <div key={key} className="flex items-center gap-2 rounded-lg bg-[#141f2e] px-2.5 py-2">
-            <span
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-              style={{ background: `${STATUS_COLOR[dim.status]}22`, color: STATUS_COLOR[dim.status] }}
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-sm font-semibold">适配矩阵 · {plan.product_name}</span>
+        <span className="text-[10px] text-[#8d9bad]">点击矩阵行 → 鞋台聚焦对应结构</span>
+      </div>
+      <div className="flex gap-3">
+        <div className="w-[46%] shrink-0">
+          <ShoeStage hotspot={hotspot} />
+        </div>
+        <div className="grid flex-1 grid-cols-1 gap-1.5">
+          {Object.entries(dims).map(([key, dim]) => (
+            <button
+              key={key}
+              onClick={() => setHotspot(DIM_HOTSPOT[key] ?? null)}
+              className="focus-ring flex items-center gap-2 rounded-lg bg-[#141f2e] px-2.5 py-2 text-left transition-colors hover:bg-[#1a2636]"
             >
-              {STATUS_ICON[dim.status]}
-            </span>
-            <div className="min-w-0">
-              <div className="text-[10px] text-[#8d9bad]">{dimLabels[key] ?? key}</div>
-              <div className="truncate text-xs text-[#b8c4d4]">{dim.reason}</div>
-            </div>
-          </div>
-        ))}
+              <span
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                style={{ background: `${STATUS_COLOR[dim.status]}22`, color: STATUS_COLOR[dim.status] }}
+              >
+                {STATUS_ICON[dim.status]}
+              </span>
+              <div className="min-w-0">
+                <div className="text-[10px] text-[#8d9bad]">{dimLabels[key] ?? key}</div>
+                <div className="truncate text-xs text-[#b8c4d4]">{dim.reason}</div>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-3 flex flex-col gap-1.5">
