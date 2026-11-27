@@ -1,12 +1,74 @@
 "use client";
 
+import { useState } from "react";
 import { useDecisionStore } from "@/lib/store";
 
-/** 三方案卡牌 + 选中详情。数据来自 plan_generated 事件（含黄金路径结果）。 */
+interface Claim {
+  statement: string;
+  evidence_ids: string[];
+  polarity: string;
+  claim_type?: string;
+}
+
+interface Plan {
+  tier_tag: string;
+  title: string;
+  product_id: string;
+  product_name: string;
+  colorway?: string;
+  platform?: string;
+  fit_report: {
+    base_score: number;
+    preference_bonus: number;
+    ranking_score: number;
+    verdict: string;
+    verdict_reasons: string[];
+    dimensions: Record<string, { status: string; reason: string }>;
+  };
+  price_quote: {
+    final_price: number;
+    list_price: number;
+    coupon_breakdown: { label: string; amount: number }[];
+    timing_inputs: { price_position: string; arrival_buffer_days: number; stock_at_snapshot: number };
+    timing_advice: string;
+  };
+  claims: Claim[];
+  cost_per_game_note?: string;
+  uncertainty_actions?: string[];
+}
+
+const TIER_COLORS: Record<string, string> = {
+  best_fit: "#72e4cd",
+  worry_free: "#82b4ff",
+  star_alternative: "#c5a8ff",
+  value: "#f5c66d",
+};
+
+const STATUS_ICON: Record<string, string> = {
+  green: "✓",
+  yellow: "!",
+  red: "×",
+  unknown: "?",
+};
+const STATUS_COLOR: Record<string, string> = {
+  green: "#65d6a4",
+  yellow: "#f5c66d",
+  red: "#ff8e98",
+  unknown: "#aab5c6",
+};
+
 export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
   const released = useDecisionStore((s) => s.released);
   const planEvent = released.find((e) => e.event_type === "plan_generated");
   const priceEvent = released.find((e) => e.event_type === "price_evaluated");
+  const plans = planEvent
+    ? ((planEvent.payload as { plans?: Plan[] }).plans ?? [])
+    : [];
+  const [selected, setSelected] = useState(0);
+
+  const topPlan = priceEvent
+    ? plans.find((p) => p.product_id === (priceEvent.payload as { product_id?: string }).product_id) ?? plans[0]
+    : plans[0];
 
   return (
     <div className="flex flex-col gap-4">
@@ -14,12 +76,19 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
         {focus === "price" ? "第三步：现在买还是等" : "三方案对比"}
       </h2>
 
-      {focus === "price" && priceEvent ? (
-        <PriceRadar payload={priceEvent.payload as Record<string, never>} />
+      {focus === "price" && topPlan ? (
+        <PriceRadar plan={topPlan} />
       ) : null}
 
-      {planEvent ? (
-        <PlanCards payload={planEvent.payload as Record<string, never>} />
+      {plans.length > 0 ? (
+        <>
+          <div className="flex flex-col gap-3">
+            {plans.map((p, i) => (
+              <PlanCard key={p.product_id} plan={p} selected={i === selected} onClick={() => setSelected(i)} />
+            ))}
+          </div>
+          {plans[selected] && <PlanDetail plan={plans[selected]} />}
+        </>
       ) : (
         <div className="glass rounded-2xl p-5 text-sm text-[#8d9bad]">
           等待方案生成…（演讲者按 → 推进）
@@ -29,131 +98,171 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
   );
 }
 
-function PriceRadar({ payload }: { payload: Record<string, never> }) {
-  void payload;
+function PriceRadar({ plan }: { plan: Plan }) {
+  const pq = plan.price_quote;
+  const listRatio = 1;
+  const finalRatio = pq.final_price / pq.list_price;
+  const hasCoupons = pq.coupon_breakdown.length > 0;
+  const midRatio = hasCoupons
+    ? (pq.list_price - pq.coupon_breakdown[0].amount) / pq.list_price
+    : finalRatio;
+
   return (
     <div className="glass rounded-2xl p-5">
       <div className="mb-3 flex items-baseline justify-between">
-        <span className="text-sm text-[#8d9bad]">条件到手价瀑布</span>
+        <span className="text-sm text-[#8d9bad]">条件到手价瀑布 · {plan.product_name}</span>
         <span className="text-xs text-[#8d9bad]">快照 2026-11-28 · 价格判断非收益承诺</span>
       </div>
       <div className="flex items-end gap-3">
         <div className="flex flex-col items-center">
           <div className="flex h-32 w-16 items-end rounded-lg bg-[#141f2e]">
-            <div className="h-full w-full rounded-lg bg-[#52677c]" />
+            <div className="w-full rounded-lg bg-[#52677c]" style={{ height: `${listRatio * 100}%` }} />
           </div>
-          <span className="mt-1 text-xs text-[#8d9bad]">挂牌 ¥849</span>
+          <span className="mt-1 text-xs text-[#8d9bad]">挂牌 ¥{pq.list_price}</span>
         </div>
+        {hasCoupons && (
+          <div className="flex flex-col items-center">
+            <div className="flex h-32 w-16 items-end rounded-lg bg-[#141f2e]">
+              <div className="w-full rounded-lg bg-[#82b4ff]" style={{ height: `${midRatio * 100}%` }} />
+            </div>
+            <span className="mt-1 text-xs text-[#8d9bad]">
+              {pq.coupon_breakdown[0].label} −{pq.coupon_breakdown[0].amount}
+            </span>
+          </div>
+        )}
         <div className="flex flex-col items-center">
           <div className="flex h-32 w-16 items-end rounded-lg bg-[#141f2e]">
-            <div className="h-[88%] w-full rounded-lg bg-[#82b4ff]" />
+            <div className="w-full rounded-lg bg-[#72e4cd]" style={{ height: `${finalRatio * 100}%` }} />
           </div>
-          <span className="mt-1 text-xs text-[#8d9bad]">店铺券 −100</span>
-        </div>
-        <div className="flex flex-col items-center">
-          <div className="flex h-32 w-16 items-end rounded-lg bg-[#141f2e]">
-            <div className="h-[82%] w-full rounded-lg bg-[#72e4cd]" />
-          </div>
-          <span className="mt-1 text-xs font-semibold text-[#72e4cd]">平台券 −50</span>
+          <span className="mt-1 text-xs font-semibold text-[#72e4cd]">
+            {pq.coupon_breakdown.length > 1 ? `${pq.coupon_breakdown[1].label} −${pq.coupon_breakdown[1].amount}` : "到手价"}
+          </span>
         </div>
         <div className="ml-4 flex flex-col">
-          <span className="text-4xl font-bold text-[#72e4cd]">¥699</span>
-          <span className="text-xs text-[#8d9bad]">= 849 − 100 − 50</span>
+          <span className="text-4xl font-bold text-[#72e4cd]">¥{pq.final_price}</span>
+          <span className="text-xs text-[#8d9bad]">
+            {pq.coupon_breakdown.length > 0
+              ? `= ${pq.list_price} − ${pq.coupon_breakdown.map((c) => c.amount).join(" − ")}`
+              : "无可用券"}
+          </span>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
         <div className="rounded-lg bg-[#141f2e] p-2">
           <div className="text-[#8d9bad]">价格位置</div>
-          <div className="text-[#65d6a4]">30 天序列内最低</div>
+          <div className="text-[#65d6a4]">{pq.timing_inputs.price_position}</div>
         </div>
         <div className="rounded-lg bg-[#141f2e] p-2">
           <div className="text-[#8d9bad]">到货缓冲</div>
-          <div className="text-[#f2f6fb]">赛前余 2 天（含磨合）</div>
+          <div className="text-[#f2f6fb]">赛前余 {pq.timing_inputs.arrival_buffer_days} 天（含磨合）</div>
         </div>
         <div className="rounded-lg bg-[#141f2e] p-2">
           <div className="text-[#8d9bad]">目标尺码库存</div>
-          <div className="text-[#f5c66d]">快照时记录为 2 双</div>
+          <div className="text-[#f5c66d]">快照时记录为 {pq.timing_inputs.stock_at_snapshot} 双</div>
         </div>
       </div>
       <div className="mt-3 rounded-lg border border-[#65d6a4]/40 bg-[#65d6a4]/10 p-2.5 text-sm text-[#65d6a4]">
-        结论：现在买——接近序列低位 + 缓冲充足；库存只影响等待风险，不构成购买理由
+        结论：{pq.timing_advice === "BUY_NOW" ? "现在买——接近序列低位 + 缓冲充足；库存只影响等待风险，不构成购买理由" : pq.timing_advice}
       </div>
     </div>
   );
 }
 
-function PlanCards({ payload }: { payload: Record<string, never> }) {
-  void payload;
-  const plans = [
-    {
-      tier: "best_fit",
-      title: "最合适·有条件推荐",
-      name: "室外稳定款",
-      price: 699,
-      base: 91,
-      bonus: 0,
-      color: "#72e4cd",
-      note: "灰尘抓地 8/10 · 耐磨 8/10 · 侧向稳定 high",
-      warn: "不确定：鞋舌×硬质护踝兼容性",
-    },
-    {
-      tier: "worry_free",
-      title: "最省心",
-      name: "全场地零磨合款",
-      price: 749,
-      base: 86,
-      bonus: 0,
-      color: "#82b4ff",
-      note: "零磨合 · 次日达 · 库存 9",
-      warn: null,
-    },
-    {
-      tier: "star",
-      title: "球星加成对照",
-      name: "后卫签名款",
-      price: 769,
-      base: 75,
-      bonus: 9,
-      color: "#c5a8ff",
-      note: "加成后 84 仍 #3——水泥地耐磨 only medium",
-      warn: null,
-    },
-  ];
-
+function PlanCard({ plan, selected, onClick }: { plan: Plan; selected: boolean; onClick: () => void }) {
+  const color = TIER_COLORS[plan.tier_tag] ?? "#72e4cd";
+  const sizing = plan.fit_report.dimensions.sizing;
   return (
-    <div className="flex flex-col gap-3">
-      {plans.map((p) => (
-        <div key={p.tier} className="glass rounded-2xl p-4 transition-transform hover:-translate-y-0.5">
-          <div className="flex items-start justify-between">
-            <div>
-              <span
-                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                style={{ background: `${p.color}22`, color: p.color }}
-              >
-                {p.title}
-              </span>
-              <div className="mt-2 text-lg font-semibold text-[#f2f6fb]">{p.name}</div>
-              <div className="mt-1 text-xs text-[#8d9bad]">{p.note}</div>
-              {p.warn && (
-                <div className="mt-1.5 flex items-center gap-1 text-xs text-[#aab5c6]">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#aab5c6]" />
-                  {p.warn}
-                </div>
-              )}
+    <button
+      onClick={onClick}
+      className={`glass rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
+    >
+      <div className="flex items-start justify-between">
+        <div>
+          <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ background: `${color}22`, color }}>
+            {plan.title}
+          </span>
+          <div className="mt-2 text-lg font-semibold text-[#f2f6fb]">{plan.product_name}</div>
+          <div className="mt-0.5 text-xs text-[#8d9bad]">
+            {plan.colorway} · {plan.platform}
+          </div>
+          {plan.fit_report.dimensions.sizing?.status === "unknown" && (
+            <div className="mt-1.5 flex items-center gap-1 text-xs text-[#aab5c6]">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#aab5c6]" />
+              不确定：{sizing.reason.slice(0, 24)}…
             </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold" style={{ color: p.color }}>
-                {p.base}
-                {p.bonus > 0 && <span className="text-lg text-[#c5a8ff]">+{p.bonus}</span>}
-              </div>
-              <div className="text-sm text-[#b8c4d4]">¥{p.price}</div>
-              <div className="mt-1 text-[10px] text-[#8d9bad]">
-                按每周 2 场穿 18 个月 ≈ 每场 ¥{(p.price / 150).toFixed(1)}
-              </div>
+          )}
+        </div>
+        <div className="text-right">
+          <div className="text-3xl font-bold" style={{ color }}>
+            {Math.round(plan.fit_report.base_score)}
+            {plan.fit_report.preference_bonus > 0 && (
+              <span className="text-lg text-[#c5a8ff]">+{plan.fit_report.preference_bonus}</span>
+            )}
+          </div>
+          <div className="text-sm text-[#b8c4d4]">¥{plan.price_quote.final_price}</div>
+          {plan.cost_per_game_note && (
+            <div className="mt-1 text-[10px] text-[#8d9bad]">{plan.cost_per_game_note}</div>
+          )}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function PlanDetail({ plan }: { plan: Plan }) {
+  const dims = plan.fit_report.dimensions;
+  const dimLabels: Record<string, string> = {
+    traction: "灰尘抓地",
+    durability: "外底耐磨",
+    stability: "侧向稳定",
+    sizing: "尺码护踝",
+    stock_logistics: "库存物流",
+    breakin: "磨合成本",
+  };
+  return (
+    <div className="glass rounded-2xl p-4">
+      <div className="mb-3 text-sm font-semibold">适配矩阵 · {plan.product_name}</div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {Object.entries(dims).map(([key, dim]) => (
+          <div key={key} className="flex items-center gap-2 rounded-lg bg-[#141f2e] px-2.5 py-2">
+            <span
+              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+              style={{ background: `${STATUS_COLOR[dim.status]}22`, color: STATUS_COLOR[dim.status] }}
+            >
+              {STATUS_ICON[dim.status]}
+            </span>
+            <div className="min-w-0">
+              <div className="text-[10px] text-[#8d9bad]">{dimLabels[key] ?? key}</div>
+              <div className="truncate text-xs text-[#b8c4d4]">{dim.reason}</div>
             </div>
           </div>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-col gap-1.5">
+        {plan.claims.map((c, i) => (
+          <div key={i} className="flex items-start gap-2 text-xs leading-5 text-[#b8c4d4]">
+            <span
+              className={`mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
+                c.polarity === "positive" ? "bg-[#65d6a4]" : c.polarity === "uncertain" ? "bg-[#aab5c6]" : "bg-[#82b4ff]"
+              }`}
+            />
+            <span>
+              {c.statement}
+              <span className="ml-1 font-mono text-[9px] text-[#52677c]">[{c.evidence_ids.length}E]</span>
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {plan.uncertainty_actions && plan.uncertainty_actions.length > 0 && (
+        <div className="mt-3 rounded-lg border border-[#aab5c6]/30 bg-[#aab5c6]/5 p-3">
+          <div className="mb-1 text-xs font-semibold text-[#aab5c6]">不确定性的解决路径（排进比赛倒计时）</div>
+          {plan.uncertainty_actions.map((a, i) => (
+            <div key={i} className="mt-1 text-xs leading-5 text-[#b8c4d4]">· {a}</div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }

@@ -37,6 +37,7 @@ function FunnelFallback() {
 export default function FunnelStage() {
   const gateEvents = useDecisionStore((s) => s.gateEvents);
   const counts = useDecisionStore((s) => s.funnelCounts);
+  const released = useDecisionStore((s) => s.released);
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,13 +82,52 @@ export default function FunnelStage() {
         })}
       </div>
 
-      {counts.length >= 5 && (
-        <div className="glass rounded-xl border-l-2 border-[#c5a8ff] p-3 text-xs leading-5 text-[#b8c4d4]">
-          <span className="text-[#c5a8ff]">球星时刻：</span>
-          ¥999 内线球星正代获得 +10 分偏好加成——加成永远展示，但硬闸一票否决。
-          喜欢可以加 10 分，加分别想越过预算和适配红线。
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-2">
+        {released
+          .filter((e) => e.event_type === "candidate_rejected")
+          .map((ev) => {
+            const r = (ev.payload as { rejection?: {
+              product_name?: string;
+              headline?: string;
+              failed_gate?: string;
+              preference_bonus_shown?: number | null;
+              rejection_reasons?: { reason: string }[];
+              price_note?: number | null;
+            } }).rejection;
+            if (!r) return null;
+            const isStar = (r.preference_bonus_shown ?? 0) > 0;
+            return (
+              <div
+                key={r.product_name}
+                className={`glass rounded-xl border-l-2 p-3 ${isStar ? "border-[#c5a8ff]" : "border-[#ff8e98]"}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-semibold text-[#f2f6fb]">{r.product_name}</span>
+                  <span className="shrink-0 rounded bg-[#ff8e98]/15 px-1.5 py-0.5 text-[10px] text-[#ff8e98]">
+                    {r.failed_gate} 拒
+                  </span>
+                </div>
+                {r.headline && (
+                  <div className="mt-0.5 text-[10px] text-[#8d9bad]">{r.headline}</div>
+                )}
+                {isStar && (
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[#c5a8ff]">
+                    <span>★ 偏好 +{r.preference_bonus_shown} 分</span>
+                    <span className="text-[#8d9bad]">加成永远展示，硬闸一票否决</span>
+                  </div>
+                )}
+                <div className="mt-1.5 flex flex-col gap-0.5">
+                  {(r.rejection_reasons ?? []).slice(0, 2).map((rr, i) => (
+                    <div key={i} className="text-[11px] leading-4 text-[#b8c4d4]">· {rr.reason}</div>
+                  ))}
+                </div>
+                {r.price_note != null && (
+                  <div className="mt-1 text-[10px] text-[#8d9bad]">最优到手 ¥{r.price_note}</div>
+                )}
+              </div>
+            );
+          })}
+      </div>
     </div>
   );
 }
