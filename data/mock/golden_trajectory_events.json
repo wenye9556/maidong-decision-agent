@@ -1,0 +1,1463 @@
+[
+ {
+  "seq_id": 1,
+  "decision_id": "golden-trajectory",
+  "event_type": "session_started",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "meta",
+  "summary_text": "决策会话开始（离线·轨迹回放素材）",
+  "payload": {
+   "input": "下周六业余联赛，室外水泥地，预算 800，右脚踝旧伤，已有球衣护踝，帮我看看买不买新鞋",
+   "mode": "replay"
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 2,
+  "decision_id": "golden-trajectory",
+  "event_type": "requirement_profile",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "gap",
+  "summary_text": "需求画像解析完成：业余联赛/水泥地/护踝/时限明确",
+  "payload": {
+   "profile_summary": {
+    "scene": "业余联赛",
+    "court": "outdoor_concrete",
+    "budget": 800,
+    "brace_required": true,
+    "deadline_days": 6
+   }
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 3,
+  "decision_id": "golden-trajectory",
+  "event_type": "wardrobe_matched",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "gap",
+  "summary_text": "旧实战鞋外底胎纹仅剩 15%——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1",
+  "payload": {
+   "gap": {
+    "status": "purchase_needed",
+    "summary": "旧实战鞋外底胎纹仅剩 15%——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1",
+    "owned": {
+     "jersey": 2,
+     "ankle_brace": 1,
+     "socks": 1,
+     "basketball_shoes": 1
+    },
+    "evidence_ids": [
+     "ward:w-shoe-old.outsole_tread"
+    ],
+    "shoe_condition": {
+     "name": "旧实战鞋（2023 年购入）",
+     "tread_pct": 15,
+     "wearing_feel": "worn_out"
+    }
+   }
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 4,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_filter",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "G1 场地/场景：28 → 12",
+  "payload": {
+   "gate": "G1",
+   "label": "场地/场景",
+   "before": 28,
+   "after": 12,
+   "eliminated": [
+    {
+     "product_id": "p-gtcut4",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（3/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-precision7",
+     "reasons": [
+      "外底耐磨不足（4/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-renew",
+     "reasons": [
+      "外底耐磨不足（3/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-hustle3",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（4/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-kd19",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（3/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-kobe8",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（3/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-curry12",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（2/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-ja3",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（4/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-harden9",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（4/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-dame10",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（4/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-trae4",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（3/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-mb04",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（3/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-zoomsep",
+     "reasons": [
+      "非室外水泥地设计（室内取向）",
+      "外底耐磨不足（4/10 < 5），水泥地磨损快"
+     ]
+    },
+    {
+     "product_id": "p-af1",
+     "reasons": [
+      "非室外水泥地设计（室内取向）"
+     ]
+    },
+    {
+     "product_id": "p-dunk",
+     "reasons": [
+      "非室外水泥地设计（室内取向）"
+     ]
+    },
+    {
+     "product_id": "p-aj1low",
+     "reasons": [
+      "非室外水泥地设计（室内取向）"
+     ]
+    }
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 5,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_filter",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "G2 尺码/库存/物流：12 → 9",
+  "payload": {
+   "gate": "G2",
+   "label": "尺码/库存/物流",
+   "before": 12,
+   "after": 9,
+   "eliminated": [
+    {
+     "product_id": "p-witness8",
+     "reasons": [
+      "目标尺码 42.5 全渠道快照时无库存"
+     ]
+    },
+    {
+     "product_id": "p-fanwu6",
+     "reasons": [
+      "目标尺码 43 全渠道快照时无库存"
+     ]
+    },
+    {
+     "product_id": "p-ag7",
+     "reasons": [
+      "最快物流 7 天仍超过 3 天上限"
+     ]
+    }
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 6,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_filter",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "G3 预算硬闸：9 → 6",
+  "payload": {
+   "gate": "G3",
+   "label": "预算硬闸",
+   "before": 9,
+   "after": 6,
+   "eliminated": [
+    {
+     "product_id": "p-wow12",
+     "reasons": [
+      "用尽全部适用券后到手 ¥1249，超预算 ¥449"
+     ]
+    },
+    {
+     "product_id": "p-yushuai20",
+     "reasons": [
+      "用尽全部适用券后到手 ¥849，超预算 ¥49"
+     ]
+    },
+    {
+     "product_id": "p-luka4",
+     "reasons": [
+      "用尽全部适用券后到手 ¥919，超预算 ¥119"
+     ]
+    }
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 7,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_filter",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "G4 稳定/护踝/耐磨收敛：6 → 3",
+  "payload": {
+   "gate": "G4",
+   "label": "稳定/护踝/耐磨收敛",
+   "before": 6,
+   "after": 3,
+   "eliminated": [
+    {
+     "product_id": "p-lbj23",
+     "reasons": [
+      "鞋内空间与硬质护踝冲突",
+      "侧向稳定性 medium（联赛强度需 high）",
+      "需 3 次磨合，赛前窗口不足"
+     ]
+    },
+    {
+     "product_id": "p-wnz6",
+     "reasons": [
+      "侧向稳定性 low（联赛强度需 high）",
+      "缺少抗扭结构"
+     ]
+    },
+    {
+     "product_id": "p-son14",
+     "reasons": [
+      "侧向稳定性 medium（联赛强度需 high）"
+     ]
+    }
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 8,
+  "decision_id": "golden-trajectory",
+  "event_type": "score_computed",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "3 双通过全部硬闸，两级评分卡排序完成",
+  "payload": {
+   "weights": {
+    "price": 6.086956521739131,
+    "performance": 43.47826086956522,
+    "aesthetics": 4.3478260869565215,
+    "reputation": 17.391304347826086,
+    "fit": 28.695652173913043
+   },
+   "top": [
+    {
+     "product_id": "p-qc14e",
+     "base_score": 83.7,
+     "preference_bonus": 10,
+     "ranking_score": 93.7
+    },
+    {
+     "product_id": "p-wow11",
+     "base_score": 79.4,
+     "preference_bonus": 10,
+     "ranking_score": 89.4
+    },
+    {
+     "product_id": "p-kai1",
+     "base_score": 83.5,
+     "preference_bonus": 0,
+     "ranking_score": 83.5
+    }
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 9,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_rejected",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "拒绝 Nike LeBron 23（偏好 +13 分仍拒）：鞋内空间与硬质护踝冲突",
+  "payload": {
+   "rejection": {
+    "product_id": "p-lbj23",
+    "product_name": "Nike LeBron 23",
+    "headline": "球星时刻",
+    "rejection_reasons": [
+     {
+      "reason": "鞋内空间与硬质护踝冲突",
+      "evidence_ids": [
+       "prod:p-lbj23.ankle_brace_compatible"
+      ],
+      "gate": "G4"
+     },
+     {
+      "reason": "侧向稳定性 medium（联赛强度需 high）",
+      "evidence_ids": [
+       "prod:p-lbj23.lateral_stability"
+      ],
+      "gate": "G4"
+     },
+     {
+      "reason": "需 3 次磨合，赛前窗口不足",
+      "evidence_ids": [
+       "prod:p-lbj23.breakin_sessions_required"
+      ],
+      "gate": "G4"
+     }
+    ],
+    "failed_gate": "G4",
+    "preference_bonus_shown": 13,
+    "score_shown": null,
+    "price_note": 799
+   }
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 10,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_rejected",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "拒绝 Nike GT Cut 4：非室外水泥地设计（室内取向）",
+  "payload": {
+   "rejection": {
+    "product_id": "p-gtcut4",
+    "product_name": "Nike GT Cut 4",
+    "headline": "当季室内旗舰",
+    "rejection_reasons": [
+     {
+      "reason": "非室外水泥地设计（室内取向）",
+      "evidence_ids": [
+       "prod:p-gtcut4.court_type"
+      ],
+      "gate": "G1"
+     },
+     {
+      "reason": "外底耐磨不足（3/10 < 5），水泥地磨损快",
+      "evidence_ids": [
+       "prod:p-gtcut4.outsole_durability"
+      ],
+      "gate": "G1"
+     },
+     {
+      "reason": "用尽全部适用券后到手 ¥1099，超预算 ¥299",
+      "evidence_ids": [
+       "sku:s-gtcut4-dewu.final_price",
+       "rule:budget_gate"
+      ],
+      "gate": "G3"
+     },
+     {
+      "reason": "鞋内空间与硬质护踝冲突",
+      "evidence_ids": [
+       "prod:p-gtcut4.ankle_brace_compatible"
+      ],
+      "gate": "G4"
+     }
+    ],
+    "failed_gate": "G1",
+    "preference_bonus_shown": null,
+    "score_shown": null,
+    "price_note": 1099
+   }
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 11,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_rejected",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "拒绝 Jordan Why Not Zer0.6：侧向稳定性 low（联赛强度需 high）",
+  "payload": {
+   "rejection": {
+    "product_id": "p-wnz6",
+    "product_name": "Jordan Why Not Zer0.6",
+    "headline": "上代清仓诱惑",
+    "rejection_reasons": [
+     {
+      "reason": "侧向稳定性 low（联赛强度需 high）",
+      "evidence_ids": [
+       "prod:p-wnz6.lateral_stability"
+      ],
+      "gate": "G4"
+     },
+     {
+      "reason": "缺少抗扭结构",
+      "evidence_ids": [
+       "prod:p-wnz6.torsion_support"
+      ],
+      "gate": "G4"
+     }
+    ],
+    "failed_gate": "G4",
+    "preference_bonus_shown": null,
+    "score_shown": null,
+    "price_note": 569
+   }
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 12,
+  "decision_id": "golden-trajectory",
+  "event_type": "candidate_rejected",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "拒绝 Nike LeBron Witness 8 EP（偏好 +13 分仍拒）：目标尺码 42.5 全渠道快照时无库存",
+  "payload": {
+   "rejection": {
+    "product_id": "p-witness8",
+    "product_name": "Nike LeBron Witness 8 EP",
+    "headline": "缺码可惜款",
+    "rejection_reasons": [
+     {
+      "reason": "目标尺码 42.5 全渠道快照时无库存",
+      "evidence_ids": [
+       "sku:s-witness8-tb-b.stock.42.5"
+      ],
+      "gate": "G2"
+     },
+     {
+      "reason": "侧向稳定性 medium（联赛强度需 high）",
+      "evidence_ids": [
+       "prod:p-witness8.lateral_stability"
+      ],
+      "gate": "G4"
+     }
+    ],
+    "failed_gate": "G2",
+    "preference_bonus_shown": 13,
+    "score_shown": null,
+    "price_note": 429
+   }
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 13,
+  "decision_id": "golden-trajectory",
+  "event_type": "plan_generated",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "when",
+  "summary_text": "三方案生成：李宁 韦德全城14 ENCORE（最合适·有条件推荐）领衔",
+  "payload": {
+   "plans": [
+    {
+     "tier_tag": "best_fit",
+     "title": "最合适·有条件推荐",
+     "product_id": "p-qc14e",
+     "sku_id": "s-qc14e-tmall",
+     "product_name": "李宁 韦德全城14 ENCORE",
+     "colorway": "白蹄乌（皮质版）",
+     "platform": "tmall",
+     "fit_report": {
+      "product_id": "p-qc14e",
+      "base_score": 83.7,
+      "preference_bonus": 10,
+      "ranking_score": 93.7,
+      "dimensions": {
+       "traction": {
+        "status": "green",
+        "reason": "灰尘环境抓地 9/10",
+        "evidence_ids": [
+         "prod:p-qc14e.dusty_court_traction"
+        ]
+       },
+       "durability": {
+        "status": "green",
+        "reason": "外底耐磨 8/10",
+        "evidence_ids": [
+         "prod:p-qc14e.outsole_durability"
+        ]
+       },
+       "stability": {
+        "status": "green",
+        "reason": "侧向稳定性 high+抗扭结构",
+        "evidence_ids": [
+         "prod:p-qc14e.lateral_stability",
+         "prod:p-qc14e.torsion_support"
+        ]
+       },
+       "sizing": {
+        "status": "unknown",
+        "reason": "鞋舌系带空间×硬质护踝兼容性缺少多用户验证——不确定",
+        "evidence_ids": [
+         "prod:p-qc14e.ankle_brace_compatible",
+         "prod:p-qc14e.instep_pressure_risk"
+        ]
+       },
+       "stock_logistics": {
+        "status": "yellow",
+        "reason": "目标尺码快照时记录为 2 双；物流 2 天",
+        "evidence_ids": [
+         "sku:s-qc14e-tmall.stock",
+         "sku:s-qc14e-tmall.shipping_days"
+        ]
+       },
+       "breakin": {
+        "status": "yellow",
+        "reason": "需 1 次磨合",
+        "evidence_ids": [
+         "prod:p-qc14e.breakin_sessions_required"
+        ]
+       }
+      },
+      "coverage": {
+       "price": 1.0,
+       "performance": 1.0,
+       "aesthetics": 1.0,
+       "reputation": 1.0,
+       "fit": 1.0
+      },
+      "verdict": "conditional",
+      "verdict_reasons": [
+       "鞋舌×护踝兼容性不确定——按快照售后规则完成室内试穿核验"
+      ],
+      "category_scores": {
+       "price": 9.375,
+       "performance": 8.61,
+       "aesthetics": 8.2,
+       "reputation": 7.725,
+       "fit": 8.225
+      },
+      "review_summary": null,
+      "evidence_ids": [
+       "prod:p-qc14e.dusty_court_traction",
+       "prod:p-qc14e.outsole_durability",
+       "prod:p-qc14e.lateral_stability",
+       "prod:p-qc14e.torsion_support",
+       "prod:p-qc14e.ankle_brace_compatible",
+       "prod:p-qc14e.instep_pressure_risk",
+       "sku:s-qc14e-tmall.stock",
+       "sku:s-qc14e-tmall.shipping_days",
+       "prod:p-qc14e.breakin_sessions_required"
+      ]
+     },
+     "price_quote": {
+      "sku_id": "s-qc14e-tmall",
+      "list_price": 490,
+      "coupon_breakdown": [
+       {
+        "rule_id": "c-tmall-cat30",
+        "label": "天猫平台品类券",
+        "amount": 30,
+        "scope": "platform",
+        "condition": "运动户外品类满 399 可用"
+       },
+       {
+        "rule_id": "c-lining-store20",
+        "label": "李宁官旗店铺券",
+        "amount": 20,
+        "scope": "store",
+        "condition": "加入店铺会员可领"
+       }
+      ],
+      "final_price": 440,
+      "is_conditional": false,
+      "price_series_30d": [
+       {
+        "day_offset": -29,
+        "final_price": 489
+       },
+       {
+        "day_offset": -28,
+        "final_price": 489
+       },
+       {
+        "day_offset": -27,
+        "final_price": 489
+       },
+       {
+        "day_offset": -26,
+        "final_price": 489
+       },
+       {
+        "day_offset": -25,
+        "final_price": 489
+       },
+       {
+        "day_offset": -24,
+        "final_price": 489
+       },
+       {
+        "day_offset": -23,
+        "final_price": 489
+       },
+       {
+        "day_offset": -22,
+        "final_price": 489
+       },
+       {
+        "day_offset": -21,
+        "final_price": 479
+       },
+       {
+        "day_offset": -20,
+        "final_price": 479,
+        "promo_label": "双11 返场窗口"
+       },
+       {
+        "day_offset": -19,
+        "final_price": 479
+       },
+       {
+        "day_offset": -18,
+        "final_price": 449
+       },
+       {
+        "day_offset": -17,
+        "final_price": 449
+       },
+       {
+        "day_offset": -16,
+        "final_price": 449
+       },
+       {
+        "day_offset": -15,
+        "final_price": 449
+       },
+       {
+        "day_offset": -14,
+        "final_price": 449
+       },
+       {
+        "day_offset": -13,
+        "final_price": 449
+       },
+       {
+        "day_offset": -12,
+        "final_price": 459
+       },
+       {
+        "day_offset": -11,
+        "final_price": 459
+       },
+       {
+        "day_offset": -10,
+        "final_price": 459
+       },
+       {
+        "day_offset": -9,
+        "final_price": 459
+       },
+       {
+        "day_offset": -8,
+        "final_price": 459
+       },
+       {
+        "day_offset": -7,
+        "final_price": 459
+       },
+       {
+        "day_offset": -6,
+        "final_price": 459
+       },
+       {
+        "day_offset": -5,
+        "final_price": 459
+       },
+       {
+        "day_offset": -4,
+        "final_price": 459
+       },
+       {
+        "day_offset": -3,
+        "final_price": 440
+       },
+       {
+        "day_offset": -2,
+        "final_price": 440
+       },
+       {
+        "day_offset": -1,
+        "final_price": 440
+       },
+       {
+        "day_offset": 0,
+        "final_price": 440
+       }
+      ],
+      "series_provenance": "synthetic_series",
+      "series_min_final": 440,
+      "final_vs_series_min": 1.0,
+      "timing_advice": "BUY_NOW",
+      "timing_inputs": {
+       "price_position": "在该演示序列内最低",
+       "arrival_buffer_days": 2,
+       "stock_at_snapshot": 2
+      },
+      "stock_note": "快照时记录为 2 双",
+      "channel_risk": null
+     },
+     "claims": [
+      {
+       "statement": "挂牌 ¥490，叠加天猫平台品类券 30+李宁官旗店铺券 20后到手 ¥440（在该演示序列内最低）",
+       "evidence_ids": [
+        "sku:s-qc14e-tmall.final_price",
+        "rule:coupon_math"
+       ],
+       "polarity": "positive",
+       "claim_type": "price"
+      },
+      {
+       "statement": "2 天到货，赛前留 2 天缓冲（含磨合）",
+       "evidence_ids": [
+        "sku:s-qc14e-tmall.shipping_days"
+       ],
+       "polarity": "positive",
+       "claim_type": "logistics"
+      },
+      {
+       "statement": "目标尺码快照时记录为 2 双——库存只改变等待风险",
+       "evidence_ids": [
+        "sku:s-qc14e-tmall.stock"
+       ],
+       "polarity": "neutral",
+       "claim_type": "stock"
+      },
+      {
+       "statement": "灰尘抓地 9/10、外底耐磨 8/10、侧向稳定 high",
+       "evidence_ids": [
+        "prod:p-qc14e.dusty_court_traction",
+        "prod:p-qc14e.outsole_durability",
+        "prod:p-qc14e.lateral_stability"
+       ],
+       "polarity": "positive",
+       "claim_type": "performance"
+      }
+     ],
+     "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥3.1",
+     "uncertainty_actions": [
+      "周三到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟（走动+侧向滑步模拟）",
+      "若鞋舌压迫或顶脚：周四上午申请退换，备选方案次日达仍赶得上周六"
+     ]
+    },
+    {
+     "tier_tag": "worry_free",
+     "title": "最省心",
+     "product_id": "p-wow11",
+     "sku_id": "s-wow11-jd",
+     "product_name": "李宁 韦德之道11",
+     "colorway": "甜橙",
+     "platform": "jd",
+     "fit_report": {
+      "product_id": "p-wow11",
+      "base_score": 79.4,
+      "preference_bonus": 10,
+      "ranking_score": 89.4,
+      "dimensions": {
+       "traction": {
+        "status": "green",
+        "reason": "灰尘环境抓地 8/10",
+        "evidence_ids": [
+         "prod:p-wow11.dusty_court_traction"
+        ]
+       },
+       "durability": {
+        "status": "yellow",
+        "reason": "外底耐磨 5/10",
+        "evidence_ids": [
+         "prod:p-wow11.outsole_durability"
+        ]
+       },
+       "stability": {
+        "status": "green",
+        "reason": "侧向稳定性 high+抗扭结构",
+        "evidence_ids": [
+         "prod:p-wow11.lateral_stability",
+         "prod:p-wow11.torsion_support"
+        ]
+       },
+       "sizing": {
+        "status": "green",
+        "reason": "鞋内空间兼容护踝",
+        "evidence_ids": [
+         "prod:p-wow11.ankle_brace_compatible",
+         "prod:p-wow11.instep_pressure_risk"
+        ]
+       },
+       "stock_logistics": {
+        "status": "green",
+        "reason": "目标尺码快照时记录为 6 双；物流 2 天",
+        "evidence_ids": [
+         "sku:s-wow11-jd.stock",
+         "sku:s-wow11-jd.shipping_days"
+        ]
+       },
+       "breakin": {
+        "status": "yellow",
+        "reason": "需 1 次磨合",
+        "evidence_ids": [
+         "prod:p-wow11.breakin_sessions_required"
+        ]
+       }
+      },
+      "coverage": {
+       "price": 0.8,
+       "performance": 1.0,
+       "aesthetics": 1.0,
+       "reputation": 1.0,
+       "fit": 1.0
+      },
+      "verdict": "recommended",
+      "verdict_reasons": [],
+      "category_scores": {
+       "price": 8.514,
+       "performance": 7.91,
+       "aesthetics": 8.75,
+       "reputation": 6.125,
+       "fit": 8.85
+      },
+      "review_summary": null,
+      "evidence_ids": [
+       "prod:p-wow11.dusty_court_traction",
+       "prod:p-wow11.outsole_durability",
+       "prod:p-wow11.lateral_stability",
+       "prod:p-wow11.torsion_support",
+       "prod:p-wow11.ankle_brace_compatible",
+       "prod:p-wow11.instep_pressure_risk",
+       "sku:s-wow11-jd.stock",
+       "sku:s-wow11-jd.shipping_days",
+       "prod:p-wow11.breakin_sessions_required"
+      ]
+     },
+     "price_quote": {
+      "sku_id": "s-wow11-jd",
+      "list_price": 669,
+      "coupon_breakdown": [
+       {
+        "rule_id": "c-jd-sports80",
+        "label": "京东运动品类券",
+        "amount": 80,
+        "scope": "platform",
+        "condition": "京东运动户外满 599 可用"
+       }
+      ],
+      "final_price": 589,
+      "is_conditional": false,
+      "price_series_30d": [],
+      "series_provenance": "synthetic_series",
+      "series_min_final": null,
+      "final_vs_series_min": null,
+      "timing_advice": "HOLD_REVIEW",
+      "timing_inputs": {
+       "price_position": "无序列数据",
+       "arrival_buffer_days": 2,
+       "stock_at_snapshot": 6
+      },
+      "stock_note": "快照时记录为 6 双",
+      "channel_risk": null
+     },
+     "claims": [
+      {
+       "statement": "挂牌 ¥669，叠加京东运动品类券 80后到手 ¥589（无序列数据）",
+       "evidence_ids": [
+        "sku:s-wow11-jd.final_price",
+        "rule:coupon_math"
+       ],
+       "polarity": "positive",
+       "claim_type": "price"
+      },
+      {
+       "statement": "2 天到货，赛前留 2 天缓冲（含磨合）",
+       "evidence_ids": [
+        "sku:s-wow11-jd.shipping_days"
+       ],
+       "polarity": "positive",
+       "claim_type": "logistics"
+      },
+      {
+       "statement": "目标尺码快照时记录为 6 双——库存只改变等待风险",
+       "evidence_ids": [
+        "sku:s-wow11-jd.stock"
+       ],
+       "polarity": "neutral",
+       "claim_type": "stock"
+      },
+      {
+       "statement": "灰尘抓地 8/10、外底耐磨 5/10、侧向稳定 high",
+       "evidence_ids": [
+        "prod:p-wow11.dusty_court_traction",
+        "prod:p-wow11.outsole_durability",
+        "prod:p-wow11.lateral_stability"
+       ],
+       "polarity": "positive",
+       "claim_type": "performance"
+      }
+     ],
+     "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥4.1",
+     "uncertainty_actions": []
+    },
+    {
+     "tier_tag": "star_alternative",
+     "title": "球星替代",
+     "product_id": "p-kai1",
+     "sku_id": "s-kai1-tmall",
+     "product_name": "安踏 KAI1 欧文一代",
+     "colorway": "黑武士（编织版橡胶底）",
+     "platform": "tmall",
+     "fit_report": {
+      "product_id": "p-kai1",
+      "base_score": 83.5,
+      "preference_bonus": 0,
+      "ranking_score": 83.5,
+      "dimensions": {
+       "traction": {
+        "status": "green",
+        "reason": "灰尘环境抓地 7/10",
+        "evidence_ids": [
+         "prod:p-kai1.dusty_court_traction"
+        ]
+       },
+       "durability": {
+        "status": "yellow",
+        "reason": "外底耐磨 6/10",
+        "evidence_ids": [
+         "prod:p-kai1.outsole_durability"
+        ]
+       },
+       "stability": {
+        "status": "green",
+        "reason": "侧向稳定性 high+抗扭结构",
+        "evidence_ids": [
+         "prod:p-kai1.lateral_stability",
+         "prod:p-kai1.torsion_support"
+        ]
+       },
+       "sizing": {
+        "status": "green",
+        "reason": "鞋内空间兼容护踝",
+        "evidence_ids": [
+         "prod:p-kai1.ankle_brace_compatible",
+         "prod:p-kai1.instep_pressure_risk"
+        ]
+       },
+       "stock_logistics": {
+        "status": "green",
+        "reason": "目标尺码快照时记录为 9 双；物流 1 天",
+        "evidence_ids": [
+         "sku:s-kai1-tmall.stock",
+         "sku:s-kai1-tmall.shipping_days"
+        ]
+       },
+       "breakin": {
+        "status": "green",
+        "reason": "零磨合可即战力",
+        "evidence_ids": [
+         "prod:p-kai1.breakin_sessions_required"
+        ]
+       }
+      },
+      "coverage": {
+       "price": 1.0,
+       "performance": 1.0,
+       "aesthetics": 1.0,
+       "reputation": 1.0,
+       "fit": 1.0
+      },
+      "verdict": "recommended",
+      "verdict_reasons": [],
+      "category_scores": {
+       "price": 9.375,
+       "performance": 7.82,
+       "aesthetics": 8.55,
+       "reputation": 8.75,
+       "fit": 8.675
+      },
+      "review_summary": null,
+      "evidence_ids": [
+       "prod:p-kai1.dusty_court_traction",
+       "prod:p-kai1.outsole_durability",
+       "prod:p-kai1.lateral_stability",
+       "prod:p-kai1.torsion_support",
+       "prod:p-kai1.ankle_brace_compatible",
+       "prod:p-kai1.instep_pressure_risk",
+       "sku:s-kai1-tmall.stock",
+       "sku:s-kai1-tmall.shipping_days",
+       "prod:p-kai1.breakin_sessions_required"
+      ]
+     },
+     "price_quote": {
+      "sku_id": "s-kai1-tmall",
+      "list_price": 519,
+      "coupon_breakdown": [
+       {
+        "rule_id": "c-tmall-cat30",
+        "label": "天猫平台品类券",
+        "amount": 30,
+        "scope": "platform",
+        "condition": "运动户外品类满 399 可用"
+       },
+       {
+        "rule_id": "c-anta-store30",
+        "label": "安踏官旗店铺券",
+        "amount": 30,
+        "scope": "store",
+        "condition": null
+       }
+      ],
+      "final_price": 459,
+      "is_conditional": false,
+      "price_series_30d": [
+       {
+        "day_offset": -29,
+        "final_price": 489
+       },
+       {
+        "day_offset": -28,
+        "final_price": 489
+       },
+       {
+        "day_offset": -27,
+        "final_price": 489
+       },
+       {
+        "day_offset": -26,
+        "final_price": 489
+       },
+       {
+        "day_offset": -25,
+        "final_price": 489
+       },
+       {
+        "day_offset": -24,
+        "final_price": 489
+       },
+       {
+        "day_offset": -23,
+        "final_price": 489
+       },
+       {
+        "day_offset": -22,
+        "final_price": 489
+       },
+       {
+        "day_offset": -21,
+        "final_price": 489
+       },
+       {
+        "day_offset": -20,
+        "final_price": 489,
+        "promo_label": "双11 返场窗口"
+       },
+       {
+        "day_offset": -19,
+        "final_price": 489
+       },
+       {
+        "day_offset": -18,
+        "final_price": 489
+       },
+       {
+        "day_offset": -17,
+        "final_price": 489
+       },
+       {
+        "day_offset": -16,
+        "final_price": 489
+       },
+       {
+        "day_offset": -15,
+        "final_price": 489
+       },
+       {
+        "day_offset": -14,
+        "final_price": 489
+       },
+       {
+        "day_offset": -13,
+        "final_price": 489
+       },
+       {
+        "day_offset": -12,
+        "final_price": 489
+       },
+       {
+        "day_offset": -11,
+        "final_price": 489
+       },
+       {
+        "day_offset": -10,
+        "final_price": 489
+       },
+       {
+        "day_offset": -9,
+        "final_price": 489
+       },
+       {
+        "day_offset": -8,
+        "final_price": 489
+       },
+       {
+        "day_offset": -7,
+        "final_price": 489
+       },
+       {
+        "day_offset": -6,
+        "final_price": 489
+       },
+       {
+        "day_offset": -5,
+        "final_price": 459
+       },
+       {
+        "day_offset": -4,
+        "final_price": 459
+       },
+       {
+        "day_offset": -3,
+        "final_price": 459
+       },
+       {
+        "day_offset": -2,
+        "final_price": 459
+       },
+       {
+        "day_offset": -1,
+        "final_price": 459
+       },
+       {
+        "day_offset": 0,
+        "final_price": 459
+       }
+      ],
+      "series_provenance": "synthetic_series",
+      "series_min_final": 459,
+      "final_vs_series_min": 1.0,
+      "timing_advice": "BUY_NOW",
+      "timing_inputs": {
+       "price_position": "在该演示序列内最低",
+       "arrival_buffer_days": 4,
+       "stock_at_snapshot": 9
+      },
+      "stock_note": "快照时记录为 9 双",
+      "channel_risk": null
+     },
+     "claims": [
+      {
+       "statement": "挂牌 ¥519，叠加天猫平台品类券 30+安踏官旗店铺券 30后到手 ¥459（在该演示序列内最低）",
+       "evidence_ids": [
+        "sku:s-kai1-tmall.final_price",
+        "rule:coupon_math"
+       ],
+       "polarity": "positive",
+       "claim_type": "price"
+      },
+      {
+       "statement": "1 天到货，赛前留 4 天缓冲（含磨合）",
+       "evidence_ids": [
+        "sku:s-kai1-tmall.shipping_days"
+       ],
+       "polarity": "positive",
+       "claim_type": "logistics"
+      },
+      {
+       "statement": "目标尺码快照时记录为 9 双——库存只改变等待风险",
+       "evidence_ids": [
+        "sku:s-kai1-tmall.stock"
+       ],
+       "polarity": "neutral",
+       "claim_type": "stock"
+      },
+      {
+       "statement": "灰尘抓地 7/10、外底耐磨 6/10、侧向稳定 high",
+       "evidence_ids": [
+        "prod:p-kai1.dusty_court_traction",
+        "prod:p-kai1.outsole_durability",
+        "prod:p-kai1.lateral_stability"
+       ],
+       "polarity": "positive",
+       "claim_type": "performance"
+      }
+     ],
+     "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥3.2",
+     "uncertainty_actions": []
+    }
+   ],
+   "funnel_counts": [
+    28,
+    12,
+    9,
+    6,
+    3
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 14,
+  "decision_id": "golden-trajectory",
+  "event_type": "price_evaluated",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "when",
+  "summary_text": "李宁 韦德全城14 ENCORE：在该演示序列内最低，缓冲 2 天——现在买",
+  "payload": {
+   "price_quote": {
+    "sku_id": "s-qc14e-tmall",
+    "list_price": 490,
+    "coupon_breakdown": [
+     {
+      "rule_id": "c-tmall-cat30",
+      "label": "天猫平台品类券",
+      "amount": 30,
+      "scope": "platform",
+      "condition": "运动户外品类满 399 可用"
+     },
+     {
+      "rule_id": "c-lining-store20",
+      "label": "李宁官旗店铺券",
+      "amount": 20,
+      "scope": "store",
+      "condition": "加入店铺会员可领"
+     }
+    ],
+    "final_price": 440,
+    "is_conditional": false,
+    "price_series_30d": [
+     {
+      "day_offset": -29,
+      "final_price": 489
+     },
+     {
+      "day_offset": -28,
+      "final_price": 489
+     },
+     {
+      "day_offset": -27,
+      "final_price": 489
+     },
+     {
+      "day_offset": -26,
+      "final_price": 489
+     },
+     {
+      "day_offset": -25,
+      "final_price": 489
+     },
+     {
+      "day_offset": -24,
+      "final_price": 489
+     },
+     {
+      "day_offset": -23,
+      "final_price": 489
+     },
+     {
+      "day_offset": -22,
+      "final_price": 489
+     },
+     {
+      "day_offset": -21,
+      "final_price": 479
+     },
+     {
+      "day_offset": -20,
+      "final_price": 479,
+      "promo_label": "双11 返场窗口"
+     },
+     {
+      "day_offset": -19,
+      "final_price": 479
+     },
+     {
+      "day_offset": -18,
+      "final_price": 449
+     },
+     {
+      "day_offset": -17,
+      "final_price": 449
+     },
+     {
+      "day_offset": -16,
+      "final_price": 449
+     },
+     {
+      "day_offset": -15,
+      "final_price": 449
+     },
+     {
+      "day_offset": -14,
+      "final_price": 449
+     },
+     {
+      "day_offset": -13,
+      "final_price": 449
+     },
+     {
+      "day_offset": -12,
+      "final_price": 459
+     },
+     {
+      "day_offset": -11,
+      "final_price": 459
+     },
+     {
+      "day_offset": -10,
+      "final_price": 459
+     },
+     {
+      "day_offset": -9,
+      "final_price": 459
+     },
+     {
+      "day_offset": -8,
+      "final_price": 459
+     },
+     {
+      "day_offset": -7,
+      "final_price": 459
+     },
+     {
+      "day_offset": -6,
+      "final_price": 459
+     },
+     {
+      "day_offset": -5,
+      "final_price": 459
+     },
+     {
+      "day_offset": -4,
+      "final_price": 459
+     },
+     {
+      "day_offset": -3,
+      "final_price": 440
+     },
+     {
+      "day_offset": -2,
+      "final_price": 440
+     },
+     {
+      "day_offset": -1,
+      "final_price": 440
+     },
+     {
+      "day_offset": 0,
+      "final_price": 440
+     }
+    ],
+    "series_provenance": "synthetic_series",
+    "series_min_final": 440,
+    "final_vs_series_min": 1.0,
+    "timing_advice": "BUY_NOW",
+    "timing_inputs": {
+     "price_position": "在该演示序列内最低",
+     "arrival_buffer_days": 2,
+     "stock_at_snapshot": 2
+    },
+    "stock_note": "快照时记录为 2 双",
+    "channel_risk": null
+   },
+   "product_id": "p-qc14e"
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 15,
+  "decision_id": "golden-trajectory",
+  "event_type": "reviews_summarized",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "which",
+  "summary_text": "三源评价分析完成：官方主张与独立实测存在冲突时，结论站无赞助一侧",
+  "payload": {
+   "conflict_pairs": [
+    "官方宣称「透气升级」（快照）vs 模拟网友聚合样本「45 分钟后闷脚」",
+    "赞助博主宣称「耐磨没问题」vs 无赞助实测「水泥地 3 场后纹路变浅」"
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 16,
+  "decision_id": "golden-trajectory",
+  "event_type": "golden_answer",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "auth",
+  "summary_text": "决策报告生成完毕",
+  "payload": {
+   "text": "系统检查衣橱确认已有球衣、球袜和右脚硬质护踝，但旧实战鞋外底已磨平——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1。因为右踝旧伤且比赛必戴护踝，28 双被确定性过滤到 3 双（28→12→9→6→3）：拒绝 Nike LeBron 23（获得透明的 +13 分偏好加成但仍被拒绝——鞋内空间与硬质护踝冲突、侧向稳定性 medium（联赛强度需 high））；拒绝 Nike GT Cut 4（非室外水泥地设计（室内取向）、外底耐磨不足（3/10 < 5），水泥地磨损快）；拒绝 Jordan Why Not Zer0.6（侧向稳定性 low（联赛强度需 high）、缺少抗扭结构）。我们推荐 李宁 韦德全城14 ENCORE（最合适·有条件推荐）：挂牌 ¥490 叠加天猫平台品类券 30+李宁官旗店铺券 20后 到手 ¥440，在该演示序列内最低，物流 2 天，赛前还有 2 天缓冲含磨合——按每周 2 场穿 18 个月 ≈ 每场 ¥3.1。一个诚实的保留：鞋舌系带与硬质护踝的兼容性标记为不确定——建议到货后带护踝在室内地毯试穿 15 分钟，按该款快照售后规则完成核验（以平台实时规则为准）。最后，当前授权级别 L0：经你确认升级 L1/L2 后，系统模拟生成领券与试穿核验清单和售罄盯守并写入审计——不下单、不真实执行、不会真发通知。",
+   "plans_count": 3
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 17,
+  "decision_id": "golden-trajectory",
+  "event_type": "done",
+  "timestamp": "2026-11-27T17:14:14",
+  "stage_label": "meta",
+  "summary_text": "决策流水线完成",
+  "payload": {
+   "funnel_counts": [
+    28,
+    12,
+    9,
+    6,
+    3
+   ]
+  },
+  "mode": "replay"
+ }
+]

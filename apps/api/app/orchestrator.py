@@ -156,6 +156,13 @@ def run_pipeline(
             },
         )
 
+    # ---- 球星偏好加成：全矩阵永远计算（含淘汰者）——球星时刻的证据 ----
+    for ev in evaluations:
+        product = repo.product_by_id(ev["product_id"])
+        aff = star_affinity(product, constraints)
+        ev["star_affinity"] = aff
+        ev["preference_bonus"] = round(5 + 10 * min(max(aff, 0.0), 1.0)) if aff > 0 else 0
+
     # ---- Step 2: 合格者评分 ----
     weights = resolve_weights(requirement_profile)
     out["weights"] = weights
@@ -190,7 +197,7 @@ def run_pipeline(
             cat_scores[cat] = s
             coverage[cat] = cov
 
-        affinity = star_affinity(product, constraints)
+        affinity = ev.get("star_affinity", 0.0)
         agg = compute_scores(cat_scores, coverage, weights, affinity)
 
         price_quote = evaluate_price(
@@ -205,7 +212,7 @@ def run_pipeline(
                 "category_scores": cat_scores,
                 "coverage": coverage,
                 "base_score": agg["base_score"],
-                "preference_bonus": agg["preference_bonus"],
+                "preference_bonus": agg["preference_bonus"] if agg["preference_bonus"] else ev.get("preference_bonus", 0),
                 "ranking_score": agg["ranking_score"],
                 "ranking_eligible": agg["ranking_eligible"],
                 "conditional_only": agg["conditional_only"],
@@ -237,19 +244,136 @@ def run_pipeline(
         },
     )
 
+    # ---- Step 3: 焦点拒绝事件（notable_rejections）----
+    from .reporting import build_notable_rejection, build_plan
+    notable = []
+    for role, headline in (
+        ("reject_star", "球星时刻"),
+        ("reject_indoor_flagship", "当季室内旗舰"),
+        ("reject_clearance", "上代清仓诱惑"),
+        ("reject_oos", "缺码可惜款"),
+    ):
+        ev = next((e for e in evaluations if repo.product_by_id(e["product_id"]).get("narrative_role") == role), None)
+        if ev:
+            product = repo.product_by_id(ev["product_id"])
+            nr = build_notable_rejection(ev, product, headline)
+            notable.append(nr)
+            bonus_txt = f"（偏好 +{nr['preference_bonus_shown']} 分仍拒）" if nr.get("preference_bonus_shown") else ""
+            send(
+                "candidate_rejected",
+                "which",
+                f"拒绝 {nr['product_name']}{bonus_txt}：{nr['rejection_reasons'][0]['reason'] if nr['rejection_reasons'] else ''}",
+                {"rejection": nr},
+            )
+    out["notable_rejections"] = notable
+
+    # ---- Step 4: 三方案组装 ----
+    tiers = ["best_fit", "worry_free", "star_alternative"]
+    plans = []
+    for i, ev in enumerate(scored[:3]):
+        product = repo.product_by_id(ev["product_id"])
+        force_conditional = (i == 0)  # D22-A：主推款「不确定」必出
+        plan = build_plan(ev, tiers[i], product, constraints, force_conditional)
+        plans.append(plan)
+    out["plans"] = plans
+
+    send(
+        "plan_generated",
+        "when",
+        f"三方案生成：{plans[0]['product_name']}（{plans[0]['title']}）领衔" if plans else "无合格方案",
+        {"plans": plans, "funnel_counts": counts},
+    )
+
+    if plans:
+        top = plans[0]
+        pq = top["price_quote"]
+        send(
+            "price_evaluated",
+            "when",
+            f"{top['product_name']}：{pq['timing_inputs']['price_position']}，缓冲 {pq['timing_inputs']['arrival_buffer_days']} 天——{'现在买' if pq['timing_advice']=='BUY_NOW' else pq['timing_advice']}",
+            {"price_quote": pq, "product_id": top["product_id"]},
+        )
+
+    # ---- Step 5: 三源摘要事件 ----
+    send(
+        "reviews_summarized",
+        "which",
+        "三源评价分析完成：官方主张与独立实测存在冲突时，结论站无赞助一侧",
+        {
+            "conflict_pairs": [
+                "官方宣称「透气升级」（快照）vs 模拟网友聚合样本「45 分钟后闷脚」",
+                "赞助博主宣称「耐磨没问题」vs 无赞助实测「水泥地 3 场后纹路变浅」",
+            ]
+        },
+    )
+
+    # ---- Step 6: 黄金答案（确定性模板+证据槽）----
+    golden = build_golden_answer(out, constraints)
+    send("golden_answer", "auth", "决策报告生成完毕", {"text": golden, "plans_count": len(plans)})
+
+    send("done", "meta", "决策流水线完成", {"funnel_counts": counts})
+
     out["evaluations"] = evaluations
+    out["golden_answer"] = golden
     return out
 
 
+def build_golden_answer(out: dict, constraints: dict) -> str:
+    """黄金答案确定性模板（v1.2 修订口径：真实快照价格+结构拒绝主理由）。"""
+    plans = out.get("plans") or []
+    if not plans:
+        return "当前约束下没有能通过全部硬闸的商品——这不是推荐失败，而是避免错误购买的正确答案。"
+    counts = out.get("funnel_counts", [])
+    funnel_txt = "→".join(str(c) for c in counts)
+    top = plans[0]
+    pq = top["price_quote"]
+
+    reject_txt_parts = []
+    for nr in out.get("notable_rejections", []):
+        reasons = "、".join(r["reason"] for r in nr["rejection_reasons"][:2])
+        bonus = f"获得透明的 +{nr['preference_bonus_shown']} 分偏好加成但仍被拒绝——" if nr.get("preference_bonus_shown") else ""
+        reject_txt_parts.append(f"拒绝 {nr['product_name']}（{bonus}{reasons}）")
+    reject_txt = "；".join(reject_txt_parts[:3])
+
+    coupons_txt = ""
+    if pq["coupon_breakdown"]:
+        parts = "+".join(f"{c['label']} {c['amount']}" for c in pq["coupon_breakdown"])
+        coupons_txt = f"挂牌 ¥{pq['list_price']} 叠加{parts}后 "
+    uncertain = ""
+    if plans[0]["fit_report"]["verdict"] == "conditional":
+        uncertain = (
+            "一个诚实的保留：鞋舌系带与硬质护踝的兼容性标记为不确定——"
+            "建议到货后带护踝在室内地毯试穿 15 分钟，按该款快照售后规则完成核验（以平台实时规则为准）。"
+        )
+
+    return (
+        f"系统检查衣橱确认已有球衣、球袜和右脚硬质护踝，但旧实战鞋外底已磨平——"
+        f"灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1。"
+        f"因为右踝旧伤且比赛必戴护踝，28 双被确定性过滤到 3 双（{funnel_txt}）：{reject_txt}。"
+        f"我们推荐 {top['product_name']}（{top['title']}）：{coupons_txt}到手 ¥{pq['final_price']}，"
+        f"{pq['timing_inputs']['price_position']}，{top['fit_report']['dimensions']['stock_logistics']['reason'].split('；')[1] if '；' in top['fit_report']['dimensions']['stock_logistics']['reason'] else '物流达标'}，"
+        f"赛前还有 {pq['timing_inputs']['arrival_buffer_days']} 天缓冲含磨合——{top['cost_per_game_note']}。"
+        f"{uncertain}"
+        f"最后，当前授权级别 L0：经你确认升级 L1/L2 后，系统模拟生成领券与试穿核验清单和售罄盯守并写入审计——"
+        f"不下单、不真实执行、不会真发通知。"
+    )
+
+
 def star_affinity(product: dict, constraints: dict) -> float:
-    """球星偏好强度 0—1：签名线命中用户偏好球星。"""
-    pref = (constraints.get("star_player") or "").lower()
+    """球星偏好强度 0—1：签名线命中用户任一偏好球星（取最强 affinity）。
+
+    全城系列属韦德产品线（韦德全城），编织在 signature_line 里；
+    constraints["star_preferences"] = [{"player": "lebron", "affinity": 0.8}, ...]
+    """
     line = (product.get("signature_line") or "").lower()
-    if not pref or not line:
+    if not line:
         return 0.0
-    if pref in line or line in pref:
-        return float(constraints.get("star_affinity_strength", 0.8))
-    return 0.0
+    best = 0.0
+    for pref in constraints.get("star_preferences", []):
+        player = (pref.get("player") or "").lower()
+        if player and (player in line or line in player):
+            best = max(best, float(pref.get("affinity", 0.5)))
+    return best
 
 
 def decision_hash(user_input: str, constraints: dict) -> str:

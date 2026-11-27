@@ -10,7 +10,7 @@
    "brand": "李宁",
    "model": "韦德全城14 ENCORE",
    "generation": "ENCORE 2026",
-   "signature_line": null,
+   "signature_line": "wade",
    "name_usage_note": "名称仅用于商品识别，不表示合作或背书",
    "position_tags": [
     "guard",
@@ -24,7 +24,7 @@
     "outdoor_plastic",
     "indoor"
    ],
-   "dusty_court_traction": 8,
+   "dusty_court_traction": 9,
    "outsole_durability": 8,
    "dirt_resistance": 7,
    "lateral_stability": "high",
@@ -87,7 +87,7 @@
    "brand": "安踏",
    "model": "KAI1 欧文一代",
    "generation": "2024 首发·在售大货",
-   "signature_line": "欧文",
+   "signature_line": "irving",
    "name_usage_note": "名称仅用于商品识别，不表示合作或背书",
    "position_tags": [
     "guard",
@@ -100,8 +100,8 @@
     "outdoor_plastic",
     "indoor"
    ],
-   "dusty_court_traction": 8,
-   "outsole_durability": 7,
+   "dusty_court_traction": 7,
+   "outsole_durability": 6,
    "dirt_resistance": 6,
    "lateral_stability": "high",
    "heel_lockdown": 9,
@@ -161,7 +161,7 @@
    "brand": "李宁",
    "model": "韦德之道11",
    "generation": "WOW11",
-   "signature_line": "韦德",
+   "signature_line": "wade",
    "name_usage_note": "名称仅用于商品识别，不表示合作或背书",
    "position_tags": [
     "guard",
@@ -520,7 +520,7 @@
    "brand": "李宁",
    "model": "韦德之道12",
    "generation": "WOW12 2025",
-   "signature_line": "韦德",
+   "signature_line": "wade",
    "name_usage_note": "名称仅用于商品识别，不表示合作或背书",
    "position_tags": [
     "guard",

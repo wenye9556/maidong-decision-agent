@@ -7,10 +7,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from .config import SIZE_NORMAL_EU
+TIER_TITLES = {
+    "best_fit": "最合适",
+    "worry_free": "最省心",
+    "value": "最省钱",
+    "star_alternative": "球星替代",
+}
 
 
-def dim_status(value: float | int | None, green_at: float, yellow_at: float, invert: bool = False) -> str:
+def dim_status(value, green_at, yellow_at, invert=False) -> str:
     if value is None:
         return "unknown"
     v = float(value)
@@ -19,8 +24,11 @@ def dim_status(value: float | int | None, green_at: float, yellow_at: float, inv
     return "green" if v >= green_at else ("yellow" if v >= yellow_at else "red")
 
 
-def build_fit_matrix(product: dict, ev: dict, constraints: dict, size_stock: int, shipping: int) -> dict:
+def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
     pid = product["product_id"]
+    sku = ev["best_sku"]
+    size_stock = ev["price_quote"]["timing_inputs"]["stock_at_snapshot"]
+    shipping = sku.get("shipping_days", 99)
     traction = product.get("dusty_court_traction")
     durability = product.get("outsole_durability")
     stability = product.get("lateral_stability")
@@ -62,7 +70,7 @@ def build_fit_matrix(product: dict, ev: dict, constraints: dict, size_stock: int
         "stock_logistics": {
             "status": dim_status(size_stock, 3, 1) if shipping <= 3 else "red",
             "reason": f"目标尺码快照时记录为 {size_stock} 双；物流 {shipping} 天",
-            "evidence_ids": [f"sku:{ev['best_sku']['sku_id']}.stock", f"sku:{ev['best_sku']['sku_id']}.shipping_days"],
+            "evidence_ids": [f"sku:{sku['sku_id']}.stock", f"sku:{sku['sku_id']}.shipping_days"],
         },
         "breakin": {
             "status": "green" if breakin == 0 else ("yellow" if breakin <= 2 else "red"),
@@ -81,81 +89,18 @@ def verdict_for(ev: dict) -> tuple[str, list[str]]:
 
 
 def cost_per_game_note(final_price: int) -> str:
-    """成本均摊：按每周 2 场、18 个月寿命 ≈ 150 场。"""
-    games = 2 * 4 * 18
-    per = final_price / games
-    return f"按每周 2 场穿 18 个月 ≈ 每场 ¥{per:.1f}"
+    games = 2 * 4 * 18  # 每周 2 场 × 18 个月 ≈ 150 场
+    return f"按每周 2 场穿 18 个月 ≈ 每场 ¥{final_price / games:.1f}"
 
 
 def uncertainty_actions(product: dict, constraints: dict) -> list[str]:
     actions = []
     if constraints.get("brace_required"):
-        actions.append(
-            "周三到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟（走动+侧向滑步模拟）"
-        )
-        actions.append(
-            "若鞋舌压迫或顶脚：周四上午申请退换，同时启用备选方案（次日达）仍赶得上周六"
-        )
+        actions.append("周三到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟（走动+侧向滑步模拟）")
+        actions.append("若鞋舌压迫或顶脚：周四上午申请退换，备选方案次日达仍赶得上周六")
     else:
         actions.append("到货后室内试穿确认尺码与包裹，再决定外场实战")
     return actions
-
-
-TIER_TITLES = {
-    "best_fit": "最合适",
-    "worry_free": "最省心",
-    "value": "最省钱",
-    "star_alternative": "球星替代",
-}
-
-
-def build_plan(ev: dict, tier: str, product: dict, constraints: dict, conditional: bool) -> dict:
-    fit_matrix = build_fit_matrix(
-        product, ev, constraints,
-        ev["price_quote"]["timing_inputs"]["stock_at_snapshot"],
-        ev["best_sku"].get("shipping_days", 99),
-    )
-    verdict, vreasons = verdict_for(ev)
-    if conditional and verdict == "recommended":
-        verdict = "conditional"
-        vreasons = ["鞋舌×护踝兼容性不确定——按快照售后规则完成室内试穿核验"]
-
-    title = TIER_TITLES.get(tier, tier)
-    if verdict == "conditional":
-        title = f"{title}·有条件推荐"
-
-    claims = build_claims(ev, product, constraints)
-
-    return {
-        "tier_tag": tier,
-        "title": title,
-        "product_id": product["product_id"],
-        "sku_id": ev["best_sku"]["sku_id"],
-        "fit_report": {
-            "product_id": product["product_id"],
-            "base_score": ev["base_score"],
-            "preference_bonus": ev["preference_bonus"],
-            "ranking_score": ev["ranking_score"],
-            "dimensions": fit_matrix,
-            "coverage": ev["coverage"],
-            "verdict": verdict,
-            "verdict_reasons": vreasons,
-            "category_scores": {k: v for k, v in (ev.get("category_scores") or {}).items() if v is not None},
-            "review_summary": ev.get("review_summary"),
-            "evidence_ids": collect_evidence_ids(fit_matrix),
-        },
-        "price_quote": ev["price_quote"],
-        "claims": claims,
-        "cost_per_game_note": cost_per_game_note(ev["price_quote"]["final_price"]),
-        "uncertainty_actions": uncertainty_actions(product, constraints) if verdict == "conditional" else [],
-    }
-
-
-def collect_evidence_ids(fit_matrix: dict) -> list[str]:
-    ids = []
-    for dim in fit_matrix.values():
-        ids.extend(dim.get("evidence_ids", []))
-    return ids
 
 
 def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
@@ -166,19 +111,15 @@ def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
 
     if pq["coupon_breakdown"]:
         coupon_txt = "+".join(f"{c['label']} {c['amount']}" for c in pq["coupon_breakdown"])
-        claims.append({
-            "statement": f"挂牌 ¥{pq['list_price']}，叠加{coupon_txt}后到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）",
-            "evidence_ids": [f"sku:{sku['sku_id']}.final_price", "rule:coupon_math"],
-            "polarity": "positive",
-            "claim_type": "price",
-        })
+        price_stmt = f"挂牌 ¥{pq['list_price']}，叠加{coupon_txt}后到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）"
     else:
-        claims.append({
-            "statement": f"到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）",
-            "evidence_ids": [f"sku:{sku['sku_id']}.final_price"],
-            "polarity": "positive",
-            "claim_type": "price",
-        })
+        price_stmt = f"到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）"
+    claims.append({
+        "statement": price_stmt,
+        "evidence_ids": [f"sku:{sku['sku_id']}.final_price", "rule:coupon_math"],
+        "polarity": "positive",
+        "claim_type": "price",
+    })
 
     claims.append({
         "statement": f"{sku.get('shipping_days')} 天到货，赛前留 {pq['timing_inputs']['arrival_buffer_days']} 天缓冲（含磨合）",
@@ -209,9 +150,64 @@ def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
     if ev.get("review_summary") and ev["review_summary"].get("conflict_pairs"):
         claims.append({
             "statement": f"三源存在冲突：{ev['review_summary']['conflict_pairs'][0]}——结论站无赞助实测一侧",
-            "evidence_ids": ev.get("review_evidence_ids", [f"rev:{pid}.conflict"]),
+            "evidence_ids": [f"rev:{pid}.conflict"],
             "polarity": "uncertain",
             "claim_type": "review",
         })
 
     return claims
+
+
+def build_plan(ev: dict, tier: str, product: dict, constraints: dict, force_conditional: bool) -> dict:
+    fit_matrix = build_fit_matrix(product, ev, constraints)
+    verdict, vreasons = verdict_for(ev)
+    if force_conditional and verdict == "recommended":
+        verdict = "conditional"
+        vreasons = ["鞋舌×护踝兼容性不确定——按快照售后规则完成室内试穿核验"]
+
+    title = TIER_TITLES.get(tier, tier)
+    if verdict == "conditional":
+        title = f"{title}·有条件推荐"
+
+    return {
+        "tier_tag": tier,
+        "title": title,
+        "product_id": product["product_id"],
+        "sku_id": ev["best_sku"]["sku_id"],
+        "product_name": f"{product['brand']} {product['model']}",
+        "colorway": ev["best_sku"].get("colorway"),
+        "platform": ev["best_sku"].get("platform"),
+        "fit_report": {
+            "product_id": product["product_id"],
+            "base_score": ev["base_score"],
+            "preference_bonus": ev["preference_bonus"],
+            "ranking_score": ev["ranking_score"],
+            "dimensions": fit_matrix,
+            "coverage": ev["coverage"],
+            "verdict": verdict,
+            "verdict_reasons": vreasons,
+            "category_scores": {k: v for k, v in (ev.get("category_scores") or {}).items() if v is not None},
+            "review_summary": ev.get("review_summary"),
+            "evidence_ids": [eid for dim in fit_matrix.values() for eid in dim["evidence_ids"]],
+        },
+        "price_quote": ev["price_quote"],
+        "claims": build_claims(ev, product, constraints),
+        "cost_per_game_note": cost_per_game_note(ev["price_quote"]["final_price"]),
+        "uncertainty_actions": uncertainty_actions(product, constraints) if verdict == "conditional" else [],
+    }
+
+
+def build_notable_rejection(ev: dict, product: dict, headline: str) -> dict:
+    return {
+        "product_id": product["product_id"],
+        "product_name": f"{product['brand']} {product['model']}",
+        "headline": headline,
+        "rejection_reasons": [
+            {"reason": r["reason"], "evidence_ids": r["evidence_ids"], "gate": r["gate"]}
+            for r in ev["rejection_reasons"]
+        ],
+        "failed_gate": ev["first_failed_gate"],
+        "preference_bonus_shown": ev.get("preference_bonus") or None,
+        "score_shown": ev.get("ranking_score"),
+        "price_note": ev.get("best_final"),
+    }

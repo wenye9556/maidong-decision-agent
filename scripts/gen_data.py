@@ -96,9 +96,9 @@ INDOOR_ONLY = ["indoor"]
 
 products = [
     # ============ 三方案（深采） ============
-    P("p-qc14e", "李宁", "韦德全城14 ENCORE", OUTDOOR, 8, 8, "high", True, True, 1,
+    P("p-qc14e", "李宁", "韦德全城14 ENCORE", OUTDOOR, 9, 8, "high", True, True, 1,
       "true", "long", "medium", 350, "hero_main",
-      generation="ENCORE 2026", positions=("guard", "wing", "all"), weight_class="light",
+      generation="ENCORE 2026", signature="wade", positions=("guard", "wing", "all"), weight_class="light",
       cushion_level="high", cushion_feel="balanced", cushion_setup="全掌超䨻 + Lightfoam Ultra + EURO PLATE TPU",
       heel_lockdown=8, vent="average", dirt=7, heat=7.5, vers=8.5, style=8.0, msrp=699,
       themes=[
@@ -115,9 +115,9 @@ products = [
       durability_risks=["大体重（85kg+）后掌缓震衰减风险"],
       upper="合成革+织物复合"),
 
-    P("p-kai1", "安踏", "KAI1 欧文一代", OUTDOOR, 8, 7, "high", True, True, 0,
+    P("p-kai1", "安踏", "KAI1 欧文一代", OUTDOOR, 7, 6, "high", True, True, 0,
       "true", "true", "low", 390, "hero_easy",
-      generation="2024 首发·在售大货", signature="欧文", positions=("guard", "all"), weight_class="medium",
+      generation="2024 首发·在售大货", signature="irving", positions=("guard", "all"), weight_class="medium",
       cushion_level="medium", cushion_feel="balanced", cushion_setup="全掌氮科技",
       heel_lockdown=9, vent="good", dirt=6, heat=8.0, vers=9.0, style=8.5, msrp=899,
       themes=[
@@ -134,7 +134,7 @@ products = [
 
     P("p-wow11", "李宁", "韦德之道11", OUTDOOR, 8, 5, "high", True, True, 1,
       "narrow", "true", "low", 400, "hero_star",
-      generation="WOW11", signature="韦德", positions=("guard", "wing", "all"), weight_class="medium",
+      generation="WOW11", signature="wade", positions=("guard", "wing", "all"), weight_class="medium",
       cushion_level="high", cushion_feel="balanced", cushion_setup="全掌䨻",
       heel_lockdown=9, vent="average", dirt=5, heat=9.0, vers=8.5, style=9.0, msrp=1399,
       themes=[
@@ -212,7 +212,7 @@ products = [
     # ============ G3 牺牲品（户外合格但超预算） ============
     P("p-wow12", "李宁", "韦德之道12", OUTDOOR, 9, 7, "high", True, True, 2,
       "narrow", "true", "high", 410, "filler",
-      generation="WOW12 2025", signature="韦德", positions=("guard", "wing", "all"), weight_class="medium",
+      generation="WOW12 2025", signature="wade", positions=("guard", "wing", "all"), weight_class="medium",
       cushion_level="high", cushion_feel="balanced", cushion_setup="旗舰缓震配置",
       heel_lockdown=9, vent="average", dirt=5, heat=9.5, msrp=1399,
       themes=["实战 T0 水桶鞋", "高脚背基本穿不了、偏窄", "价格高降价慢", "库里上脚话题"], durability_risks=["偏窄楦高脚背不友好", "部分配色做工翻车争议"],

@@ -45,13 +45,14 @@ def resolve_weights(profile: dict, user_overrides: dict | None = None) -> dict[s
     if isinstance(focus, list):
         if any(t in focus for t in ("durability", "court_grip", "ankle_support")):
             delta["performance"] += 5
-            delta["fit"] += 3
     body = val("body_condition") or []
     if isinstance(body, list) and any("injury" in b or "wide_foot" in b for b in body):
-        delta["fit"] += 5
+        delta["fit"] += 3
     if val("scene_intensity") in ("amateur_match", "league"):
+        # 联赛强度：性能/适配上移，口碑也更重要（高强度场景翻车的代价大）
         delta["performance"] += 5
         delta["fit"] += 5
+        delta["reputation"] += 5
         delta["aesthetics"] -= 5
         delta["price"] -= 3
 

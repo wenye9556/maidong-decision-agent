@@ -1,0 +1,11 @@
+{
+ "snapshot_id": "snapshot-2026-11-28",
+ "input_hash": "081fe7641c6a6862",
+ "engine_version": "1.0.0",
+ "schema_version": "1.2.0",
+ "renderer_version": "1.0.0",
+ "event_count": 17,
+ "sha256": "d0b9e509106e66e35792e030accde0bbc37caca7058386ff264ab88cd863c114",
+ "recorded_at": "2026-11-27T17:14:14",
+ "demo_clock": "2026-11-30"
+}

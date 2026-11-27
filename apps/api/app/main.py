@@ -62,16 +62,20 @@ def base_constraints() -> dict:
     for item in repo.wardrobe:
         if item.get("category") == "jersey" and item.get("color_hex"):
             jersey_colors.append(item["color_hex"])
+    prof = repo.profile.get("profile", {})
+    star_prefs = prof.get("star_preferences") or [
+        {"player": "lebron", "affinity": 0.8},
+        {"player": "wade", "affinity": 0.5},
+    ]
     return {
         "budget": BUDGET_CAP,
         "base_size": SIZE_NORMAL_EU,
         "snug_size": SIZE_SNUG_LAST_EU,
         "brace_required": True,
-        "weight_kg": 78,
-        "foot_width": "narrow",
-        "position": "guard",
-        "star_player": "lebron",
-        "star_affinity_strength": 0.8,
+        "weight_kg": prof.get("weight_kg", 78),
+        "foot_width": prof.get("foot_width", "narrow"),
+        "position": prof.get("position", "guard"),
+        "star_preferences": star_prefs,
         "wardrobe_colors": jersey_colors,
         "shipping_days_max": 3,
     }
