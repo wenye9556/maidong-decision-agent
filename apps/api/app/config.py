@@ -38,6 +38,15 @@ SIZE_SNUG_LAST_EU = 43.0  # 偏窄楦需大半码
 BRACE_UPSHIFT = 0.5
 
 # ---- LLM ----
+# .env 文件加载（如果存在）；环境变量优先
+_env_file = Path(__file__).resolve().parents[1] / ".env"
+if _env_file.exists():
+    for line in _env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, _, v = line.partition("=")
+            os.environ.setdefault(k.strip(), v.strip())
+
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")

@@ -18,10 +18,13 @@ const CONSTRAINT_CARDS = [
 export default function LeftColumn() {
   const [input, setInput] = useState(DEMO_INPUT);
   const [started, setStarted] = useState(false);
+  const [forking, setForking] = useState(false);
   const connect = useDecisionStore((s) => s.connect);
+  const reset = useDecisionStore((s) => s.reset);
   const status = useDecisionStore((s) => s.status);
   const gapSummary = useDecisionStore((s) => s.gapSummary);
   const mode = useDecisionStore((s) => s.mode);
+  const decisionId = useDecisionStore((s) => s.decisionId);
 
   const start = async () => {
     setStarted(true);
@@ -33,6 +36,27 @@ export default function LeftColumn() {
     const data = await res.json();
     if (data.decision_id) {
       connect(data.decision_id);
+    }
+  };
+
+  /** 衣橱反向分支胶囊（D24-A）：胎纹健康 → 本地确定性引擎重算 → 应得「不建议买」 */
+  const flipWardrobe = async () => {
+    if (!decisionId || forking) return;
+    setForking(true);
+    try {
+      const res = await fetch(`/api/decisions/${decisionId}/constraints`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patch: { wardrobe_tread_override: 80 } }),
+      });
+      const data = await res.json();
+      if (data.decision_id) {
+        reset();
+        setStarted(true);
+        connect(data.decision_id);
+      }
+    } finally {
+      setForking(false);
     }
   };
 
@@ -98,9 +122,17 @@ export default function LeftColumn() {
         <div className="glass rounded-xl border-l-2 border-[#65d6a4] p-3">
           <div className="mb-1 text-xs text-[#8d9bad]">衣橱缺口判断</div>
           <div className="text-sm leading-6 text-[#f2f6fb]">{gapSummary}</div>
-          <div className="mt-2 text-[11px] text-[#8d9bad]">
-            旧鞋胎纹 <span className="text-[#f5c66d]">15%</span> ·{" "}
-            <button className="text-[#82b4ff] underline underline-offset-2">切换：胎纹健康(不买)</button>
+          <div className="mt-2 flex items-center gap-2 text-[11px] text-[#8d9bad]">
+            <span>
+              旧鞋胎纹 <span className="text-[#f5c66d]">15%</span>
+            </span>
+            <button
+              onClick={flipWardrobe}
+              disabled={forking}
+              className="focus-ring rounded-full border border-[#82b4ff] px-2 py-0.5 text-[#82b4ff] transition-colors hover:bg-[#82b4ff] hover:text-[#07120f] disabled:opacity-40"
+            >
+              {forking ? "重算中…" : "切换：胎纹健康(不买)"}
+            </button>
           </div>
         </div>
       )}

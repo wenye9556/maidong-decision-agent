@@ -96,7 +96,16 @@ def run_pipeline(
             ctx.emit(etype, stage, summary, payload)
 
     # ---- Step 0: 衣橱比对（缺口三态）----
-    wardrobe_result = evaluate_wardrobe(repo.wardrobe)
+    wardrobe_items = repo.wardrobe
+    tread_override = constraints.get("wardrobe_tread_override")
+    if tread_override is not None:
+        wardrobe_items = [dict(item) for item in wardrobe_items]
+        for item in wardrobe_items:
+            if item.get("category") == "basketball_shoes":
+                item["outsole_tread_remaining_pct"] = int(tread_override)
+                if int(tread_override) >= 60:
+                    item["wearing_feel"] = "good"
+    wardrobe_result = evaluate_wardrobe(wardrobe_items)
     out["wardrobe"] = wardrobe_result
     send(
         "wardrobe_matched",
