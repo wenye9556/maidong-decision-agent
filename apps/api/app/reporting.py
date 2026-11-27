@@ -1,0 +1,217 @@
+"""报告生成：FitReport / DecisionPlan / 黄金答案（确定性模板+证据槽）。
+
+黄金答案覆盖率 100% 由构造保证：每个论断句在生成时必须携带 evidence_ids，
+LLM 只允许在此之上润色（且过校验），不允许凭空生成。
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from .config import SIZE_NORMAL_EU
+
+
+def dim_status(value: float | int | None, green_at: float, yellow_at: float, invert: bool = False) -> str:
+    if value is None:
+        return "unknown"
+    v = float(value)
+    if invert:
+        return "green" if v <= green_at else ("yellow" if v <= yellow_at else "red")
+    return "green" if v >= green_at else ("yellow" if v >= yellow_at else "red")
+
+
+def build_fit_matrix(product: dict, ev: dict, constraints: dict, size_stock: int, shipping: int) -> dict:
+    pid = product["product_id"]
+    traction = product.get("dusty_court_traction")
+    durability = product.get("outsole_durability")
+    stability = product.get("lateral_stability")
+    breakin = product.get("breakin_sessions_required", 0)
+
+    tongue_uncertain = (
+        constraints.get("brace_required")
+        and product.get("ankle_brace_compatible")
+        and product.get("instep_pressure_risk") in ("medium", "unknown")
+    )
+
+    sizing_status = "unknown" if tongue_uncertain else ("green" if product.get("ankle_brace_compatible") else "red")
+
+    return {
+        "traction": {
+            "status": dim_status(traction, 7, 5),
+            "reason": f"灰尘环境抓地 {traction}/10" if traction else "灰尘抓地数据缺失",
+            "evidence_ids": [f"prod:{pid}.dusty_court_traction"],
+        },
+        "durability": {
+            "status": dim_status(durability, 7, 5),
+            "reason": f"外底耐磨 {durability}/10" if durability else "耐磨数据缺失",
+            "evidence_ids": [f"prod:{pid}.outsole_durability"],
+        },
+        "stability": {
+            "status": {"high": "green", "medium": "yellow", "low": "red"}.get(stability or "", "unknown"),
+            "reason": f"侧向稳定性 {stability}" + ("+抗扭结构" if product.get("torsion_support") else "，无抗扭结构"),
+            "evidence_ids": [f"prod:{pid}.lateral_stability", f"prod:{pid}.torsion_support"],
+        },
+        "sizing": {
+            "status": sizing_status,
+            "reason": (
+                "鞋舌系带空间×硬质护踝兼容性缺少多用户验证——不确定"
+                if tongue_uncertain
+                else ("鞋内空间兼容护踝" if product.get("ankle_brace_compatible") else "鞋内空间与护踝冲突")
+            ),
+            "evidence_ids": [f"prod:{pid}.ankle_brace_compatible", f"prod:{pid}.instep_pressure_risk"],
+        },
+        "stock_logistics": {
+            "status": dim_status(size_stock, 3, 1) if shipping <= 3 else "red",
+            "reason": f"目标尺码快照时记录为 {size_stock} 双；物流 {shipping} 天",
+            "evidence_ids": [f"sku:{ev['best_sku']['sku_id']}.stock", f"sku:{ev['best_sku']['sku_id']}.shipping_days"],
+        },
+        "breakin": {
+            "status": "green" if breakin == 0 else ("yellow" if breakin <= 2 else "red"),
+            "reason": "零磨合可即战力" if breakin == 0 else f"需 {breakin} 次磨合",
+            "evidence_ids": [f"prod:{pid}.breakin_sessions_required"],
+        },
+    }
+
+
+def verdict_for(ev: dict) -> tuple[str, list[str]]:
+    if not ev["ranking_eligible"]:
+        return "uncertain", ["关键适配数据覆盖率不足 60%，不能进入正式排序"]
+    if ev["conditional_only"]:
+        return "conditional", ["部分维度数据覆盖有限——按快照售后规则完成室内试穿核验"]
+    return "recommended", []
+
+
+def cost_per_game_note(final_price: int) -> str:
+    """成本均摊：按每周 2 场、18 个月寿命 ≈ 150 场。"""
+    games = 2 * 4 * 18
+    per = final_price / games
+    return f"按每周 2 场穿 18 个月 ≈ 每场 ¥{per:.1f}"
+
+
+def uncertainty_actions(product: dict, constraints: dict) -> list[str]:
+    actions = []
+    if constraints.get("brace_required"):
+        actions.append(
+            "周三到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟（走动+侧向滑步模拟）"
+        )
+        actions.append(
+            "若鞋舌压迫或顶脚：周四上午申请退换，同时启用备选方案（次日达）仍赶得上周六"
+        )
+    else:
+        actions.append("到货后室内试穿确认尺码与包裹，再决定外场实战")
+    return actions
+
+
+TIER_TITLES = {
+    "best_fit": "最合适",
+    "worry_free": "最省心",
+    "value": "最省钱",
+    "star_alternative": "球星替代",
+}
+
+
+def build_plan(ev: dict, tier: str, product: dict, constraints: dict, conditional: bool) -> dict:
+    fit_matrix = build_fit_matrix(
+        product, ev, constraints,
+        ev["price_quote"]["timing_inputs"]["stock_at_snapshot"],
+        ev["best_sku"].get("shipping_days", 99),
+    )
+    verdict, vreasons = verdict_for(ev)
+    if conditional and verdict == "recommended":
+        verdict = "conditional"
+        vreasons = ["鞋舌×护踝兼容性不确定——按快照售后规则完成室内试穿核验"]
+
+    title = TIER_TITLES.get(tier, tier)
+    if verdict == "conditional":
+        title = f"{title}·有条件推荐"
+
+    claims = build_claims(ev, product, constraints)
+
+    return {
+        "tier_tag": tier,
+        "title": title,
+        "product_id": product["product_id"],
+        "sku_id": ev["best_sku"]["sku_id"],
+        "fit_report": {
+            "product_id": product["product_id"],
+            "base_score": ev["base_score"],
+            "preference_bonus": ev["preference_bonus"],
+            "ranking_score": ev["ranking_score"],
+            "dimensions": fit_matrix,
+            "coverage": ev["coverage"],
+            "verdict": verdict,
+            "verdict_reasons": vreasons,
+            "category_scores": {k: v for k, v in (ev.get("category_scores") or {}).items() if v is not None},
+            "review_summary": ev.get("review_summary"),
+            "evidence_ids": collect_evidence_ids(fit_matrix),
+        },
+        "price_quote": ev["price_quote"],
+        "claims": claims,
+        "cost_per_game_note": cost_per_game_note(ev["price_quote"]["final_price"]),
+        "uncertainty_actions": uncertainty_actions(product, constraints) if verdict == "conditional" else [],
+    }
+
+
+def collect_evidence_ids(fit_matrix: dict) -> list[str]:
+    ids = []
+    for dim in fit_matrix.values():
+        ids.extend(dim.get("evidence_ids", []))
+    return ids
+
+
+def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
+    pid = product["product_id"]
+    sku = ev["best_sku"]
+    pq = ev["price_quote"]
+    claims = []
+
+    if pq["coupon_breakdown"]:
+        coupon_txt = "+".join(f"{c['label']} {c['amount']}" for c in pq["coupon_breakdown"])
+        claims.append({
+            "statement": f"挂牌 ¥{pq['list_price']}，叠加{coupon_txt}后到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）",
+            "evidence_ids": [f"sku:{sku['sku_id']}.final_price", "rule:coupon_math"],
+            "polarity": "positive",
+            "claim_type": "price",
+        })
+    else:
+        claims.append({
+            "statement": f"到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）",
+            "evidence_ids": [f"sku:{sku['sku_id']}.final_price"],
+            "polarity": "positive",
+            "claim_type": "price",
+        })
+
+    claims.append({
+        "statement": f"{sku.get('shipping_days')} 天到货，赛前留 {pq['timing_inputs']['arrival_buffer_days']} 天缓冲（含磨合）",
+        "evidence_ids": [f"sku:{sku['sku_id']}.shipping_days"],
+        "polarity": "positive" if pq["timing_inputs"]["arrival_buffer_days"] >= 2 else "neutral",
+        "claim_type": "logistics",
+    })
+
+    stock = pq["timing_inputs"]["stock_at_snapshot"]
+    claims.append({
+        "statement": f"目标尺码快照时记录为 {stock} 双——库存只改变等待风险",
+        "evidence_ids": [f"sku:{sku['sku_id']}.stock"],
+        "polarity": "neutral",
+        "claim_type": "stock",
+    })
+
+    claims.append({
+        "statement": f"灰尘抓地 {product.get('dusty_court_traction')}/10、外底耐磨 {product.get('outsole_durability')}/10、侧向稳定 {product.get('lateral_stability')}",
+        "evidence_ids": [
+            f"prod:{pid}.dusty_court_traction",
+            f"prod:{pid}.outsole_durability",
+            f"prod:{pid}.lateral_stability",
+        ],
+        "polarity": "positive",
+        "claim_type": "performance",
+    })
+
+    if ev.get("review_summary") and ev["review_summary"].get("conflict_pairs"):
+        claims.append({
+            "statement": f"三源存在冲突：{ev['review_summary']['conflict_pairs'][0]}——结论站无赞助实测一侧",
+            "evidence_ids": ev.get("review_evidence_ids", [f"rev:{pid}.conflict"]),
+            "polarity": "uncertain",
+            "claim_type": "review",
+        })
+
+    return claims

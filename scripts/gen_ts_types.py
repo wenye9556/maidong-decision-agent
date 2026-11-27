@@ -1,4 +1,4 @@
-﻿"""从 contracts/*.json 生成 TypeScript 类型到 apps/web/src/types/contracts.ts。
+"""从 contracts/*.json 生成 TypeScript 类型到 apps/web/src/types/contracts.ts。
 
 生成器是简化实现（覆盖本项目用到的 schema 特性），保证单向事实源：
 contracts/*.json → TS 类型。禁止手改生成文件。
@@ -64,7 +64,8 @@ def ts_type(schema: dict, name_hint: str, defs_out: list, depth: int = 0, owner:
 
 
 def pascal(name: str) -> str:
-    return "".join(part.capitalize() or "_" for part in re.split(r"[_\-.]", name))
+    acro = {"sse": "SSE", "sku": "SKU", "id": "Id", "url": "URL", "llm": "LLM", "ts": "TS"}
+    return "".join(acro.get(part.lower(), part.capitalize() or "_") for part in re.split(r"[_\-.]", name))
 
 
 def emit_schema(stem: str, schema: dict) -> str:

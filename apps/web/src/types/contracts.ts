@@ -283,7 +283,7 @@ export type Product = {
 };
 
 /** SKU = 鞋型 × 配色 × 渠道。交易字段全部带快照元数据。 */
-export type ProductSku = {
+export type ProductSKU = {
   sku_id: string;
   product_id: string;
   colorway: string;
@@ -376,7 +376,7 @@ export type RequirementProfile = {
 };
 
 /** SSE 事件信封（一级契约）。所有舞台驱动事件统一格式。 */
-export type SseEventEnvelope = {
+export type SSEEventEnvelope = {
   seq_id: number;
   decision_id: string;
   event_type: "session_started" | "constraint_delta" | "requirement_profile" | "tool_start" | "tool_result" | "wardrobe_matched" | "candidate_filter" | "candidate_rejected" | "score_computed" | "plan_generated" | "price_evaluated" | "reviews_summarized" | "followup_suggested" | "state_change" | "authorization_requested" | "authorization_granted" | "audit_written" | "golden_answer" | "error" | "done";
