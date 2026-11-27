@@ -553,7 +553,10 @@
    "weight_grams": 410,
    "upper_material": "编织",
    "ventilation_rep": "average",
-   "durability_risks": [],
+   "durability_risks": [
+    "偏窄楦高脚背不友好",
+    "部分配色做工翻车争议"
+   ],
    "real_review_themes": [
     "实战 T0 水桶鞋",
     "高脚背基本穿不了、偏窄",
@@ -834,7 +837,9 @@
    "weight_grams": 420,
    "upper_material": "复合",
    "ventilation_rep": "average",
-   "durability_risks": [],
+   "durability_risks": [
+    "重量偏大、后卫不友好"
+   ],
    "real_review_themes": [
     "鞋楦宽容宽脚福音",
     "锋线攻防兼备",
@@ -1683,7 +1688,9 @@
    "weight_grams": 340,
    "upper_material": "网面",
    "ventilation_rep": "average",
-   "durability_risks": [],
+   "durability_risks": [
+    "水晶底配色耐磨一般"
+   ],
    "real_review_themes": [
     "团队款"
    ],

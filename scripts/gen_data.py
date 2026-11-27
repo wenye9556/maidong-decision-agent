@@ -1,4 +1,4 @@
-"""数据铸造器：8 份 JSON（28 鞋型/42 SKU）+ golden 画像。
+﻿"""数据铸造器：8 份 JSON（28 鞋型/42 SKU）+ golden 画像。
 
 闸数推演（黄金画像下漏斗必须精确 [28,12,9,6,3]）：
 - 28 = 14 户外 + 14 非户外
@@ -215,7 +215,7 @@ products = [
       generation="WOW12 2025", signature="韦德", positions=("guard", "wing", "all"), weight_class="medium",
       cushion_level="high", cushion_feel="balanced", cushion_setup="旗舰缓震配置",
       heel_lockdown=9, vent="average", dirt=5, heat=9.5, msrp=1399,
-      themes=["实战 T0 水桶鞋", "高脚背基本穿不了、偏窄", "价格高降价慢", "库里上脚话题"], durability_risks=[],
+      themes=["实战 T0 水桶鞋", "高脚背基本穿不了、偏窄", "价格高降价慢", "库里上脚话题"], durability_risks=["偏窄楦高脚背不友好", "部分配色做工翻车争议"],
       upper="编织"),
 
     P("p-yushuai20", "李宁", "驭帅20", OUTDOOR, 9, 6, "high", True, True, 2,
@@ -260,7 +260,7 @@ products = [
       cushion_level="medium", cushion_feel="balanced", cushion_setup="缓震（锯齿异形外底）",
       heel_lockdown=8, vent="average", dirt=8, heat=5.0, msrp=539,
       themes=["鞋楦宽容宽脚福音", "锋线攻防兼备", "外观争议大", "被外观耽误的性能鞋"],
-      urls=["https://www.smzdm.com/p/182601167/"], durability_risks=[], upper="复合"),
+      urls=["https://www.smzdm.com/p/182601167/"], durability_risks=["重量偏大、后卫不友好"], upper="复合"),
 
     # ============ G4 牺牲品 ============
     P("p-son14", "李宁", "音速14", OUTDOOR, 7, 5, "medium", True, True, 0,
@@ -301,7 +301,7 @@ products = [
     P("p-mb04", "PUMA", "MB.04", INDOOR_ONLY, 8, 3, "medium", True, False, 1, "true", "true", "medium", 360, "filler",
       generation="MB.04", signature="lamelo", cushion_level="medium", msrp=999, themes=["颜值即正义"], durability_risks=["水晶底"], upper="复合"),
     P("p-zoomsep", "Nike", "Zoom Separate 2", INDOOR_ONLY, 7, 4, "medium", True, True, 1, "true", "true", "low", 340, "filler",
-      generation="2", cushion_level="medium", msrp=699, themes=["团队款"], durability_risks=[], upper="网面"),
+      generation="2", cushion_level="medium", msrp=699, themes=["团队款"], durability_risks=["水晶底配色耐磨一般"], upper="网面"),
     P("p-af1", "Nike", "Air Force 1 '07", INDOOR_ONLY, 5, 8, "low", False, False, 0, "true", "true", "low", 400, "filler",
       cushion_level="low", msrp=799, themes=["潮流百搭不是实战鞋"], durability_risks=["非实战鞋"], upper="皮革"),
     P("p-dunk", "Nike", "Dunk Low Retro", INDOOR_ONLY, 5, 7, "low", False, False, 0, "true", "true", "low", 380, "filler",

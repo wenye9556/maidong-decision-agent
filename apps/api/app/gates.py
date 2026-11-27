@@ -42,11 +42,28 @@ def evaluate_gates(
     g: dict[str, dict] = {}
     reasons: list[dict] = []
 
-    # ---- 最优合规 SKU：final_price 最低的 SKU（券后理论最低）----
+    # ---- SKU 富化：final_price + 逐 SKU 的尺码/库存/物流合规判定 ----
+    # v1.2 修正：先按（目标尺码有货 ∧ 物流达标）筛选合规 SKU，再在其中取理论最低价。
+    # 真实买鞋逻辑：某渠道便宜但缺码/慢，不代表整双鞋买不到——除非所有渠道都不可行。
+    size = needed_size(product, constraints["base_size"], constraints["snug_size"])
+    sk = size_key(size)
+    shipping_max = constraints.get("shipping_days_max", SHIPPING_DAYS_MAX)
+
     enriched = []
     for sku in sku_candidates:
         final, used = best_final_price(sku, coupons)
-        enriched.append({**sku, "_final": final, "_coupons_used": used})
+        stock_n = sku.get("stock_by_size", {}).get(sk, 0)
+        ship = sku.get("shipping_days", 99)
+        enriched.append({
+            **sku,
+            "_final": final,
+            "_coupons_used": used,
+            "_stock": stock_n,
+            "_ship": ship,
+            "_size_ok": stock_n >= 1,
+            "_ship_ok": ship <= shipping_max,
+            "_compliant": stock_n >= 1 and ship <= shipping_max,
+        })
     if not enriched:
         return {
             "product_id": product["product_id"],
@@ -86,34 +103,46 @@ def evaluate_gates(
     g["G1"] = {"passed": not g1_fail, "reasons": [r["reason"] for r in g1_fail]}
     reasons.extend(g1_fail)
 
-    # ---- G2 尺码/库存/物流 ----
-    size = needed_size(product, constraints["base_size"], constraints["snug_size"])
-    sk = size_key(size)
-    stock = best.get("stock_by_size", {}).get(sk, 0)
+    # ---- 合规 SKU 判定（G2 素材）：没有任何一个 SKU 同时满足尺码库存+物流 → G2 失败 ----
+    compliant = [e for e in enriched if e["_compliant"]]
+    best_compliant = min(compliant, key=lambda e: e["_final"]) if compliant else None
+
     g2_fail = []
-    if stock < 1:
-        g2_fail.append({
-            "gate": "G2",
-            "reason": f"目标尺码 {sk} 快照时无库存",
-            "evidence_ids": [f"sku:{best['sku_id']}.stock.{sk}"],
-        })
-    if best.get("shipping_days", 99) > constraints.get("shipping_days_max", SHIPPING_DAYS_MAX):
-        g2_fail.append({
-            "gate": "G2",
-            "reason": f"物流 {best.get('shipping_days')} 天超过 {constraints.get('shipping_days_max', SHIPPING_DAYS_MAX)} 天上限",
-            "evidence_ids": [f"sku:{best['sku_id']}.shipping_days"],
-        })
+    if not compliant:
+        no_stock_all = all(not e["_size_ok"] for e in enriched)
+        no_ship_all = all(not e["_ship_ok"] for e in enriched)
+        cheapest = min(enriched, key=lambda e: e["_final"])
+        if no_stock_all:
+            g2_fail.append({
+                "gate": "G2",
+                "reason": f"目标尺码 {sk} 全渠道快照时无库存",
+                "evidence_ids": [f"sku:{cheapest['sku_id']}.stock.{sk}"],
+            })
+        if no_ship_all:
+            slowest = min(enriched, key=lambda e: e["_ship"])
+            g2_fail.append({
+                "gate": "G2",
+                "reason": f"最快物流 {slowest['_ship']} 天仍超过 {shipping_max} 天上限",
+                "evidence_ids": [f"sku:{slowest['sku_id']}.shipping_days"],
+            })
+        if not no_stock_all and not no_ship_all:
+            g2_fail.append({
+                "gate": "G2",
+                "reason": "无任何渠道同时满足目标尺码有货且物流达标",
+                "evidence_ids": [f"sku:{cheapest['sku_id']}.stock.{sk}"],
+            })
     g["G2"] = {"passed": not g2_fail, "reasons": [r["reason"] for r in g2_fail]}
     reasons.extend(g2_fail)
 
-    # ---- G3 预算硬闸（v1.2：理论最低到手价）----
-    over = best["_final"] - constraints["budget"]
+    # ---- G3 预算硬闸（v1.2：合规 SKU 中理论最低到手价）----
+    price_basis = best_compliant or min(enriched, key=lambda e: e["_final"])
+    over = price_basis["_final"] - constraints["budget"]
     g3_fail = []
     if over > 0:
         g3_fail.append({
             "gate": "G3",
-            "reason": f"用尽全部适用券后到手 ¥{best['_final']}，超预算 ¥{over}",
-            "evidence_ids": [f"sku:{best['sku_id']}.final_price", "rule:budget_gate"],
+            "reason": f"用尽全部适用券后到手 ¥{price_basis['_final']}，超预算 ¥{over}",
+            "evidence_ids": [f"sku:{price_basis['sku_id']}.final_price", "rule:budget_gate"],
         })
     g["G3"] = {"passed": not g3_fail, "reasons": [r["reason"] for r in g3_fail]}
     reasons.extend(g3_fail)
@@ -153,15 +182,16 @@ def evaluate_gates(
             first_failed = gate
             break
 
+    chosen = best_compliant or price_basis
     return {
         "product_id": pid,
-        "best_sku_id": best["sku_id"],
+        "best_sku_id": chosen["sku_id"],
         "gate_results": g,
         "first_failed_gate": first_failed,
         "rejection_reasons": reasons,
         "passed_all_gates": first_failed is None,
-        "best_final": best["_final"],
-        "best_sku": best,
+        "best_final": price_basis["_final"],
+        "best_sku": chosen,
     }
 
 

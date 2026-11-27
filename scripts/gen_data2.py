@@ -225,7 +225,7 @@ for s in skus:
     elif pid == "p-lbj23":
         inventory.append(inv(sid, stock_with(**{"42.5": 6}), 2))
     elif pid == "p-wnz6":
-        inventory.append(inv(sid, stock_with(**{"42.5": 1, "42": 0, "43": 2}), 4))  # 清仓断码严重
+        inventory.append(inv(sid, stock_with(**{"42.5": 1, "42": 0, "43": 2}), 3))  # 清仓断码但物流正常
     elif pid == "p-son14":
         inventory.append(inv(sid, stock_with(**{"42.5": 7}), 2))
     elif pid == "p-gtcut4":
