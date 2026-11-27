@@ -79,13 +79,13 @@ function Balls({ counts, starIds }: { counts: number[]; starIds: number[] }) {
     }));
   }
 
-  // 帧驱动动画：counts 变化时记录动画起点；useFrame 内用真实时钟推进
+  // 帧驱动动画（demand 模式）：counts 变化时记录动画起点；
+  // 动画期间每帧 invalidate，结束后停止——不做永久粒子雨
   const animStart = useRef<number>(-1);
-  const animFrom = useRef<number[]>([]); // 每球动画起始层
+  const animFrom = useRef<number[]>([]);
   const firstRun = useRef(true);
 
   useEffect(() => {
-    // counts 更新 → 记录每球当前层为动画起点，重启时钟
     const now = performance.now();
     if (firstRun.current) {
       firstRun.current = false;
@@ -94,7 +94,16 @@ function Balls({ counts, starIds }: { counts: number[]; starIds: number[] }) {
       animFrom.current = balls.current.map((b) => b.fromLayer);
     }
     animStart.current = now;
-  }, [counts]);
+    // 动画窗口内持续 invalidate（约 1 秒），之后静止
+    const end = now + 1100;
+    let raf: number;
+    const pump = () => {
+      invalidate();
+      if (performance.now() < end) raf = requestAnimationFrame(pump);
+    };
+    raf = requestAnimationFrame(pump);
+    return () => cancelAnimationFrame(raf);
+  }, [counts, invalidate]);
 
   useFrame(({ pointer, camera }) => {
     // 指针视差 ≤±3°
@@ -205,7 +214,7 @@ function SceneContent({ counts, starIds }: { counts: number[]; starIds: number[]
 export function Funnel3DCanvas({ counts, starIds = [] }: { counts: number[]; starIds?: number[] }) {
   return (
     <Canvas
-      frameloop="always"
+      frameloop="demand"
       dpr={[1, 1.5]}
       gl={{
         antialias: true,

@@ -124,14 +124,17 @@ export default function LeftColumn() {
           <div className="text-sm leading-6 text-[#f2f6fb]">{gapSummary}</div>
           <div className="mt-2 flex items-center gap-2 text-[11px] text-[#8d9bad]">
             <span>
-              旧鞋胎纹 <span className="text-[#f5c66d]">15%</span>
+              旧鞋胎纹{" "}
+              <span className="text-[#f5c66d]">
+                {gapSummary.includes("80%") ? "80%（已切换）" : "15%"}
+              </span>
             </span>
             <button
               onClick={flipWardrobe}
               disabled={forking}
               className="focus-ring rounded-full border border-[#82b4ff] px-2 py-0.5 text-[#82b4ff] transition-colors hover:bg-[#82b4ff] hover:text-[#07120f] disabled:opacity-40"
             >
-              {forking ? "重算中…" : "切换：胎纹健康(不买)"}
+              {forking ? "重算中…" : gapSummary.includes("80%") ? "已切换·重算见时间线" : "切换：胎纹健康(不买)"}
             </button>
           </div>
         </div>

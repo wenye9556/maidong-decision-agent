@@ -3,6 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useDecisionStore } from "@/lib/store";
+import { EvidenceBadgeList } from "@/components/EvidenceBadge";
+import { CardEnter, RollingNumber } from "@/components/motion";
 
 const ShoeStage = dynamic(() => import("@/components/three/ShoeStage"), {
   ssr: false,
@@ -22,6 +24,7 @@ interface Plan {
   product_id: string;
   product_name: string;
   colorway?: string;
+  colorway_hex?: string[] | null;
   platform?: string;
   fit_report: {
     base_score: number;
@@ -90,7 +93,7 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
         <>
           <div className="flex flex-col gap-3">
             {plans.map((p, i) => (
-              <PlanCard key={p.product_id} plan={p} selected={i === selected} onClick={() => setSelected(i)} />
+              <PlanCard key={p.product_id} plan={p} selected={i === selected} onClick={() => setSelected(i)} index={i} />
             ))}
           </div>
           {plans[selected] && <PlanDetail plan={plans[selected]} />}
@@ -174,13 +177,14 @@ function PriceRadar({ plan }: { plan: Plan }) {
   );
 }
 
-function PlanCard({ plan, selected, onClick }: { plan: Plan; selected: boolean; onClick: () => void }) {
+function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected: boolean; onClick: () => void; index?: number }) {
   const color = TIER_COLORS[plan.tier_tag] ?? "#72e4cd";
   const sizing = plan.fit_report.dimensions.sizing;
   return (
+    <CardEnter index={index}>
     <button
       onClick={onClick}
-      className={`glass rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
+      className={`glass w-full rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
     >
       <div className="flex items-start justify-between">
         <div>
@@ -200,7 +204,7 @@ function PlanCard({ plan, selected, onClick }: { plan: Plan; selected: boolean; 
         </div>
         <div className="text-right">
           <div className="text-3xl font-bold" style={{ color }}>
-            {Math.round(plan.fit_report.base_score)}
+            <RollingNumber value={Math.round(plan.fit_report.base_score)} />
             {plan.fit_report.preference_bonus > 0 && (
               <span className="text-lg text-[#c5a8ff]">+{plan.fit_report.preference_bonus}</span>
             )}
@@ -212,6 +216,7 @@ function PlanCard({ plan, selected, onClick }: { plan: Plan; selected: boolean; 
         </div>
       </div>
     </button>
+    </CardEnter>
   );
 }
 
@@ -275,9 +280,11 @@ function PlanDetail({ plan }: { plan: Plan }) {
                 c.polarity === "positive" ? "bg-[#65d6a4]" : c.polarity === "uncertain" ? "bg-[#aab5c6]" : "bg-[#82b4ff]"
               }`}
             />
-            <span>
+            <span className="flex-1">
               {c.statement}
-              <span className="ml-1 font-mono text-[9px] text-[#52677c]">[{c.evidence_ids.length}E]</span>
+              <span className="ml-1.5 inline-flex align-middle">
+                <EvidenceBadgeList ids={c.evidence_ids} />
+              </span>
             </span>
           </div>
         ))}
@@ -291,6 +298,26 @@ function PlanDetail({ plan }: { plan: Plan }) {
           ))}
         </div>
       )}
+
+      {/* 衣橱搭配 swatch（v1.2 P1 兑现）：球衣主色 × 球鞋配色 */}
+      <div className="mt-3 flex items-center gap-3 rounded-lg bg-[#141f2e] p-2.5">
+        <span className="text-[10px] text-[#8d9bad]">衣橱搭配</span>
+        <div className="flex items-center gap-1">
+          <span className="h-4 w-4 rounded-full border border-white/20" style={{ background: "#1a3a6e" }} title="主队服·海军蓝" />
+          <span className="h-4 w-4 rounded-full border border-white/20" style={{ background: "#e8e4d8" }} title="客队服·米白" />
+        </div>
+        <span className="text-[#52677c]">×</span>
+        <div className="flex items-center gap-1">
+          {plan.colorway_hex && plan.colorway_hex.length > 0 ? (
+            plan.colorway_hex.map((hex, i) => (
+              <span key={i} className="h-4 w-4 rounded-full border border-white/20" style={{ background: hex }} />
+            ))
+          ) : (
+            <span className="h-4 w-4 rounded-full border border-white/20 bg-[#26344a]" />
+          )}
+        </div>
+        <span className="text-[10px] text-[#65d6a4]">米白配色与客队服同色系</span>
+      </div>
     </div>
   );
 }

@@ -176,6 +176,7 @@ def build_plan(ev: dict, tier: str, product: dict, constraints: dict, force_cond
         "sku_id": ev["best_sku"]["sku_id"],
         "product_name": f"{product['brand']} {product['model']}",
         "colorway": ev["best_sku"].get("colorway"),
+        "colorway_hex": ev["best_sku"].get("colorway_hex"),
         "platform": ev["best_sku"].get("platform"),
         "fit_report": {
             "product_id": product["product_id"],

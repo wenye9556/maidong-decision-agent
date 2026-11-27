@@ -3,7 +3,7 @@
   "seq_id": 1,
   "decision_id": "golden-trajectory",
   "event_type": "session_started",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "meta",
   "summary_text": "决策会话开始（离线·轨迹回放素材）",
   "payload": {
@@ -16,7 +16,7 @@
   "seq_id": 2,
   "decision_id": "golden-trajectory",
   "event_type": "requirement_profile",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "gap",
   "summary_text": "需求画像解析完成：业余联赛/水泥地/护踝/时限明确",
   "payload": {
@@ -34,7 +34,7 @@
   "seq_id": 3,
   "decision_id": "golden-trajectory",
   "event_type": "wardrobe_matched",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "gap",
   "summary_text": "旧实战鞋外底胎纹仅剩 15%——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1",
   "payload": {
@@ -63,7 +63,7 @@
   "seq_id": 4,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "G1 场地/场景：28 → 12",
   "payload": {
@@ -187,7 +187,7 @@
   "seq_id": 5,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "G2 尺码/库存/物流：12 → 9",
   "payload": {
@@ -222,7 +222,7 @@
   "seq_id": 6,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "G3 预算硬闸：9 → 6",
   "payload": {
@@ -257,7 +257,7 @@
   "seq_id": 7,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "G4 稳定/护踝/耐磨收敛：6 → 3",
   "payload": {
@@ -295,7 +295,7 @@
   "seq_id": 8,
   "decision_id": "golden-trajectory",
   "event_type": "score_computed",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "3 双通过全部硬闸，两级评分卡排序完成",
   "payload": {
@@ -333,7 +333,7 @@
   "seq_id": 9,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "拒绝 Nike LeBron 23（偏好 +13 分仍拒）：鞋内空间与硬质护踝冲突",
   "payload": {
@@ -376,7 +376,7 @@
   "seq_id": 10,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "拒绝 Nike GT Cut 4：非室外水泥地设计（室内取向）",
   "payload": {
@@ -427,7 +427,7 @@
   "seq_id": 11,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "拒绝 Jordan Why Not Zer0.6：侧向稳定性 low（联赛强度需 high）",
   "payload": {
@@ -463,7 +463,7 @@
   "seq_id": 12,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "拒绝 Nike LeBron Witness 8 EP（偏好 +13 分仍拒）：目标尺码 42.5 全渠道快照时无库存",
   "payload": {
@@ -499,7 +499,7 @@
   "seq_id": 13,
   "decision_id": "golden-trajectory",
   "event_type": "plan_generated",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "when",
   "summary_text": "三方案生成：李宁 韦德全城14 ENCORE（最合适·有条件推荐）领衔",
   "payload": {
@@ -511,6 +511,10 @@
      "sku_id": "s-qc14e-tmall",
      "product_name": "李宁 韦德全城14 ENCORE",
      "colorway": "白蹄乌（皮质版）",
+     "colorway_hex": [
+      "#e8e4d8",
+      "#1a3a6e"
+     ],
      "platform": "tmall",
      "fit_report": {
       "product_id": "p-qc14e",
@@ -801,6 +805,10 @@
      "sku_id": "s-wow11-jd",
      "product_name": "李宁 韦德之道11",
      "colorway": "甜橙",
+     "colorway_hex": [
+      "#d43a2f",
+      "#f5e6d0"
+     ],
      "platform": "jd",
      "fit_report": {
       "product_id": "p-wow11",
@@ -957,6 +965,10 @@
      "sku_id": "s-kai1-tmall",
      "product_name": "安踏 KAI1 欧文一代",
      "colorway": "黑武士（编织版橡胶底）",
+     "colorway_hex": [
+      "#1c1c1e",
+      "#3a3a3e"
+     ],
      "platform": "tmall",
      "fit_report": {
       "product_id": "p-kai1",
@@ -1250,7 +1262,7 @@
   "seq_id": 14,
   "decision_id": "golden-trajectory",
   "event_type": "price_evaluated",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "when",
   "summary_text": "李宁 韦德全城14 ENCORE：在该演示序列内最低，缓冲 2 天——现在买",
   "payload": {
@@ -1418,7 +1430,7 @@
   "seq_id": 15,
   "decision_id": "golden-trajectory",
   "event_type": "reviews_summarized",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "which",
   "summary_text": "三源评价分析完成：官方主张与独立实测存在冲突时，结论站无赞助一侧",
   "payload": {
@@ -1433,7 +1445,7 @@
   "seq_id": 16,
   "decision_id": "golden-trajectory",
   "event_type": "golden_answer",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "auth",
   "summary_text": "决策报告生成完毕",
   "payload": {
@@ -1446,7 +1458,7 @@
   "seq_id": 17,
   "decision_id": "golden-trajectory",
   "event_type": "done",
-  "timestamp": "2026-11-27T17:14:14",
+  "timestamp": "2026-11-27T21:43:21",
   "stage_label": "meta",
   "summary_text": "决策流水线完成",
   "payload": {

@@ -20,11 +20,12 @@ const COLORS = {
   bg: "#0b111b",
 };
 
-function useHotspotPulse(hotspot: string | null) {
+function useHotspotPulse(hotspot: string | null, invalidate: () => void) {
   const [pulse, setPulse] = useState(0);
   useEffect(() => {
     if (!hotspot) {
       setPulse(0);
+      invalidate();
       return;
     }
     let frame: number;
@@ -33,21 +34,24 @@ function useHotspotPulse(hotspot: string | null) {
       const t = (performance.now() - start) / 1600;
       if (t >= 1) {
         setPulse(0);
+        invalidate();
         return;
       }
       // 两次脉冲：0→.6→.2→.6→0
       const x = t * Math.PI * 2;
       setPulse(Math.abs(Math.sin(x)) * 0.6);
+      invalidate();
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [hotspot]);
+  }, [hotspot, invalidate]);
   return pulse;
 }
 
 function ShoeModel({ hotspot }: { hotspot: string | null }) {
-  const pulse = useHotspotPulse(hotspot);
+  const { invalidate } = useThree();
+  const pulse = useHotspotPulse(hotspot, invalidate);
   const heelRef = useRef<THREE.Mesh>(null);
   const lateralRef = useRef<THREE.Mesh>(null);
   const tongueRef = useRef<THREE.Mesh>(null);
@@ -222,7 +226,7 @@ function Scene({ hotspot }: { hotspot: string | null }) {
 export function ShoeStageCanvas({ hotspot }: { hotspot: string | null }) {
   return (
     <Canvas
-      frameloop="always"
+      frameloop="demand"
       dpr={[1, 1.5]}
       gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       camera={{ fov: 30, position: [5.2, 3.1, 6.4] }}
