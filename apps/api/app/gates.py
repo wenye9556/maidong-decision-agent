@@ -85,21 +85,31 @@ def evaluate_gates(
 
     pid = product["product_id"]
 
-    # ---- G1 场地/场景 ----
+    # ---- G1 场地/场景（场景感知：目标场地决定规则）----
+    target_court = constraints.get("court", "outdoor_concrete")
     g1_fail = []
     courts = product.get("court_type", [])
-    if "outdoor_concrete" not in courts and "all" not in courts:
-        g1_fail.append({
-            "gate": "G1",
-            "reason": "非室外水泥地设计（室内取向）",
-            "evidence_ids": [f"prod:{pid}.court_type"],
-        })
-    if product.get("outsole_durability", 0) < DURABILITY_MEDIUM_MIN:
-        g1_fail.append({
-            "gate": "G1",
-            "reason": f"外底耐磨不足（{product.get('outsole_durability')}/10 < 5），水泥地磨损快",
-            "evidence_ids": [f"prod:{pid}.outsole_durability"],
-        })
+    if target_court == "outdoor_concrete":
+        if "outdoor_concrete" not in courts and "all" not in courts:
+            g1_fail.append({
+                "gate": "G1",
+                "reason": "非室外水泥地设计（室内取向）",
+                "evidence_ids": [f"prod:{pid}.court_type"],
+            })
+        if product.get("outsole_durability", 0) < DURABILITY_MEDIUM_MIN:
+            g1_fail.append({
+                "gate": "G1",
+                "reason": f"外底耐磨不足（{product.get('outsole_durability')}/10 < 5），水泥地磨损快",
+                "evidence_ids": [f"prod:{pid}.outsole_durability"],
+            })
+    elif target_court == "indoor":
+        # 室内场景：耐磨门槛放宽（室内不磨外底），但纯外场粗纹鞋抓地反而不匹配
+        if "indoor" not in courts and "all" not in courts:
+            g1_fail.append({
+                "gate": "G1",
+                "reason": "非室内场地设计",
+                "evidence_ids": [f"prod:{pid}.court_type"],
+            })
     g["G1"] = {"passed": not g1_fail, "reasons": [r["reason"] for r in g1_fail]}
     reasons.extend(g1_fail)
 

@@ -164,7 +164,7 @@ def run_pipeline(
         ev["preference_bonus"] = round(5 + 10 * min(max(aff, 0.0), 1.0)) if aff > 0 else 0
 
     # ---- Step 2: 合格者评分 ----
-    weights = resolve_weights(requirement_profile)
+    weights = resolve_weights(requirement_profile, constraints.get("weight_overrides"))
     out["weights"] = weights
     passed = [e for e in evaluations if e["passed_all_gates"]]
     scored = []
