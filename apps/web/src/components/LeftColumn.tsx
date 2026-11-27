@@ -60,6 +60,27 @@ export default function LeftColumn() {
     }
   };
 
+  /** 预算编辑重跑（Q&A 弹药 #3）：预算 800 → 650，本地引擎现场重算 */
+  const editBudget = async () => {
+    if (!decisionId || forking) return;
+    setForking(true);
+    try {
+      const res = await fetch(`/api/decisions/${decisionId}/constraints`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patch: { budget: 650 } }),
+      });
+      const data = await res.json();
+      if (data.decision_id) {
+        reset();
+        setStarted(true);
+        connect(data.decision_id);
+      }
+    } finally {
+      setForking(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3">
       <div className="glass rounded-2xl p-4">
@@ -103,6 +124,15 @@ export default function LeftColumn() {
                   )}
                 </div>
                 <div className="truncate text-sm text-[#f2f6fb]">{card.value}</div>
+                {card.id === "c-03" && decisionId && (
+                  <button
+                    onClick={editBudget}
+                    disabled={forking}
+                    className="focus-ring mt-0.5 text-[10px] text-[#82b4ff] underline underline-offset-2 disabled:opacity-40"
+                  >
+                    改成 ¥650 重算（演示编辑重跑）
+                  </button>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <div className="h-1 w-12 overflow-hidden rounded-full bg-[#141f2e]">

@@ -12,6 +12,8 @@ const MODE_LABELS = {
 export default function TopBar() {
   const mode = useDecisionStore((s) => s.mode);
   const status = useDecisionStore((s) => s.status);
+  const enabled3D = useDecisionStore((s) => s.enabled3D);
+  const toggle3D = useDecisionStore((s) => s.toggle3D);
   const [modeOverride, setModeOverride] = useState<keyof typeof MODE_LABELS>("replay");
   const effectiveMode = status === "idle" ? modeOverride : mode;
   const m = MODE_LABELS[effectiveMode];
@@ -24,9 +26,12 @@ export default function TopBar() {
       </div>
 
       <div className="flex items-center gap-2 text-xs">
-        <button className="focus-ring rounded-full border border-[#52677c] px-3 py-1 text-[#b8c4d4] transition-colors hover:border-[#72e4cd]">
+        <a
+          href="/manage"
+          className="focus-ring rounded-full border border-[#52677c] px-3 py-1 text-[#b8c4d4] transition-colors hover:border-[#72e4cd]"
+        >
           示例档案 · 42.5码 · 78kg · 后卫
-        </button>
+        </a>
         <span className="rounded-full bg-[#141f2e] px-2.5 py-1 text-[#8d9bad]">业余联赛 · 室外水泥</span>
       </div>
 
@@ -51,7 +56,12 @@ export default function TopBar() {
             <option value="live_llm">联网·LLM</option>
           </select>
         )}
-        <span className="rounded-md border border-[#52677c] px-2 py-1 text-[#8d9bad]">3D ON</span>
+        <button
+          onClick={toggle3D}
+          className="focus-ring rounded-md border border-[#52677c] px-2 py-1 text-[#8d9bad] transition-colors hover:border-[#72e4cd]"
+        >
+          {enabled3D ? "3D ON" : "2D Pure DOM"}
+        </button>
       </div>
     </header>
   );
