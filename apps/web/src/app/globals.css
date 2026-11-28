@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme inline {
   --color-canvas: #070b12;
@@ -32,7 +32,7 @@ body {
   overflow-x: hidden;
   background: var(--color-canvas);
   color: var(--color-text-primary);
-  font-family: "Inter", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums lining-nums;
 }
 

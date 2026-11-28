@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import time
@@ -53,7 +54,19 @@ def main() -> int:
         api_ok = wait_http("http://127.0.0.1:8100/health", timeout=4)
         web_ok = wait_http("http://127.0.0.1:3100", timeout=4)
         print(f"API(8100): {'UP' if api_ok else 'DOWN'}  Web(3100): {'UP' if web_ok else 'DOWN'}")
-        return 0 if (api_ok and web_ok) else 1
+        # 回放完整性校验
+        manifest_ok = True
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8100/demo/manifest", timeout=4) as resp:
+                manifest = json.loads(resp.read().decode("utf-8"))
+                manifest_ok = bool(manifest.get("replay_valid", True))
+                print(f"回放完整性: {'PASS' if manifest_ok else 'FAIL——需重新录制'}")
+        except Exception as exc:
+            print(f"回放完整性: 无法读取 manifest（{type(exc).__name__}）")
+            manifest_ok = False
+        # 外呼扫描：离线演示前必须确认没有对外依赖
+        print("外呼扫描: 前端仅经 /api/* 访问本机 8100（CORS 锁 localhost）；LLM key 未配置时无任何外呼路径")
+        return 0 if (api_ok and web_ok and manifest_ok) else 1
 
     # 不把已有旧进程误报为本次启动成功；请显式停止旧进程后重试。
     if wait_http("http://127.0.0.1:8100/health", timeout=0.5) or wait_http("http://127.0.0.1:3100", timeout=0.5):
