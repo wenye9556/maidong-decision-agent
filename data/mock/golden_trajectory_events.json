@@ -3,7 +3,7 @@
   "seq_id": 1,
   "decision_id": "golden-trajectory",
   "event_type": "session_started",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "meta",
   "summary_text": "决策会话开始（离线·轨迹回放素材）",
   "payload": {
@@ -16,7 +16,7 @@
   "seq_id": 2,
   "decision_id": "golden-trajectory",
   "event_type": "requirement_profile",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "gap",
   "summary_text": "需求画像解析完成：业余联赛/水泥地/护踝/时限明确",
   "payload": {
@@ -33,8 +33,105 @@
  {
   "seq_id": 3,
   "decision_id": "golden-trajectory",
+  "event_type": "constraint_delta",
+  "timestamp": "2026-11-27T23:02:43",
+  "stage_label": "gap",
+  "summary_text": "本次决策约束已生成；所有卡片都可回溯到画像或示例档案",
+  "payload": {
+   "cards": [
+    {
+     "id": "c-01",
+     "field": "court",
+     "label": "场地",
+     "value": "待确认",
+     "confidence": 0.98,
+     "source": "user_dialog",
+     "evidence_quote": "场地",
+     "constraint_type": "hard_gate",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-02",
+     "field": "scene",
+     "label": "场景",
+     "value": "业余联赛",
+     "confidence": 0.9,
+     "source": "profile",
+     "evidence_quote": null,
+     "constraint_type": "context",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-03",
+     "field": "budget",
+     "label": "预算硬上限",
+     "value": "¥800",
+     "confidence": 0.99,
+     "source": "user_dialog",
+     "evidence_quote": "预算",
+     "constraint_type": "hard_gate",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-04",
+     "field": "deadline",
+     "label": "时效",
+     "value": "物流≤3天",
+     "confidence": 0.9,
+     "source": "user_dialog",
+     "evidence_quote": "比赛",
+     "constraint_type": "context",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-05",
+     "field": "ankle_injury",
+     "label": "脚踝历史",
+     "value": "既往旧伤",
+     "confidence": 0.85,
+     "source": "user_dialog",
+     "evidence_quote": "踝",
+     "constraint_type": "weight_shift",
+     "sensitive": true,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-06",
+     "field": "brace_required",
+     "label": "护踝",
+     "value": "比赛必戴",
+     "confidence": 0.9,
+     "source": "user_dialog",
+     "evidence_quote": "护踝",
+     "constraint_type": "hard_gate",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-07",
+     "field": "star_preferences",
+     "label": "球星偏好",
+     "value": "lebron、wade",
+     "confidence": 0.8,
+     "source": "profile",
+     "evidence_quote": null,
+     "constraint_type": "preference_bonus",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    }
+   ]
+  },
+  "mode": "replay"
+ },
+ {
+  "seq_id": 4,
+  "decision_id": "golden-trajectory",
   "event_type": "wardrobe_matched",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "gap",
   "summary_text": "旧实战鞋外底胎纹仅剩 15%——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1",
   "payload": {
@@ -60,10 +157,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 4,
+  "seq_id": 5,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "G1 场地/场景：28 → 12",
   "payload": {
@@ -184,10 +281,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 5,
+  "seq_id": 6,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "G2 尺码/库存/物流：12 → 9",
   "payload": {
@@ -219,10 +316,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 6,
+  "seq_id": 7,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "G3 预算硬闸：9 → 6",
   "payload": {
@@ -254,10 +351,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 7,
+  "seq_id": 8,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "G4 稳定/护踝/耐磨收敛：6 → 3",
   "payload": {
@@ -271,7 +368,7 @@
      "reasons": [
       "鞋内空间与硬质护踝冲突",
       "侧向稳定性 medium（联赛强度需 high）",
-      "需 3 次磨合，赛前窗口不足"
+      "需 3 次磨合，超过当前赛前窗口允许的 2 次"
      ]
     },
     {
@@ -292,10 +389,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 8,
+  "seq_id": 9,
   "decision_id": "golden-trajectory",
   "event_type": "score_computed",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "3 双通过全部硬闸，两级评分卡排序完成",
   "payload": {
@@ -330,10 +427,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 9,
+  "seq_id": 10,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "拒绝 Nike LeBron 23（偏好 +13 分仍拒）：鞋内空间与硬质护踝冲突",
   "payload": {
@@ -357,7 +454,7 @@
       "gate": "G4"
      },
      {
-      "reason": "需 3 次磨合，赛前窗口不足",
+      "reason": "需 3 次磨合，超过当前赛前窗口允许的 2 次",
       "evidence_ids": [
        "prod:p-lbj23.breakin_sessions_required"
       ],
@@ -367,16 +464,17 @@
     "failed_gate": "G4",
     "preference_bonus_shown": 13,
     "score_shown": null,
-    "price_note": 799
+    "price_note": 799,
+    "catalog_index": 4
    }
   },
   "mode": "replay"
  },
  {
-  "seq_id": 10,
+  "seq_id": 11,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "拒绝 Nike GT Cut 4：非室外水泥地设计（室内取向）",
   "payload": {
@@ -418,16 +516,17 @@
     "failed_gate": "G1",
     "preference_bonus_shown": null,
     "score_shown": null,
-    "price_note": 1099
+    "price_note": 1099,
+    "catalog_index": 3
    }
   },
   "mode": "replay"
  },
  {
-  "seq_id": 11,
+  "seq_id": 12,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "拒绝 Jordan Why Not Zer0.6：侧向稳定性 low（联赛强度需 high）",
   "payload": {
@@ -454,16 +553,17 @@
     "failed_gate": "G4",
     "preference_bonus_shown": null,
     "score_shown": null,
-    "price_note": 569
+    "price_note": 569,
+    "catalog_index": 5
    }
   },
   "mode": "replay"
  },
  {
-  "seq_id": 12,
+  "seq_id": 13,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "which",
   "summary_text": "拒绝 Nike LeBron Witness 8 EP（偏好 +13 分仍拒）：目标尺码 42.5 全渠道快照时无库存",
   "payload": {
@@ -490,16 +590,17 @@
     "failed_gate": "G2",
     "preference_bonus_shown": 13,
     "score_shown": null,
-    "price_note": 429
+    "price_note": 429,
+    "catalog_index": 6
    }
   },
   "mode": "replay"
  },
  {
-  "seq_id": 13,
+  "seq_id": 14,
   "decision_id": "golden-trajectory",
   "event_type": "plan_generated",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "when",
   "summary_text": "三方案生成：李宁 韦德全城14 ENCORE（最合适·有条件推荐）领衔",
   "payload": {
@@ -577,7 +678,7 @@
       },
       "verdict": "conditional",
       "verdict_reasons": [
-       "鞋舌×护踝兼容性不确定——按快照售后规则完成室内试穿核验"
+       "鞋舌系带空间×硬质护踝兼容性缺少多用户验证——不确定——按快照售后规则完成室内试穿核验"
       ],
       "category_scores": {
        "price": 9.375,
@@ -586,7 +687,26 @@
        "reputation": 7.725,
        "fit": 8.225
       },
-      "review_summary": null,
+      "review_summary": {
+       "blogger_count": 3,
+       "user_count": 8,
+       "conflict_pairs": [
+        "官方快照主张「透气升级」 vs 模拟网友聚合样本「连续实战后闷脚」"
+       ],
+       "top_positive_themes": [
+        "灰尘抓地好",
+        "中型体重适配好",
+        "窄脚包裹好",
+        "性价比"
+       ],
+       "top_negative_themes": [
+        "大体重缓震衰减",
+        "初期磨脚踝",
+        "闷脚",
+        "内侧异物感"
+       ],
+       "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据"
+      },
       "evidence_ids": [
        "prod:p-qc14e.dusty_court_traction",
        "prod:p-qc14e.outsole_durability",
@@ -747,6 +867,7 @@
       "series_min_final": 440,
       "final_vs_series_min": 1.0,
       "timing_advice": "BUY_NOW",
+      "timing_reason": "接近序列低位且赛前缓冲充足；库存只影响等待风险",
       "timing_inputs": {
        "price_position": "在该演示序列内最低",
        "arrival_buffer_days": 2,
@@ -790,6 +911,14 @@
        ],
        "polarity": "positive",
        "claim_type": "performance"
+      },
+      {
+       "statement": "三源存在冲突：官方快照主张「透气升级」 vs 模拟网友聚合样本「连续实战后闷脚」——结论站无赞助实测一侧",
+       "evidence_ids": [
+        "rev:p-qc14e.conflict"
+       ],
+       "polarity": "uncertain",
+       "claim_type": "review"
       }
      ],
      "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥3.1",
@@ -878,7 +1007,25 @@
        "reputation": 6.125,
        "fit": 8.85
       },
-      "review_summary": null,
+      "review_summary": {
+       "blogger_count": 3,
+       "user_count": 8,
+       "conflict_pairs": [
+        "模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察"
+       ],
+       "top_positive_themes": [
+        "耐磨（赞助宣称）",
+        "室内性能顶级",
+        "颜值高",
+        "窄脚包裹好"
+       ],
+       "top_negative_themes": [
+        "外底磨损快",
+        "偏窄压脚背",
+        "价格跳水"
+       ],
+       "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据"
+      },
       "evidence_ids": [
        "prod:p-wow11.dusty_court_traction",
        "prod:p-wow11.outsole_durability",
@@ -910,6 +1057,7 @@
       "series_min_final": null,
       "final_vs_series_min": null,
       "timing_advice": "HOLD_REVIEW",
+      "timing_reason": "价格或时间证据不足，建议人工复核",
       "timing_inputs": {
        "price_position": "无序列数据",
        "arrival_buffer_days": 2,
@@ -953,6 +1101,14 @@
        ],
        "polarity": "positive",
        "claim_type": "performance"
+      },
+      {
+       "statement": "三源存在冲突：模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察——结论站无赞助实测一侧",
+       "evidence_ids": [
+        "rev:p-wow11.conflict"
+       ],
+       "polarity": "uncertain",
+       "claim_type": "review"
       }
      ],
      "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥4.1",
@@ -1038,7 +1194,23 @@
        "reputation": 8.75,
        "fit": 8.675
       },
-      "review_summary": null,
+      "review_summary": {
+       "blogger_count": 2,
+       "user_count": 8,
+       "conflict_pairs": [],
+       "top_positive_themes": [
+        "适配广",
+        "零磨合",
+        "透气好",
+        "锁定可调"
+       ],
+       "top_negative_themes": [
+        "配置平平",
+        "配色版本差异",
+        "重心略高"
+       ],
+       "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据"
+      },
       "evidence_ids": [
        "prod:p-kai1.dusty_court_traction",
        "prod:p-kai1.outsole_durability",
@@ -1199,6 +1371,7 @@
       "series_min_final": 459,
       "final_vs_series_min": 1.0,
       "timing_advice": "BUY_NOW",
+      "timing_reason": "接近序列低位且赛前缓冲充足；库存只影响等待风险",
       "timing_inputs": {
        "price_position": "在该演示序列内最低",
        "arrival_buffer_days": 4,
@@ -1259,10 +1432,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 14,
+  "seq_id": 15,
   "decision_id": "golden-trajectory",
   "event_type": "price_evaluated",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "when",
   "summary_text": "李宁 韦德全城14 ENCORE：在该演示序列内最低，缓冲 2 天——现在买",
   "payload": {
@@ -1414,6 +1587,7 @@
     "series_min_final": 440,
     "final_vs_series_min": 1.0,
     "timing_advice": "BUY_NOW",
+    "timing_reason": "接近序列低位且赛前缓冲充足；库存只影响等待风险",
     "timing_inputs": {
      "price_position": "在该演示序列内最低",
      "arrival_buffer_days": 2,
@@ -1427,25 +1601,42 @@
   "mode": "replay"
  },
  {
-  "seq_id": 15,
+  "seq_id": 16,
   "decision_id": "golden-trajectory",
   "event_type": "reviews_summarized",
-  "timestamp": "2026-11-27T21:43:21",
-  "stage_label": "which",
-  "summary_text": "三源评价分析完成：官方主张与独立实测存在冲突时，结论站无赞助一侧",
+  "timestamp": "2026-11-27T23:02:43",
+  "stage_label": "when",
+  "summary_text": "三源摘要完成：官方主张、模拟测评与模拟网友样本分层展示",
   "payload": {
-   "conflict_pairs": [
-    "官方宣称「透气升级」（快照）vs 模拟网友聚合样本「45 分钟后闷脚」",
-    "赞助博主宣称「耐磨没问题」vs 无赞助实测「水泥地 3 场后纹路变浅」"
-   ]
+   "product_id": "p-qc14e",
+   "review_summary": {
+    "blogger_count": 3,
+    "user_count": 8,
+    "conflict_pairs": [
+     "官方快照主张「透气升级」 vs 模拟网友聚合样本「连续实战后闷脚」"
+    ],
+    "top_positive_themes": [
+     "灰尘抓地好",
+     "中型体重适配好",
+     "窄脚包裹好",
+     "性价比"
+    ],
+    "top_negative_themes": [
+     "大体重缓震衰减",
+     "初期磨脚踝",
+     "闷脚",
+     "内侧异物感"
+    ],
+    "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据"
+   }
   },
   "mode": "replay"
  },
  {
-  "seq_id": 16,
+  "seq_id": 17,
   "decision_id": "golden-trajectory",
   "event_type": "golden_answer",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "auth",
   "summary_text": "决策报告生成完毕",
   "payload": {
@@ -1455,10 +1646,10 @@
   "mode": "replay"
  },
  {
-  "seq_id": 17,
+  "seq_id": 18,
   "decision_id": "golden-trajectory",
   "event_type": "done",
-  "timestamp": "2026-11-27T21:43:21",
+  "timestamp": "2026-11-27T23:02:43",
   "stage_label": "meta",
   "summary_text": "决策流水线完成",
   "payload": {

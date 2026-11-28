@@ -215,6 +215,8 @@ export function Funnel3DCanvas({ counts, starIds = [] }: { counts: number[]; sta
   return (
     <Canvas
       frameloop="demand"
+      role="img"
+      aria-label="28 个候选鞋型经过四层硬闸的过滤示意，具体计数和拒绝理由见相邻 DOM 内容"
       dpr={[1, 1.5]}
       gl={{
         antialias: true,
@@ -267,6 +269,7 @@ export default function Funnel3D({ counts, starIds }: { counts: number[]; starId
       const canvas = document.createElement("canvas");
       const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
       if (!gl) setWebglFailed(true);
+      else gl.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       setWebglFailed(true);
     }

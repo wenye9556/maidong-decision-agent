@@ -26,10 +26,12 @@ function useStepConclusions() {
       if (top) conclusions.which = `${top.length} 双合格`;
     }
     if (ev.event_type === "price_evaluated") {
-      conclusions.when = "建议现在买";
+      const quote = (ev.payload as { price_quote?: { timing_advice?: string } }).price_quote;
+      conclusions.when = { BUY_NOW: "建议现在买", BUY_IF_CONFIRMED: "确认后购买", WAIT: "建议等待", HOLD_REVIEW: "人工核验", NO_TIME: "时间不可行" }[quote?.timing_advice ?? ""] ?? "已评估";
     }
     if (ev.event_type === "authorization_granted") {
-      conclusions.auth = "L2 已授权";
+      const level = (ev.payload as { level?: number }).level ?? 0;
+      conclusions.auth = `L${level} 已授权`;
     }
   }
   return conclusions;
@@ -51,7 +53,8 @@ export default function GoldenThreadNav() {
           <button
             key={step.key}
             onClick={() => setStage(step.key)}
-            className={`focus-ring flex flex-1 items-center justify-center gap-2 border-b-2 text-sm transition-colors ${
+            aria-current={isCurrent ? "step" : undefined}
+            className={`focus-ring flex min-w-0 flex-1 items-center justify-center gap-1 border-b-2 px-1 text-xs transition-colors sm:gap-2 sm:text-sm ${
               isCurrent
                 ? "border-[#72e4cd] text-[#72e4cd]"
                 : isDone

@@ -2,6 +2,7 @@
 
 import { useDecisionStore } from "@/lib/store";
 import dynamic from "next/dynamic";
+import { EvidenceBadgeList } from "@/components/EvidenceBadge";
 
 const Funnel3D = dynamic(() => import("@/components/three/Funnel3D"), {
   ssr: false,
@@ -23,12 +24,17 @@ export default function FunnelStage() {
   const gateEvents = useDecisionStore((s) => s.gateEvents);
   const counts = useDecisionStore((s) => s.funnelCounts);
   const released = useDecisionStore((s) => s.released);
+  const starIds = released
+    .filter((event) => event.event_type === "candidate_rejected")
+    .map((event) => (event.payload as { rejection?: { preference_bonus_shown?: number | null; catalog_index?: number } }).rejection)
+    .filter((rejection) => (rejection?.preference_bonus_shown ?? 0) > 0 && typeof rejection?.catalog_index === "number")
+    .map((rejection) => rejection!.catalog_index!);
 
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-xl font-semibold">第二步：28 双全矩阵过滤</h2>
 
-      <Funnel3D counts={counts.length >= 5 ? counts : [28, 28, 28, 28, 28]} starIds={[3]} />
+      <Funnel3D counts={counts.length >= 5 ? counts : [28, 28, 28, 28, 28]} starIds={starIds} />
 
       <div className="grid grid-cols-2 gap-2">
         {gateEvents.map((ev) => {
@@ -76,7 +82,8 @@ export default function FunnelStage() {
               headline?: string;
               failed_gate?: string;
               preference_bonus_shown?: number | null;
-              rejection_reasons?: { reason: string }[];
+               rejection_reasons?: { reason: string; evidence_ids: string[] }[];
+
               price_note?: number | null;
             } }).rejection;
             if (!r) return null;
@@ -103,7 +110,7 @@ export default function FunnelStage() {
                 )}
                 <div className="mt-1.5 flex flex-col gap-0.5">
                   {(r.rejection_reasons ?? []).slice(0, 2).map((rr, i) => (
-                    <div key={i} className="text-[11px] leading-4 text-[#b8c4d4]">· {rr.reason}</div>
+                    <div key={i} className="text-[11px] leading-5 text-[#b8c4d4]">· {rr.reason}<span className="ml-1 inline-flex align-middle"><EvidenceBadgeList ids={rr.evidence_ids} /></span></div>
                   ))}
                 </div>
                 {r.price_note != null && (

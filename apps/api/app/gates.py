@@ -177,10 +177,11 @@ def evaluate_gates(
             "reason": "缺少抗扭结构",
             "evidence_ids": [f"prod:{pid}.torsion_support"],
         })
-    if product.get("breakin_sessions_required", 0) > BREAKIN_MAX_SESSIONS:
+    max_breakin = int(constraints.get("max_breakin_sessions", BREAKIN_MAX_SESSIONS))
+    if product.get("breakin_sessions_required", 0) > max_breakin:
         g4_fail.append({
             "gate": "G4",
-            "reason": f"需 {product.get('breakin_sessions_required')} 次磨合，赛前窗口不足",
+            "reason": f"需 {product.get('breakin_sessions_required')} 次磨合，超过当前赛前窗口允许的 {max_breakin} 次",
             "evidence_ids": [f"prod:{pid}.breakin_sessions_required"],
         })
     g["G4"] = {"passed": not g4_fail, "reasons": [r["reason"] for r in g4_fail]}

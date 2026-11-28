@@ -55,6 +55,11 @@ def main() -> int:
         print(f"API(8100): {'UP' if api_ok else 'DOWN'}  Web(3100): {'UP' if web_ok else 'DOWN'}")
         return 0 if (api_ok and web_ok) else 1
 
+    # 不把已有旧进程误报为本次启动成功；请显式停止旧进程后重试。
+    if wait_http("http://127.0.0.1:8100/health", timeout=0.5) or wait_http("http://127.0.0.1:3100", timeout=0.5):
+        print("!! 8100 或 3100 已被占用。为避免连接到旧版本，请先停止旧演示进程。")
+        return 1
+
     # 启动 API
     subprocess.Popen(
         [str(VENV_PY), "-X", "utf8", "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8100"],

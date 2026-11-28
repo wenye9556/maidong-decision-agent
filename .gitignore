@@ -1,27 +1,27 @@
-# Python
+# 本地运行产物与依赖
 .venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-
-# Node
 node_modules/
 .next/
-out/
-*.tsbuildinfo
-
-# Env / secrets
-.env
-!.env.example
-
-# OS
-Thumbs.db
-.DS_Store
-
-# Build artifacts
-coverage/
-*.log
 dist/
-
-# Recordings large assets (keep small fixtures in repo)
+build/
+out/
+coverage/
 data/mock/recordings/raw/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 密钥只允许存在本机，绝不提交
+.env
+.env.*
+!.env.example
+apps/api/.env
+apps/api/.env.*
+
+# 本地日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

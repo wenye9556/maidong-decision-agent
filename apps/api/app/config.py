@@ -22,9 +22,9 @@ DEMO_TODAY = date(2026, 11, 30)  # 示例周一
 SNAPSHOT_CAPTURED_AT = "2026-11-28"  # 人工快照核对日期（official/manual snapshot 标注）
 GAME_DAY = DEMO_TODAY + timedelta(days=5)  # 示例周六（业余联赛）
 
-ENGINE_VERSION = "1.0.0"
-SCHEMA_VERSION = "1.2.0"
-RENDERER_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.3.0"
+RENDERER_VERSION = "1.1.0"
 SNAPSHOT_ID = "snapshot-2026-11-28"
 
 # ---- 金线剧本常量 ----

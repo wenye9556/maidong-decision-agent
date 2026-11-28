@@ -27,17 +27,19 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .config import (
     BUDGET_CAP,
     DATA_DIR,
+    ENGINE_VERSION,
     GAME_DAY,
     GOLDEN_INPUT,
     SIZE_NORMAL_EU,
     SIZE_SNUG_LAST_EU,
 )
+from .evidence import resolve_evidence
 from .llm_service import extract_requirement
 from .orchestrator import DecisionContext, decision_hash, run_pipeline
 from .repository import Repository, get_repo
 from .sanitizer import is_medical_triage_input, redact_sensitive, MEDICAL_TRIAGE_RESPONSE
 
-app = FastAPI(title="买得明白 Decision Agent", version="1.2.0")
+app = FastAPI(title="买得明白 Decision Agent", version="1.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -81,6 +83,72 @@ def base_constraints() -> dict:
     }
 
 
+def profile_for_input(user_input: str, mode: str) -> dict:
+    """黄金输入使用已校验画像；其他离线输入只走本地规则，联网增强才允许 LLM 外呼。"""
+    if mode != "live_llm" and user_input == GOLDEN_INPUT:
+        return load_golden_profile() or extract_requirement(user_input, allow_network=False)
+    return extract_requirement(user_input, allow_network=mode == "live_llm")
+
+
+def constraints_with_profile(base: dict, profile: dict) -> dict:
+    """将 LLM/规则抽取的硬约束合并进引擎；模型绝不直接写评分或过滤结果。"""
+    constraints = dict(base)
+    hard = profile.get("hard_constraints") or {}
+    if isinstance(hard.get("budget"), (int, float)) and hard["budget"] > 0:
+        constraints["budget"] = int(hard["budget"])
+    if hard.get("court"):
+        constraints["court"] = hard["court"]
+    if hard.get("brace_required") is not None:
+        constraints["brace_required"] = bool(hard["brace_required"])
+    deadline = hard.get("deadline_days")
+    if isinstance(deadline, (int, float)):
+        constraints["deadline_days"] = int(deadline)
+        constraints["shipping_days_max"] = 1 if deadline <= 2 else min(3, max(1, int(deadline) - 2))
+        constraints["max_breakin_sessions"] = 0 if deadline <= 2 else 2
+    if hard.get("star_player"):
+        raw_player = str(hard["star_player"]).strip().lower()
+        aliases = {
+            "詹姆斯": "lebron", "勒布朗": "lebron", "韦德": "wade", "库里": "curry",
+            "欧文": "irving", "杜兰特": "durant", "哈登": "harden", "东契奇": "luka",
+        }
+        player = next((english for alias, english in aliases.items() if alias in raw_player), raw_player)
+        if player:
+            constraints["star_preferences"] = [{"player": player, "affinity": 0.8}]
+    return constraints
+
+
+def run_decision_async(decision_id: str, mode: str, patch: dict | None = None) -> None:
+    """共享实时执行器：事件列表原地 journal，SSE 在运行中即可读取。"""
+    dec = DECISIONS[decision_id]
+    ctx = DecisionContext(decision_id, mode)
+    dec["events"] = ctx.events
+    try:
+        user_input = dec.get("input", GOLDEN_INPUT)
+        profile = profile_for_input(user_input, mode)
+        constraints = constraints_with_profile(base_constraints(), profile)
+        for key, value in (patch or {}).items():
+            constraints[key] = value
+        if patch:
+            ctx.emit("state_change", "meta", "约束已修改，本地确定性引擎重算中", {"patch": patch})
+        ctx.emit(
+            "requirement_profile",
+            "gap",
+            "需求画像解析完成" + ("（本地规则回退）" if profile.get("fallback_used") else ""),
+            {
+                "profile": profile,
+                "fallback_used": profile.get("fallback_used", False),
+                "fallback_reason": profile.get("fallback_reason"),
+            },
+        )
+        result = run_pipeline(get_repo(), ctx, user_input, profile, constraints)
+        dec["result_summary"] = {"funnel_counts": result.get("funnel_counts"), "terminal": result.get("terminal")}
+        dec["status"] = "done"
+    except Exception as exc:
+        ctx.emit("error", "meta", f"引擎错误（已显式终止）：{type(exc).__name__}", {"error_type": type(exc).__name__})
+        ctx.emit("done", "meta", "决策已终止", {"terminal": "error"})
+        dec["status"] = "error"
+
+
 def load_golden_profile() -> dict | None:
     if GOLDEN_PROFILE_PATH.exists():
         return json.loads(GOLDEN_PROFILE_PATH.read_text(encoding="utf-8"))
@@ -109,13 +177,27 @@ def verify_replay_manifest() -> tuple[bool, str]:
 
 @app.get("/health")
 def health() -> dict:
-    return {"ok": True, "demo_today": os.environ.get("DEMO_TODAY_OVERRIDE", "2026-11-30")}
+    repo = get_repo()
+    return {
+        "ok": True,
+        "demo_today": repo.meta["demo_today"],
+        "snapshot_id": repo.meta["snapshot_id"],
+        "captured_at": repo.meta["captured_at"],
+        "llm_configured": bool(os.environ.get("LLM_API_KEY")),
+        "engine_version": ENGINE_VERSION,
+    }
 
 
 @app.post("/decisions")
 def create_decision(body: dict) -> JSONResponse:
-    user_input = body.get("input") or GOLDEN_INPUT
+    user_input = str(body.get("input") or GOLDEN_INPUT).strip()
     mode = body.get("mode", "replay")
+    if mode not in ("replay", "local_recompute", "live_llm"):
+        return JSONResponse({"error": "未知演示模式"}, status_code=400)
+    if not user_input or len(user_input) > 1000:
+        return JSONResponse({"error": "需求描述需为 1—1000 个字符"}, status_code=400)
+    if mode == "replay" and user_input != GOLDEN_INPUT:
+        return JSONResponse({"error": "轨迹回放只绑定黄金输入；编辑需求请选择离线重算或联网 LLM"}, status_code=409)
     decision_id = f"d-{uuid.uuid4().hex[:10]}"
 
     if is_medical_triage_input(user_input):
@@ -160,32 +242,7 @@ def create_decision(body: dict) -> JSONResponse:
         DECISIONS[decision_id]["events"] = events
         DECISIONS[decision_id]["status"] = "replaying"
     else:
-        # live_llm / local_recompute：后台线程真实运行引擎
-        def work() -> None:
-            dec = DECISIONS[decision_id]
-            ctx = DecisionContext(decision_id, mode)
-            repo = get_repo()
-            constraints = base_constraints()
-            if mode == "live_llm":
-                profile = extract_requirement(user_input)
-            else:
-                profile = load_golden_profile()
-                if profile is None:
-                    profile = extract_requirement(user_input)  # fallback 规则解析（不联网）
-            try:
-                result = run_pipeline(repo, ctx, user_input, profile, constraints)
-                dec["result_summary"] = {
-                    "funnel_counts": result.get("funnel_counts"),
-                    "terminal": result.get("terminal"),
-                }
-                dec["events"] = ctx.events
-                dec["status"] = "done"
-            except Exception as exc:  # 显式终态
-                ctx.emit("error", "meta", f"引擎错误（已显式终止）：{type(exc).__name__}", {"error": str(exc)})
-                dec["events"] = ctx.events
-                dec["status"] = "error"
-
-        threading.Thread(target=work, daemon=True).start()
+        threading.Thread(target=run_decision_async, args=(decision_id, mode), daemon=True).start()
         DECISIONS[decision_id]["status"] = "running"
 
     return JSONResponse({"decision_id": decision_id, "mode": mode})
@@ -197,9 +254,13 @@ async def decision_events(decision_id: str, request: Request, last_event_id: int
         return JSONResponse({"error": "unknown decision"}, status_code=404)
 
     async def stream():
-        sent = 0
-        if last_event_id:
-            sent = last_event_id
+        resume_from = last_event_id
+        if resume_from is None and request.headers.get("last-event-id"):
+            try:
+                resume_from = int(request.headers["last-event-id"])
+            except ValueError:
+                resume_from = 0
+        sent = max(0, min(resume_from or 0, len(DECISIONS[decision_id]["events"])))
         while True:
             dec = DECISIONS.get(decision_id)
             if dec is None:
@@ -250,38 +311,33 @@ def patch_constraints(decision_id: str, body: dict) -> JSONResponse:
     if not dec:
         return JSONResponse({"error": "unknown decision"}, status_code=404)
 
+    patch = body.get("patch", {})
+    if not isinstance(patch, dict) or not patch:
+        return JSONResponse({"error": "patch 必须是非空对象"}, status_code=400)
+    allowed = {
+        "budget", "brace_required", "wardrobe_tread_override", "shipping_days_max",
+        "court", "foot_width", "weight_kg", "max_breakin_sessions",
+    }
+    if any(key not in allowed for key in patch):
+        return JSONResponse({"error": "包含不支持的约束字段", "allowed": sorted(allowed)}, status_code=400)
+    if "budget" in patch and (not isinstance(patch["budget"], (int, float)) or not 100 <= patch["budget"] <= 100000):
+        return JSONResponse({"error": "预算需在 100—100000 之间"}, status_code=400)
+    if "wardrobe_tread_override" in patch and (not isinstance(patch["wardrobe_tread_override"], (int, float)) or not 0 <= patch["wardrobe_tread_override"] <= 100):
+        return JSONResponse({"error": "胎纹百分比需在 0—100 之间"}, status_code=400)
+    if "court" in patch and patch["court"] not in ("indoor", "outdoor_concrete", "outdoor_plastic"):
+        return JSONResponse({"error": "未知场地类型"}, status_code=400)
+
     forked = dec["mode"] == "replay"
     new_id = f"d-{uuid.uuid4().hex[:10]}"
     DECISIONS[new_id] = {
         "mode": "local_recompute",
         "events": [],
-        "status": "created",
+        "status": "running",
         "input": dec.get("input", GOLDEN_INPUT),
-        "forked_from": decision_id if forked else None,
+        "forked_from": decision_id,
+        "patch": patch,
     }
-
-    def work() -> None:
-        nd = DECISIONS[new_id]
-        ctx = DecisionContext(new_id, "local_recompute")
-        repo = get_repo()
-        constraints = base_constraints()
-        patch = body.get("patch", {})
-        for k, v in patch.items():
-            constraints[k] = v
-        profile = load_golden_profile() or extract_requirement(dec.get("input", GOLDEN_INPUT))
-        try:
-            ctx.emit("state_change", "meta", "约束已修改，本地确定性引擎重算中", {"patch": patch})
-            result = run_pipeline(repo, ctx, dec.get("input", GOLDEN_INPUT), profile, constraints)
-            nd["result_summary"] = {"funnel_counts": result.get("funnel_counts"), "terminal": result.get("terminal")}
-            nd["events"] = ctx.events
-            nd["status"] = "done"
-        except Exception as exc:
-            ctx.emit("error", "meta", f"引擎错误：{type(exc).__name__}", {"error": str(exc)})
-            nd["events"] = ctx.events
-            nd["status"] = "error"
-
-    threading.Thread(target=work, daemon=True).start()
-    DECISIONS[new_id]["status"] = "running"
+    threading.Thread(target=run_decision_async, args=(new_id, "local_recompute", patch), daemon=True).start()
     return JSONResponse({"decision_id": new_id, "forked": forked, "mode": "local_recompute"})
 
 
@@ -293,10 +349,17 @@ def authorize(decision_id: str, body: dict) -> JSONResponse:
         return JSONResponse({"error": "unknown decision"}, status_code=404)
     level = int(body.get("level", 0))
     action = body.get("action", "checklist_generate")
+    if body.get("confirmed") is not True:
+        return JSONResponse({"error": "必须显式确认授权，禁止默认或隐式升级"}, status_code=400)
     if level < 1:
         return JSONResponse({"error": "授权级别不足"}, status_code=403)
     if level >= 3:
         return JSONResponse({"error": "L3 锁单未开放：未接真实交易接口"}, status_code=403)
+    expected_action = {1: "alert_create", 2: "checklist_generate"}.get(level)
+    if action != expected_action:
+        return JSONResponse({"error": f"L{level} 仅允许 {expected_action}"}, status_code=400)
+    if any(e.get("event_type") == "authorization_granted" for e in dec["events"]):
+        return JSONResponse({"error": "该决策已完成一次模拟授权；如需变更请重新决策"}, status_code=409)
 
     record = {
         "audit_id": f"audit-{uuid.uuid4().hex[:8]}",
@@ -315,11 +378,12 @@ def authorize(decision_id: str, body: dict) -> JSONResponse:
 
     dec = DECISIONS[decision_id]
     seq = len(dec["events"]) + 1
+    new_events = []
     for etype, summary in (
         ("authorization_granted", f"用户确认升级 L{level}（{action}）——模拟动作，不真实执行"),
         ("audit_written", "模拟策略已写入本地审计"),
     ):
-        dec["events"].append({
+        event = {
             "seq_id": seq,
             "decision_id": decision_id,
             "event_type": etype,
@@ -328,9 +392,31 @@ def authorize(decision_id: str, body: dict) -> JSONResponse:
             "summary_text": summary,
             "payload": {"audit_id": record["audit_id"], "level": level, "action": action},
             "mode": dec["mode"],
-        })
+        }
+        dec["events"].append(event)
+        new_events.append(event)
         seq += 1
-    return JSONResponse({"audit": record})
+    return JSONResponse({"audit": record, "events": new_events})
+
+
+@app.get("/evidence/{evidence_id:path}")
+def evidence_detail(evidence_id: str) -> JSONResponse:
+    try:
+        return JSONResponse(resolve_evidence(get_repo(), evidence_id))
+    except ValueError:
+        return JSONResponse({"error": "unknown evidence_id"}, status_code=404)
+
+
+@app.get("/demo/manifest")
+def demo_manifest() -> JSONResponse:
+    repo = get_repo()
+    replay_ok, replay_reason = verify_replay_manifest()
+    return JSONResponse({
+        **repo.meta,
+        "replay_valid": replay_ok,
+        "replay_status": replay_reason,
+        "catalog": {"products": len(repo.products), "skus": len(repo.skus)},
+    })
 
 
 @app.get("/audit")

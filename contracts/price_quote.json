@@ -56,7 +56,8 @@
     },
     "series_min_final": { "type": "integer" },
     "final_vs_series_min": { "type": "number", "description": "final/series_min 比值，≤1.03 视为接近低位" },
-    "timing_advice": { "type": "string", "enum": ["BUY_NOW", "WAIT", "HOLD_REVIEW"] },
+    "timing_advice": { "type": "string", "enum": ["BUY_NOW", "BUY_IF_CONFIRMED", "WAIT", "HOLD_REVIEW", "NO_TIME"] },
+    "timing_reason": { "type": "string", "description": "买/等结论的可审计依据；无未来降价证据时不得输出 WAIT" },
     "timing_inputs": {
       "type": "object",
       "required": ["price_position", "arrival_buffer_days", "stock_at_snapshot"],

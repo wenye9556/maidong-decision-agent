@@ -1,11 +1,11 @@
 {
  "snapshot_id": "snapshot-2026-11-28",
  "input_hash": "081fe7641c6a6862",
- "engine_version": "1.0.0",
- "schema_version": "1.2.0",
- "renderer_version": "1.0.0",
- "event_count": 17,
- "sha256": "1b3a10df17b85ce0cb06cdf468644438dfa05c6eb68ef7893827ab4af53fa14c",
- "recorded_at": "2026-11-27T21:43:21",
+ "engine_version": "1.1.0",
+ "schema_version": "1.3.0",
+ "renderer_version": "1.1.0",
+ "event_count": 18,
+ "sha256": "4f7c3322ea7572daa6d0a574199ba7d910a86c067173051a5c433edf87904c70",
+ "recorded_at": "2026-11-27T23:02:43",
  "demo_clock": "2026-11-30"
 }

@@ -5,29 +5,52 @@ import type { SSEEventEnvelope } from "@/types/contracts";
 
 export type StageKey = "gap" | "which" | "when" | "auth";
 export type DemoMode = "replay" | "local_recompute" | "live_llm";
+export type ConstraintCardView = {
+  id: string;
+  field: string;
+  label: string;
+  value: unknown;
+  confidence: number;
+  evidence_quote?: string | null;
+  constraint_type: string;
+  sensitive: boolean;
+};
+export type DemoManifest = {
+  snapshot_id: string;
+  captured_at: string;
+  demo_today: string;
+  replay_valid: boolean;
+  replay_status: string;
+  catalog: { products: number; skus: number };
+};
 
 interface DecisionState {
   decisionId: string | null;
   mode: DemoMode;
   status: "idle" | "connecting" | "streaming" | "done" | "error";
-  // ---- 演示驾驶舱：事件先入缓冲队列，演讲者按键释放 ----
+  errorMessage: string | null;
   buffered: SSEEventEnvelope[];
   released: SSEEventEnvelope[];
   currentStage: StageKey;
   presenterControl: boolean;
-  // ---- 派生数据缓存（由事件 payload 提取） ----
   funnelCounts: number[];
   gateEvents: SSEEventEnvelope[];
   gapSummary: string | null;
+  constraintCards: ConstraintCardView[];
+  manifest: DemoManifest | null;
   enabled3D: boolean;
   toggle3D: () => void;
+  setMode: (mode: DemoMode) => void;
+  setManifest: (manifest: DemoManifest) => void;
+  setError: (message: string) => void;
   connect: (decisionId: string) => void;
+  appendEvents: (events: SSEEventEnvelope[]) => void;
   releaseNext: () => void;
   releaseStageBatch: () => void;
   releaseAll: () => void;
   togglePresenterControl: () => void;
   reset: () => void;
-  setStage: (s: StageKey) => void;
+  setStage: (stage: StageKey) => void;
 }
 
 let eventSource: EventSource | null = null;
@@ -36,6 +59,7 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
   decisionId: null,
   mode: "replay",
   status: "idle",
+  errorMessage: null,
   buffered: [],
   released: [],
   currentStage: "gap",
@@ -43,99 +67,115 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
   funnelCounts: [],
   gateEvents: [],
   gapSummary: null,
+  constraintCards: [],
+  manifest: null,
   enabled3D: true,
-  toggle3D: () => set((s) => ({ enabled3D: !s.enabled3D })),
+  toggle3D: () => set((state) => ({ enabled3D: !state.enabled3D })),
+  setMode: (mode) => set({ mode }),
+  setManifest: (manifest) => set({ manifest }),
+  setError: (message) => set({ status: "error", errorMessage: message }),
 
-  connect: (decisionId: string) => {
-    if (eventSource) {
-      eventSource.close();
-    }
-    set({ decisionId, status: "connecting", buffered: [], released: [], funnelCounts: [], gateEvents: [], gapSummary: null });
-    const es = new EventSource(`/api/decisions/${decisionId}/events`);
-    eventSource = es;
-
-    es.onopen = () => set({ status: "streaming" });
-
-    const handler = (e: MessageEvent) => {
-      try {
-        const env = JSON.parse(e.data) as SSEEventEnvelope;
-        set((state) => {
-          const buffered = [...state.buffered, env];
-          // 非驾驶舱模式：直接释放
-          if (!state.presenterControl) {
-            return applyEvents(state, buffered, []);
-          }
-          return { buffered };
-        });
-      } catch {
-        // 忽略心跳解析
-      }
-    };
-
-    const eventTypes = [
-      "session_started", "constraint_delta", "requirement_profile", "tool_start", "tool_result",
-      "wardrobe_matched", "candidate_filter", "candidate_rejected", "score_computed",
-      "plan_generated", "price_evaluated", "reviews_summarized", "followup_suggested",
-      "state_change", "authorization_requested", "authorization_granted", "audit_written",
-      "golden_answer", "error", "done",
-    ];
-    eventTypes.forEach((t) => es.addEventListener(t, handler));
-
-    es.onerror = () => {
-      if (get().status !== "done") {
-        set({ status: "error" });
-      }
-      es.close();
-    };
-  },
-
-  releaseNext: () => {
-    const state = get();
-    if (state.buffered.length === 0) return;
-    const [next, ...rest] = state.buffered;
-    set((s) => applyEvents(s, rest, [next]));
-  },
-
-  releaseStageBatch: () => {
-    // 释放到下一个 stage 边界：释放当前 stage 剩余 + 下一 stage 第一批
-    const state = get();
-    if (state.buffered.length === 0) return;
-    const currentStage = state.buffered[0].stage_label;
-    let count = 0;
-    for (const ev of state.buffered) {
-      if (ev.stage_label === currentStage) count++;
-      else break;
-    }
-    count = Math.max(count, 1);
-    const batch = state.buffered.slice(0, count);
-    const rest = state.buffered.slice(count);
-    set((s) => applyEvents(s, rest, batch));
-  },
-
-  releaseAll: () => {
-    const state = get();
-    set((s) => applyEvents(s, [], [...state.buffered]));
-  },
-
-  togglePresenterControl: () => set((s) => ({ presenterControl: !s.presenterControl })),
-
-  reset: () => {
-    if (eventSource) {
-      eventSource.close();
-      eventSource = null;
-    }
+  connect: (decisionId) => {
+    eventSource?.close();
     set({
-      decisionId: null,
-      status: "idle",
+      decisionId,
+      status: "connecting",
+      errorMessage: null,
       buffered: [],
       released: [],
       funnelCounts: [],
       gateEvents: [],
       gapSummary: null,
+      constraintCards: [],
+      currentStage: "gap",
+    });
+    const es = new EventSource(`/api/decisions/${decisionId}/events`);
+    eventSource = es;
+    es.onopen = () => set({ status: "streaming" });
+
+    const handler = (event: MessageEvent) => {
+      try {
+        const envelope = JSON.parse(event.data) as SSEEventEnvelope;
+        set((state) => {
+          if (state.released.some((item) => item.seq_id === envelope.seq_id) || state.buffered.some((item) => item.seq_id === envelope.seq_id)) {
+            return state;
+          }
+          const buffered = [...state.buffered, envelope];
+          return state.presenterControl ? { buffered } : applyEvents(state, [], buffered);
+        });
+      } catch {
+        // SSE 心跳不是 JSON，忽略即可。
+      }
+    };
+
+    [
+      "session_started", "constraint_delta", "requirement_profile", "tool_start", "tool_result",
+      "wardrobe_matched", "candidate_filter", "candidate_rejected", "score_computed",
+      "plan_generated", "price_evaluated", "reviews_summarized", "followup_suggested",
+      "state_change", "authorization_requested", "authorization_granted", "audit_written",
+      "golden_answer", "error", "done",
+    ].forEach((type) => es.addEventListener(type, handler));
+
+    es.onerror = () => {
+      const state = get();
+      const hasTerminalEvent = [...state.released, ...state.buffered].some((event) => event.event_type === "done" || event.event_type === "error");
+      if (!hasTerminalEvent && state.status !== "done" && state.status !== "error") {
+        set({ status: "error", errorMessage: "事件流连接中断。请检查本地 API，或使用重新决策。" });
+      }
+      es.close();
+    };
+  },
+
+  appendEvents: (events) => {
+    const fresh = events.filter((event) => !get().released.some((item) => item.seq_id === event.seq_id));
+    if (fresh.length) set((state) => applyEvents(state, state.buffered, fresh));
+  },
+
+  releaseNext: () => {
+    const state = get();
+    if (!state.buffered.length) return;
+    const [next, ...rest] = state.buffered;
+    set((current) => applyEvents(current, rest, [next]));
+  },
+
+  releaseStageBatch: () => {
+    const state = get();
+    if (!state.buffered.length) return;
+    const stage = state.buffered[0].stage_label;
+    let count = 0;
+    for (const event of state.buffered) {
+      if (event.stage_label !== stage) break;
+      count += 1;
+    }
+    set((current) => applyEvents(current, state.buffered.slice(count), state.buffered.slice(0, Math.max(count, 1))));
+  },
+
+  releaseAll: () => set((state) => applyEvents(state, [], state.buffered)),
+  togglePresenterControl: () => {
+    const state = get();
+    if (state.presenterControl) {
+      set((current) => ({ ...applyEvents(current, [], current.buffered), presenterControl: false }));
+    } else {
+      set({ presenterControl: true });
+    }
+  },
+
+  reset: () => {
+    eventSource?.close();
+    eventSource = null;
+    set({
+      decisionId: null,
+      status: "idle",
+      errorMessage: null,
+      buffered: [],
+      released: [],
+      funnelCounts: [],
+      gateEvents: [],
+      gapSummary: null,
+      constraintCards: [],
       currentStage: "gap",
     });
   },
-
   setStage: (stage) => set({ currentStage: stage }),
 }));
 
@@ -150,36 +190,38 @@ function applyEvents(
   let gapSummary = state.gapSummary;
   let currentStage = state.currentStage;
   let status = state.status;
+  let errorMessage = state.errorMessage;
+  let constraintCards = state.constraintCards;
 
-  for (const ev of newReleased) {
-    if (ev.event_type === "candidate_filter") {
-      const payload = ev.payload as { before?: number; after?: number; gate?: string };
-      const before = payload.before;
-      const after = payload.after;
-      if (typeof before === "number" && typeof after === "number") {
-        const counts = funnelCounts.length === 0 ? [before] : [...funnelCounts];
-        // 按闸序去重追加（G1→G4 顺序到达，重放时幂等）
+  for (const event of newReleased) {
+    if (event.event_type === "candidate_filter") {
+      const payload = event.payload as { before?: number; after?: number; gate?: string };
+      if (typeof payload.before === "number" && typeof payload.after === "number") {
+        const counts = funnelCounts.length ? [...funnelCounts] : [payload.before];
         const gateIndex = ["G1", "G2", "G3", "G4"].indexOf(payload.gate ?? "");
         if (gateIndex >= 0) {
           while (counts.length < gateIndex + 1) counts.push(counts[counts.length - 1]);
-          counts[gateIndex] = before;
-          counts[gateIndex + 1] = after;
+          counts[gateIndex] = payload.before;
+          counts[gateIndex + 1] = payload.after;
           funnelCounts = counts;
         }
       }
-      if (!gateEvents.some((g) => (g.payload as { gate?: string }).gate === payload.gate)) {
-        gateEvents = [...gateEvents, ev];
+      if (!gateEvents.some((item) => (item.payload as { gate?: string }).gate === payload.gate)) {
+        gateEvents = [...gateEvents, event];
       }
     }
-    if (ev.event_type === "wardrobe_matched") {
-      gapSummary = ev.summary_text;
+    if (event.event_type === "wardrobe_matched") gapSummary = event.summary_text;
+    if (event.event_type === "constraint_delta") {
+      constraintCards = (event.payload as { cards?: ConstraintCardView[] }).cards ?? [];
     }
-    if (ev.stage_label !== "meta" && ev.stage_label !== currentStage) {
-      currentStage = ev.stage_label as StageKey;
+    if (event.event_type === "error") {
+      status = "error";
+      errorMessage = event.summary_text;
     }
-    if (ev.event_type === "done") {
-      status = "done";
+    if (event.stage_label !== "meta" && event.stage_label !== currentStage && status !== "error") {
+      currentStage = event.stage_label as StageKey;
     }
+    if (event.event_type === "done" && status !== "error") status = "done";
   }
 
   return {
@@ -190,5 +232,7 @@ function applyEvents(
     gapSummary,
     currentStage,
     status,
+    errorMessage,
+    constraintCards,
   };
 }

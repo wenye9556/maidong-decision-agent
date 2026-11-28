@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useDecisionStore } from "@/lib/store";
 
 /**
  * 程序化低模结构鞋雕（纯几何，无外部资产、无 logo）。
@@ -21,10 +22,10 @@ const COLORS = {
 };
 
 function useHotspotPulse(hotspot: string | null, invalidate: () => void) {
-  const [pulse, setPulse] = useState(0);
+  const pulse = useRef(0);
   useEffect(() => {
     if (!hotspot) {
-      setPulse(0);
+      pulse.current = 0;
       invalidate();
       return;
     }
@@ -33,13 +34,11 @@ function useHotspotPulse(hotspot: string | null, invalidate: () => void) {
     const tick = () => {
       const t = (performance.now() - start) / 1600;
       if (t >= 1) {
-        setPulse(0);
+        pulse.current = 0;
         invalidate();
         return;
       }
-      // 两次脉冲：0→.6→.2→.6→0
-      const x = t * Math.PI * 2;
-      setPulse(Math.abs(Math.sin(x)) * 0.6);
+      pulse.current = Math.abs(Math.sin(t * Math.PI * 2)) * 0.6;
       invalidate();
       frame = requestAnimationFrame(tick);
     };
@@ -84,7 +83,7 @@ function ShoeModel({ hotspot }: { hotspot: string | null }) {
       const mat = mesh.material as THREE.MeshStandardMaterial;
       if (hotspot === key) {
         mat.emissive = new THREE.Color(COLORS.accent);
-        mat.emissiveIntensity = pulse;
+        mat.emissiveIntensity = pulse.current;
       } else {
         mat.emissiveIntensity = 0;
       }
@@ -227,6 +226,8 @@ export function ShoeStageCanvas({ hotspot }: { hotspot: string | null }) {
   return (
     <Canvas
       frameloop="demand"
+      role="img"
+      aria-label="程序化球鞋结构示意，可通过适配矩阵查看等价文字信息"
       dpr={[1, 1.5]}
       gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       camera={{ fov: 30, position: [5.2, 3.1, 6.4] }}
@@ -240,10 +241,13 @@ export function ShoeStageCanvas({ hotspot }: { hotspot: string | null }) {
 /** 带徽章与降级的鞋台组件 */
 export default function ShoeStage({ hotspot }: { hotspot: string | null }) {
   const [failed, setFailed] = useState(false);
+  const enabled3D = useDecisionStore((state) => state.enabled3D);
   useEffect(() => {
     try {
       const c = document.createElement("canvas");
-      if (!(c.getContext("webgl2") || c.getContext("webgl"))) setFailed(true);
+      const gl = c.getContext("webgl2") || c.getContext("webgl");
+      if (!gl) setFailed(true);
+      else gl.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       setFailed(true);
     }
@@ -251,17 +255,17 @@ export default function ShoeStage({ hotspot }: { hotspot: string | null }) {
 
   return (
     <div className="relative h-60 w-full overflow-hidden rounded-xl">
-      {failed ? (
-        <div className="flex h-full items-center justify-center bg-[#0b111b] text-xs text-[#8d9bad]">
+      {failed || !enabled3D ? (
+        <div className="flex h-full items-center justify-center bg-[#0b111b] p-4 text-xs text-[#b8c4d4]" role="img" aria-label="球鞋结构二维示意：防侧翻底座、双密度中底、TPU 后跟笼、中帮领和深纹外底">
           <div className="text-center">
-            <div className="mb-2 text-2xl">👟</div>
-            结构示意（SVG 降级）：防侧翻底座 / 双密度中底 / TPU 后跟笼 / 中帮领 / 深纹外底
+            <svg aria-hidden="true" viewBox="0 0 240 100" className="mx-auto mb-3 h-20 w-48 fill-none stroke-[#72e4cd] stroke-2"><path d="M25 62c38 3 55-18 63-43l25 12-5 24 78 17 24 15H25V62Z" /><path d="M25 75h185M70 55l45 8M86 43l35 10" stroke="#d89755" /><path d="M82 25l18 9-4 24-24-3Z" stroke="#82b4ff" /></svg>
+            结构示意：防侧翻底座 / 双密度中底 / TPU 后跟笼 / 中帮领 / 深纹外底
           </div>
         </div>
       ) : (
         <ShoeStageCanvas hotspot={hotspot} />
       )}
-      <div className="pointer-events-none absolute bottom-2 left-3 text-[11px] text-[#52677c]">
+      <div className="pointer-events-none absolute bottom-2 left-3 rounded bg-[#0b111b]/80 px-1.5 py-0.5 text-[11px] text-[#8d9bad]">
         风格化结构示意，非真实商品复刻
       </div>
     </div>

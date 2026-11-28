@@ -28,7 +28,7 @@ export default function ManagePage() {
   const [tread, setTread] = useState(15);
 
   return (
-    <div className="min-h-screen bg-[#070b12] text-[#f2f6fb]">
+    <div className="min-h-[100dvh] bg-[#070b12] text-[#f2f6fb]">
       <header className="glass-strong flex h-14 items-center justify-between px-6">
         <div className="flex items-center gap-3">
           <Link href="/" className="text-lg font-semibold tracking-wide text-[#72e4cd]">
@@ -59,7 +59,7 @@ export default function ManagePage() {
         {tab === "profile" ? (
           <div className="flex flex-col gap-2">
             <div className="mb-2 rounded-lg bg-[#141f2e] p-3 text-xs leading-5 text-[#8d9bad]">
-              示例档案（演示数据）。记忆可查、可改、可删——修改会触发决策重跑。脚踝伤情只用于判断鞋款结构适配，不构成医疗建议。
+              示例档案（演示数据，当前页面只读）。可重跑的预算与护踝编辑在工作台约束卡中；胎纹分支在工作台衣橱卡中。脚踝伤情只用于结构适配，不构成医疗建议。
             </div>
             {PROFILE_ROWS.map((row) => (
               <div key={row.label} className="glass flex items-center justify-between rounded-xl px-4 py-3">
@@ -73,8 +73,7 @@ export default function ManagePage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-sm text-[#f2f6fb]">{row.value}</span>
-                  <button className="text-[10px] text-[#82b4ff] underline underline-offset-2">编辑</button>
-                  <button className="text-[10px] text-[#ff8e98] underline underline-offset-2">删除</button>
+                  <span className="rounded-full bg-[#141f2e] px-2 py-1 text-[11px] text-[#8d9bad]">演示只读</span>
                 </div>
               </div>
             ))}
@@ -82,7 +81,7 @@ export default function ManagePage() {
         ) : (
           <div className="flex flex-col gap-2">
             <div className="mb-2 rounded-lg bg-[#141f2e] p-3 text-xs leading-5 text-[#8d9bad]">
-              衣橱状态驱动「该不该买」的缺口判断。旧鞋磨损胶囊可一键切换——这是激励一致的演示开关。
+              衣橱状态驱动「该不该买」。下方是本地预览；要生成真实的新决策事件，请回工作台使用衣橱胶囊。
             </div>
             {WARDROBE_ROWS.map((row) => (
               <div key={row.name} className="glass flex items-center justify-between rounded-xl px-4 py-3">

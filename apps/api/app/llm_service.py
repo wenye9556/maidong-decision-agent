@@ -71,7 +71,25 @@ def validate_extraction(data: dict) -> bool:
         node = data.get(list_field)
         if not isinstance(node, dict) or not isinstance(node.get("value"), list):
             return False
-    if not isinstance(data.get("hard_constraints"), dict):
+        conf = node.get("confidence")
+        if not isinstance(conf, (int, float)) or not (0 <= conf <= 1):
+            return False
+        allowed = {
+            "performance_focus": {"court_grip", "durability", "cushion", "ankle_support", "lightweight", "ventilation"},
+            "body_condition": {"weight_heavy", "wide_foot", "narrow_foot", "ankle_injury", "knee_issue", "flat_foot"},
+        }[list_field]
+        if any(item not in allowed for item in node["value"]):
+            return False
+    hard = data.get("hard_constraints")
+    if not isinstance(hard, dict):
+        return False
+    if hard.get("budget") is not None and (not isinstance(hard["budget"], (int, float)) or not 100 <= hard["budget"] <= 100000):
+        return False
+    if hard.get("court") not in ("indoor", "outdoor_concrete", "outdoor_plastic", None):
+        return False
+    if hard.get("deadline_days") is not None and (not isinstance(hard["deadline_days"], (int, float)) or not 0 <= hard["deadline_days"] <= 365):
+        return False
+    if hard.get("brace_required") not in (True, False, None):
         return False
     return True
 
@@ -111,6 +129,16 @@ def rule_based_fallback(user_input: str) -> dict:
     if m:
         budget = int(m.group(1))
 
+    star_player = None
+    for pattern, player in (
+        (r"詹姆斯|勒布朗|lebron", "lebron"), (r"韦德|wade", "wade"),
+        (r"库里|curry", "curry"), (r"欧文|irving", "irving"),
+        (r"杜兰特|durant", "durant"), (r"哈登|harden", "harden"),
+    ):
+        if re.search(pattern, user_input, re.IGNORECASE):
+            star_player = player
+            break
+
     return {
         "fields": {
             "scene_intensity": field(scene),
@@ -119,7 +147,7 @@ def rule_based_fallback(user_input: str) -> dict:
             "aesthetics_pull": field("strong" if re.search(r"帅|颜值|好看|配色", user_input) else None),
             "performance_focus": listfield(focus),
             "body_condition": listfield(body),
-            "time_pressure": field("deadline" if re.search(r"下周|明天|周末|周六|周日", user_input) else None),
+            "time_pressure": field("deadline" if re.search(r"下周|明天|后天|周末|周六|周日", user_input) else None),
             "emotional_driver": field("star_fan" if re.search(r"詹姆斯|库里|科比|韦德|哈登|杜兰特|欧文|约基奇", user_input) else None),
             "buy_motive": field("gift" if re.search(r"送|给.*买", user_input) else "self"),
             "experience_level": field(None),
@@ -130,10 +158,10 @@ def rule_based_fallback(user_input: str) -> dict:
         "weight_prior": "amateur_match" if scene == "amateur_match" else "regular",
         "hard_constraints": {
             "budget": budget,
-            "court": "outdoor_concrete" if re.search(r"水泥", user_input) else None,
-            "deadline_days": 6 if re.search(r"下周", user_input) else None,
+            "court": ("outdoor_concrete" if re.search(r"水泥", user_input) else "indoor" if re.search(r"室内|木地板", user_input) else None),
+            "deadline_days": (1 if re.search(r"明天", user_input) else 2 if re.search(r"后天", user_input) else 6 if re.search(r"下周", user_input) else None),
             "brace_required": True if re.search(r"护踝", user_input) else None,
-            "star_player": None,
+            "star_player": star_player,
             "size_hint": None,
         },
     }
@@ -166,9 +194,10 @@ def normalize_llm_extraction(raw: dict, user_input: str) -> dict:
         "league": "amateur_match",
     }.get(scene, "regular")
 
+    known_confidences = [f["confidence"] for f in fields.values() if f.get("value") not in (None, [])]
     return {
         "fields": fields,
-        "overall_confidence": min((f["confidence"] for f in fields.values()), default=0.5),
+        "overall_confidence": round(sum(known_confidences) / len(known_confidences), 3) if known_confidences else 0.0,
         "source_input": user_input,
         "fallback_used": False,
         "weight_prior": prior,
@@ -176,15 +205,31 @@ def normalize_llm_extraction(raw: dict, user_input: str) -> dict:
     }
 
 
-def extract_requirement(user_input: str, timeout: float = LLM_TIMEOUT_EXTRACT) -> dict:
-    """主入口：LLM 抽取，任何失败回退规则解析。"""
-    if not LLM_API_KEY:
-        return rule_based_fallback(user_input)
+def chat_completions_url(base_url: str | None) -> str:
+    """兼容服务根地址、/v1 地址和完整 chat/completions 地址，避免重复拼接 /v1。"""
+    base = (base_url or "https://api.deepseek.com").rstrip("/")
+    if base.endswith("/chat/completions"):
+        return base
+    if base.endswith("/v1"):
+        return f"{base}/chat/completions"
+    return f"{base}/v1/chat/completions"
+
+
+def extract_requirement(
+    user_input: str,
+    timeout: float = LLM_TIMEOUT_EXTRACT,
+    allow_network: bool = True,
+) -> dict:
+    """主入口：联网增强时调用 LLM；离线模式强制走本地规则，绝不因存在 key 而外呼。"""
+    if not allow_network or not LLM_API_KEY:
+        profile = rule_based_fallback(user_input)
+        profile["fallback_reason"] = "offline_mode" if not allow_network else "key_missing"
+        return profile
     try:
         import httpx
 
         payload = {
-            "model": LLM_MODEL or "deepseek-chat",
+            "model": LLM_MODEL or "deepseek-3.2",
             "messages": [
                 {"role": "system", "content": EXTRACT_SYSTEM_PROMPT},
                 {"role": "user", "content": user_input},
@@ -195,7 +240,7 @@ def extract_requirement(user_input: str, timeout: float = LLM_TIMEOUT_EXTRACT) -
         }
         with httpx.Client(timeout=timeout) as client:
             resp = client.post(
-                f"{LLM_BASE_URL or 'https://api.deepseek.com'}/v1/chat/completions",
+                chat_completions_url(LLM_BASE_URL),
                 headers={"Authorization": f"Bearer {LLM_API_KEY}"},
                 json=payload,
             )
@@ -203,12 +248,18 @@ def extract_requirement(user_input: str, timeout: float = LLM_TIMEOUT_EXTRACT) -
             content = resp.json()["choices"][0]["message"]["content"]
             data = json.loads(content)
         if not validate_extraction(data):
-            return rule_based_fallback(user_input)
+            profile = rule_based_fallback(user_input)
+            profile["fallback_reason"] = "schema_validation_failed"
+            return profile
         profile = normalize_llm_extraction(data, user_input)
         profile["hard_constraints"] = data.get("hard_constraints", {})
+        profile["fallback_reason"] = None
         return profile
-    except Exception:
-        return rule_based_fallback(user_input)
+    except Exception as exc:
+        # 不向事件流泄露响应体、请求头或密钥；仅保留可诊断的异常类别。
+        profile = rule_based_fallback(user_input)
+        profile["fallback_reason"] = f"llm_unavailable:{type(exc).__name__}"
+        return profile
 
 
 # ---------- 解释 claims 校验 ----------

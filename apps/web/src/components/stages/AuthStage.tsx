@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDecisionStore } from "@/lib/store";
+import type { SSEEventEnvelope } from "@/types/contracts";
 
 const LEVELS = [
   { level: 0, label: "L0 仅分析", desc: "全流程可看，无任何动作", enabled: true },
@@ -10,26 +11,41 @@ const LEVELS = [
   { level: 3, label: "L3 锁单", desc: "未开放：未接真实交易接口", enabled: false },
 ];
 
+type Plan = { product_name: string; price_quote: { final_price: number } };
+
 export default function AuthStage() {
-  const decisionId = useDecisionStore((s) => s.decisionId);
+  const decisionId = useDecisionStore((state) => state.decisionId);
+  const released = useDecisionStore((state) => state.released);
+  const appendEvents = useDecisionStore((state) => state.appendEvents);
   const [granted, setGranted] = useState<number | null>(null);
   const [auditId, setAuditId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const planEvent = released.find((event) => event.event_type === "plan_generated");
+  const plans = planEvent ? ((planEvent.payload as { plans?: Plan[] }).plans ?? []) : [];
+  const topPlan = plans[0];
 
-  const authorize = async (level: number, action: string, detail: string) => {
+  useEffect(() => { setGranted(null); setAuditId(null); setError(null); }, [decisionId]);
+
+  const authorize = async (level: number) => {
     if (!decisionId || busy) return;
     setBusy(true);
+    setError(null);
     try {
-      const res = await fetch(`/api/decisions/${decisionId}/authorize`, {
+      const action = level === 1 ? "alert_create" : "checklist_generate";
+      const detail = level === 1 ? "目标尺码售罄盯守" : "领券与试穿核验清单";
+      const response = await fetch(`/api/decisions/${decisionId}/authorize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ level, action, detail, confirmed: true }),
       });
-      const data = await res.json();
-      if (data.audit) {
-        setGranted(level);
-        setAuditId(data.audit.audit_id);
-      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "授权失败");
+      setGranted(level);
+      setAuditId(data.audit.audit_id);
+      appendEvents((data.events ?? []) as SSEEventEnvelope[]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "授权失败");
     } finally {
       setBusy(false);
     }
@@ -37,59 +53,52 @@ export default function AuthStage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">第四步：允许系统做什么</h2>
-
-      <div className="flex flex-col gap-2">
-        {LEVELS.map((l) => (
-          <div
-            key={l.level}
-            className={`glass flex items-center justify-between rounded-xl p-3.5 ${
-              !l.enabled ? "opacity-50" : ""
-            } ${granted === l.level ? "selected-glow" : ""}`}
-          >
+      <div>
+        <div className="text-xs font-medium text-[#72e4cd]">04 / AUTHORIZATION</div>
+        <h2 className="mt-1 text-xl font-semibold">允许系统做什么</h2>
+        <p className="mt-1 text-xs leading-5 text-[#8d9bad]">默认 L0。每次只执行一个明确动作，授权只写本地模拟审计。</p>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {LEVELS.map((level) => (
+          <div key={level.level} className={`glass flex items-center justify-between gap-3 rounded-xl p-3.5 ${!level.enabled ? "opacity-50" : ""} ${granted === level.level ? "selected-glow" : ""}`}>
             <div>
-              <div className="text-sm font-semibold text-[#f2f6fb]">{l.label}</div>
-              <div className="mt-0.5 text-xs text-[#8d9bad]">{l.desc}</div>
+              <div className="text-sm font-semibold text-[#f2f6fb]">{level.label}</div>
+              <div className="mt-1 text-xs leading-5 text-[#8d9bad]">{level.desc}</div>
             </div>
-            {l.enabled && l.level > 0 && (
-              <button
-                onClick={() =>
-                  authorize(
-                    l.level,
-                    l.level === 1 ? "alert_create" : "checklist_generate",
-                    l.level === 1 ? "目标尺码售罄盯守" : "领券与试穿核验清单",
-                  )
-                }
-                disabled={busy || granted !== null}
-                className="focus-ring rounded-lg border border-[#72e4cd] px-3 py-1.5 text-xs text-[#72e4cd] transition-colors hover:bg-[#72e4cd] hover:text-[#07120f] disabled:opacity-40"
-              >
-                {granted === l.level ? "已模拟授权" : "确认授权"}
+            {level.enabled && level.level > 0 && (
+              <button onClick={() => authorize(level.level)} disabled={busy || granted !== null} className="focus-ring shrink-0 rounded-lg border border-[#72e4cd] px-3 py-1.5 text-xs text-[#72e4cd] transition-colors hover:bg-[#72e4cd] hover:text-[#07120f] disabled:opacity-40">
+                {granted === level.level ? "已模拟授权" : level.level === 2 ? "确认生成清单" : "确认模拟提醒"}
               </button>
             )}
-            {l.level === 0 && (
-              <span className="rounded-full bg-[#141f2e] px-2 py-1 text-[10px] text-[#8d9bad]">当前默认</span>
-            )}
+            {level.level === 0 && <span className="rounded-full bg-[#141f2e] px-2 py-1 text-[11px] text-[#8d9bad]">当前默认</span>}
           </div>
         ))}
       </div>
-
+      {error && <div role="alert" className="rounded-lg border border-[#ff8e98]/40 bg-[#ff8e98]/10 p-3 text-xs text-[#ff8e98]">{error}</div>}
       {granted !== null && auditId && (
-        <div className="glass rounded-2xl border-l-2 border-[#65d6a4] p-4">
+        <section className="glass rounded-2xl border-l-2 border-[#65d6a4] p-4" aria-live="polite">
           <div className="text-xs text-[#8d9bad]">模拟策略已写入本地审计</div>
           <div className="mt-1 font-mono text-xs text-[#82b4ff]">{auditId}</div>
-          <div className="mt-2 rounded-lg bg-[#141f2e] p-3 text-xs leading-5 text-[#b8c4d4]">
-            <div className="text-[#f2f6fb]">领券与试穿核验清单（模拟生成，不真实执行）</div>
-            <ul className="mt-1 list-inside list-disc">
-              <li>下单前：确认店铺券与平台券均可领取（条件到手价 ¥699）</li>
-              <li>周三到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟</li>
-              <li>若鞋舌压迫：周四上午申请退换，备选方案次日达仍赶得上周六</li>
-              <li>敏感字段在审计中已脱敏为 [SENSITIVE:*]</li>
-            </ul>
+          <div className="mt-3 rounded-lg bg-[#141f2e] p-3 text-xs leading-6 text-[#b8c4d4]">
+            {granted === 2 ? (
+              <>
+                <div className="font-semibold text-[#f2f6fb]">领券与试穿核验清单（模拟生成，不真实执行）</div>
+                <ul className="mt-1 list-inside list-disc">
+                  <li>下单前：逐张确认券门槛、适用配色、运费与退换条件{topPlan ? `（${topPlan.product_name}，条件到手价 ¥${topPlan.price_quote.final_price}）` : ""}</li>
+                  <li>到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟</li>
+                  <li>若鞋舌压迫：按快照售后规则尽早申请退换，并核验备选到货时间</li>
+                  <li>敏感字段在审计中已脱敏为 [SENSITIVE:*]</li>
+                </ul>
+              </>
+            ) : (
+              <>
+                <div className="font-semibold text-[#f2f6fb]">售罄盯守策略（模拟，不会真实通知）</div>
+                <ul className="mt-1 list-inside list-disc"><li>目标：{topPlan?.product_name ?? "当前主推款"}的目标尺码</li><li>策略：仅在本地演示审计中记录触发条件，不创建平台提醒</li></ul>
+              </>
+            )}
           </div>
-          <div className="mt-2 text-[10px] text-[#8d9bad]">
-            SIMULATED_POLICY_DEMO_NO_EXTERNAL_EXECUTION · 不下单 · 不真实执行 · 不会真发通知
-          </div>
-        </div>
+          <div className="mt-2 text-[11px] leading-5 text-[#8d9bad]">SIMULATED_POLICY_DEMO_NO_EXTERNAL_EXECUTION · 不下单 · 不真实执行 · 不会真发通知</div>
+        </section>
       )}
     </div>
   );

@@ -125,5 +125,5 @@ def compute_scores(
         "preference_bonus": bonus,
         "ranking_score": round(ranking, 1),
         "ranking_eligible": eligible,
-        "conditional_only": (not conditional) is False and conditional,
+        "conditional_only": conditional,
     }

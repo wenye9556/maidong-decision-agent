@@ -1,8 +1,10 @@
 """数据铸造器第二部分：skus / inventory / coupon_rules / price_history / reviews /
 wardrobe_items / user_profile / golden_requirement_profile。
 
+注意：会覆盖同名快照文件；仅用于重建演示数据。运行后必须重新执行校验器与 record_golden.py。
+
 经济学设计（全部快照口径 2026-11-28）：
-- qc14e：天猫官旗 490−30(平台品类)−20(店铺)=460 为最优合规 SKU；
+- qc14e：天猫官旗 490−30(平台品类)−20(店铺)=440 为最优合规 SKU；
   得物 389 与淘宝 C 店 310 更便宜但 42.5 均缺码（折扣渠道小码先断，真实规律）→ 多平台价差成为叙事而非干扰
 - lbj23：得物 799 卡预算线——"就算卡着预算线，结构不适配照样拒"
 - yushuai20：849 差 49 元过线——预算闸的"近在咫尺"案例

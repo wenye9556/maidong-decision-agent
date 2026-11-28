@@ -52,19 +52,26 @@ def evaluate_price(
     else:
         position = "无序列数据"
 
-    # ---- 买/等判定 ----
+    # ---- 买/等判定：历史低位不是未来降价预测；没有额外证据不得输出 WAIT ----
     advice = "HOLD_REVIEW"
-    if ratio is not None:
+    timing_reason = "价格或时间证据不足，建议人工复核"
+    if buffer_days < 0:
+        advice = "NO_TIME"
+        timing_reason = "按快照物流与磨合估算已赶不上比赛，不应催促购买"
+    elif ratio is not None:
         near_low = ratio <= NEAR_LOW_RATIO
+        expected_drop = sku.get("expected_drop_pct")
         if near_low and buffer_days >= 2:
             advice = "BUY_NOW"
-        elif not near_low and buffer_days >= 2 and (ratio - 1) > EXPECTED_DROP_THRESHOLD:
-            # 有依据的等待：当前价明显高于序列低位且存在可预期活动窗口
+            timing_reason = "接近序列低位且赛前缓冲充足；库存只影响等待风险"
+        elif expected_drop is not None and expected_drop > EXPECTED_DROP_THRESHOLD and buffer_days >= 2:
             advice = "WAIT"
-        elif buffer_days < 2 and near_low:
-            advice = "BUY_NOW"  # 缓冲不足时接近低位仍建议买（等就没得穿）
+            timing_reason = f"存在已标注的预期降幅 {round(expected_drop * 100)}%，且等待不影响赛前使用"
+        elif near_low:
+            advice = "BUY_IF_CONFIRMED"
+            timing_reason = "价格接近序列低位，但缓冲不足；只有确认到货与退换条件后才考虑购买"
         else:
-            advice = "HOLD_REVIEW"
+            timing_reason = "当前价高于序列低位，但没有可靠的未来降价依据，继续人工核验而非预测"
 
     return {
         "sku_id": sku["sku_id"],
@@ -77,6 +84,7 @@ def evaluate_price(
         "series_min_final": min_final,
         "final_vs_series_min": ratio,
         "timing_advice": advice,
+        "timing_reason": timing_reason,
         "timing_inputs": {
             "price_position": position,
             "arrival_buffer_days": buffer_days,

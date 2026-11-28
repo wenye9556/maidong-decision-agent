@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useDecisionStore } from "@/lib/store";
 import { EvidenceBadgeList } from "@/components/EvidenceBadge";
 import { CardEnter, RollingNumber } from "@/components/motion";
+import type { SSEEventEnvelope } from "@/types/contracts";
 
 const ShoeStage = dynamic(() => import("@/components/three/ShoeStage"), {
   ssr: false,
@@ -33,6 +34,16 @@ interface Plan {
     verdict: string;
     verdict_reasons: string[];
     dimensions: Record<string, { status: string; reason: string }>;
+    category_scores?: Record<string, number>;
+    coverage?: Record<string, number>;
+    review_summary?: {
+      blogger_count?: number;
+      user_count?: number;
+      conflict_pairs?: string[];
+      top_positive_themes?: string[];
+      top_negative_themes?: string[];
+      method_note?: string;
+    } | null;
   };
   price_quote: {
     final_price: number;
@@ -40,6 +51,7 @@ interface Plan {
     coupon_breakdown: { label: string; amount: number }[];
     timing_inputs: { price_position: string; arrival_buffer_days: number; stock_at_snapshot: number };
     timing_advice: string;
+    timing_reason?: string;
   };
   claims: Claim[];
   cost_per_game_note?: string;
@@ -51,6 +63,14 @@ const TIER_COLORS: Record<string, string> = {
   worry_free: "#82b4ff",
   star_alternative: "#c5a8ff",
   value: "#f5c66d",
+};
+
+const TIMING_LABELS: Record<string, string> = {
+  BUY_NOW: "建议现在买",
+  BUY_IF_CONFIRMED: "确认到货后再买",
+  WAIT: "建议等待",
+  HOLD_REVIEW: "继续人工核验",
+  NO_TIME: "时间不可行",
 };
 
 const STATUS_ICON: Record<string, string> = {
@@ -70,6 +90,8 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
   const released = useDecisionStore((s) => s.released);
   const planEvent = released.find((e) => e.event_type === "plan_generated");
   const priceEvent = released.find((e) => e.event_type === "price_evaluated");
+  const reviewEvent = released.find((e) => e.event_type === "reviews_summarized");
+  const status = useDecisionStore((s) => s.status);
   const plans = planEvent
     ? ((planEvent.payload as { plans?: Plan[] }).plans ?? [])
     : [];
@@ -85,13 +107,12 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
         {focus === "price" ? "第三步：现在买还是等" : "三方案对比"}
       </h2>
 
-      {focus === "price" && topPlan ? (
-        <PriceRadar plan={topPlan} />
-      ) : null}
+      {focus === "price" && topPlan ? <PriceRadar plan={topPlan} /> : null}
+      {focus === "price" && reviewEvent ? <ReviewConflict event={reviewEvent} /> : null}
 
       {plans.length > 0 ? (
         <>
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {plans.map((p, i) => (
               <PlanCard key={p.product_id} plan={p} selected={i === selected} onClick={() => setSelected(i)} index={i} />
             ))}
@@ -99,16 +120,36 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
           {plans[selected] && <PlanDetail plan={plans[selected]} />}
         </>
       ) : (
-        <div className="glass rounded-2xl p-5 text-sm text-[#8d9bad]">
-          等待方案生成…（演讲者按 → 推进）
+        <div className="glass rounded-2xl p-5 text-sm leading-6 text-[#b8c4d4]">
+          {status === "done" ? "当前约束下没有通过全部硬闸的方案。请调整预算、场地或时效；系统不会为了凑出推荐而放宽硬约束。" : "等待方案生成…（演讲者按 → 推进）"}
         </div>
       )}
     </div>
   );
 }
 
+function ReviewConflict({ event }: { event: SSEEventEnvelope }) {
+  const summary = (event.payload as { review_summary?: Plan["fit_report"]["review_summary"] }).review_summary;
+  if (!summary) return null;
+  return (
+    <section className="glass rounded-2xl p-4" aria-labelledby="review-conflict-title">
+      <div className="flex items-center justify-between gap-3">
+        <h3 id="review-conflict-title" className="text-sm font-semibold">三源证据分层</h3>
+        <span className="text-xs text-[#f5c66d]">模拟测评 {summary.blogger_count ?? 0} · 模拟网友 {summary.user_count ?? 0}</span>
+      </div>
+      {summary.conflict_pairs && summary.conflict_pairs.length > 0 ? (
+        <div className="mt-3 grid gap-2">
+          {summary.conflict_pairs.map((pair) => <div key={pair} className="rounded-lg border border-[#f5c66d]/25 bg-[#f5c66d]/5 p-2.5 text-xs leading-5 text-[#b8c4d4]">{pair}</div>)}
+        </div>
+      ) : <div className="mt-2 text-xs text-[#8d9bad]">本方案没有检测到预设冲突对，仍保留来源分层。</div>}
+      <div className="mt-2 text-[11px] leading-5 text-[#8d9bad]">{summary.method_note}</div>
+    </section>
+  );
+}
+
 function PriceRadar({ plan }: { plan: Plan }) {
   const pq = plan.price_quote;
+  const manifest = useDecisionStore((state) => state.manifest);
   const listRatio = 1;
   const finalRatio = pq.final_price / pq.list_price;
   const hasCoupons = pq.coupon_breakdown.length > 0;
@@ -120,7 +161,7 @@ function PriceRadar({ plan }: { plan: Plan }) {
     <div className="glass rounded-2xl p-5">
       <div className="mb-3 flex items-baseline justify-between">
         <span className="text-sm text-[#8d9bad]">条件到手价瀑布 · {plan.product_name}</span>
-        <span className="text-xs text-[#8d9bad]">快照 2026-11-28 · 价格判断非收益承诺</span>
+        <span className="text-xs text-[#8d9bad]">快照 {manifest?.captured_at ?? "2026-11-28"} · 价格判断非收益承诺</span>
       </div>
       <div className="flex items-end gap-3">
         <div className="flex flex-col items-center">
@@ -170,8 +211,8 @@ function PriceRadar({ plan }: { plan: Plan }) {
           <div className="text-[#f5c66d]">快照时记录为 {pq.timing_inputs.stock_at_snapshot} 双</div>
         </div>
       </div>
-      <div className="mt-3 rounded-lg border border-[#65d6a4]/40 bg-[#65d6a4]/10 p-2.5 text-sm text-[#65d6a4]">
-        结论：{pq.timing_advice === "BUY_NOW" ? "现在买——接近序列低位 + 缓冲充足；库存只影响等待风险，不构成购买理由" : pq.timing_advice}
+      <div className="mt-3 rounded-lg border border-[#65d6a4]/40 bg-[#65d6a4]/10 p-2.5 text-sm leading-6 text-[#65d6a4]">
+        <span className="font-semibold">{TIMING_LABELS[pq.timing_advice] ?? pq.timing_advice}</span>：{pq.timing_reason ?? "依据价格位置、到货缓冲与快照库存综合判断"}
       </div>
     </div>
   );
@@ -184,14 +225,15 @@ function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected
     <CardEnter index={index}>
     <button
       onClick={onClick}
-      className={`glass w-full rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
+      aria-pressed={selected}
+      className={`glass h-full min-h-48 w-full rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
     >
-      <div className="flex items-start justify-between">
-        <div>
+      <div className="flex h-full flex-col justify-between gap-3">
+        <div className="min-w-0">
           <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ background: `${color}22`, color }}>
             {plan.title}
           </span>
-          <div className="mt-2 text-lg font-semibold text-[#f2f6fb]">{plan.product_name}</div>
+          <div className="mt-2 min-h-12 text-base font-semibold leading-6 text-[#f2f6fb]">{plan.product_name}</div>
           <div className="mt-0.5 text-xs text-[#8d9bad]">
             {plan.colorway} · {plan.platform}
           </div>
@@ -202,7 +244,7 @@ function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected
             </div>
           )}
         </div>
-        <div className="text-right">
+        <div className="flex w-full items-end justify-between gap-2 text-right">
           <div className="text-3xl font-bold" style={{ color }}>
             <RollingNumber value={Math.round(plan.fit_report.base_score)} />
             {plan.fit_report.preference_bonus > 0 && (
@@ -246,8 +288,8 @@ function PlanDetail({ plan }: { plan: Plan }) {
         <span className="text-sm font-semibold">适配矩阵 · {plan.product_name}</span>
         <span className="text-[10px] text-[#8d9bad]">点击矩阵行 → 鞋台聚焦对应结构</span>
       </div>
-      <div className="flex gap-3">
-        <div className="w-[46%] shrink-0">
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <div className="w-full shrink-0 lg:w-[46%]">
           <ShoeStage hotspot={hotspot} />
         </div>
         <div className="grid flex-1 grid-cols-1 gap-1.5">
@@ -271,6 +313,20 @@ function PlanDetail({ plan }: { plan: Plan }) {
           ))}
         </div>
       </div>
+
+      <details className="mt-3 rounded-lg bg-[#0b111b] p-3 text-xs">
+        <summary className="cursor-pointer text-[#82b4ff]">查看两级评分与数据覆盖率</summary>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {Object.entries(plan.fit_report.category_scores ?? {}).map(([key, score]) => (
+            <div key={key} className="rounded-lg bg-[#141f2e] p-2">
+              <div className="text-[#8d9bad]">{{ price: "价格", performance: "性能", aesthetics: "颜值", reputation: "口碑", fit: "适配" }[key] ?? key}</div>
+              <div className="mt-1 text-lg font-semibold text-[#f2f6fb]">{score.toFixed(1)}<span className="text-xs text-[#8d9bad]">/10</span></div>
+              <div className="text-[11px] text-[#aab5c6]">覆盖 {Math.round((plan.fit_report.coverage?.[key] ?? 0) * 100)}%</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 leading-5 text-[#8d9bad]">基础分 {plan.fit_report.base_score} + 独立偏好 {plan.fit_report.preference_bonus} → 排序分 {plan.fit_report.ranking_score}；偏好不进入颜值，也不能越过硬闸。</div>
+      </details>
 
       <div className="mt-3 flex flex-col gap-1.5">
         {plan.claims.map((c, i) => (
@@ -316,7 +372,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
             <span className="h-4 w-4 rounded-full border border-white/20 bg-[#26344a]" />
           )}
         </div>
-        <span className="text-[10px] text-[#65d6a4]">米白配色与客队服同色系</span>
+        <span className="text-[11px] text-[#65d6a4]">用于核验与已有球衣的同色系/对比度搭配</span>
       </div>
     </div>
   );

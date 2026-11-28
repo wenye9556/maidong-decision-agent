@@ -21,6 +21,7 @@ from .coupons import best_final_price
 from .gates import evaluate_gates, funnel_counts, needed_size, size_key
 from .pricing import evaluate_price
 from .repository import Repository
+from .reporting import summarize_reviews
 from .sanitizer import sanitize_text
 from .scoring import aggregate_category, compute_scores, resolve_weights
 from .subscores import (
@@ -39,6 +40,41 @@ def decide_size_constraints(profile: dict, product: dict | None = None) -> dict:
         "base_size": float(sizing.get("normal_eu", SIZE_NORMAL_EU)),
         "snug_size": float(sizing.get("snug_last_eu", SIZE_SNUG_LAST_EU)),
     }
+
+
+def build_constraint_cards(profile: dict, constraints: dict) -> list[dict]:
+    """由本次实际画像生成 UI 约束卡，避免自由输入与展示卡片脱节。"""
+    fields = profile.get("fields", {})
+    scene_value = (fields.get("scene_intensity") or {}).get("value")
+    scene_labels = {"casual": "随便玩玩", "regular": "常规训练", "amateur_match": "业余联赛", "league": "联赛"}
+    body = (fields.get("body_condition") or {}).get("value") or []
+    stars = constraints.get("star_preferences") or []
+    star_text = "、".join(str(s.get("player")) for s in stars) if stars else "无"
+    court_labels = {"outdoor_concrete": "室外水泥地", "outdoor_plastic": "室外塑胶", "indoor": "室内场地"}
+
+    def card(card_id: str, field: str, label: str, value, confidence: float, kind: str, quote: str | None = None, sensitive: bool = False) -> dict:
+        return {
+            "id": card_id,
+            "field": field,
+            "label": label,
+            "value": value,
+            "confidence": confidence,
+            "source": "user_dialog" if quote else "profile",
+            "evidence_quote": quote,
+            "constraint_type": kind,
+            "sensitive": sensitive,
+            "updated_at": f"{DEMO_TODAY} 10:02",
+        }
+
+    return [
+        card("c-01", "court", "场地", court_labels.get(constraints.get("court"), "待确认"), 0.98, "hard_gate", "场地"),
+        card("c-02", "scene", "场景", scene_labels.get(scene_value, "常规训练"), 0.9 if scene_value else 0.45, "context"),
+        card("c-03", "budget", "预算硬上限", f"¥{constraints['budget']}", 0.99, "hard_gate", "预算"),
+        card("c-04", "deadline", "时效", f"物流≤{constraints.get('shipping_days_max', 3)}天", 0.9, "context", "比赛"),
+        card("c-05", "ankle_injury", "脚踝历史", "既往旧伤" if "ankle_injury" in body else "未声明", 0.85 if "ankle_injury" in body else 0.4, "weight_shift", "踝" if "ankle_injury" in body else None, True),
+        card("c-06", "brace_required", "护踝", "比赛必戴" if constraints.get("brace_required") else "非强制", 0.9, "hard_gate", "护踝"),
+        card("c-07", "star_preferences", "球星偏好", star_text, 0.8, "preference_bonus", None),
+    ]
 
 
 def days_to_game() -> int:
@@ -95,7 +131,13 @@ def run_pipeline(
         if emit:
             ctx.emit(etype, stage, summary, payload)
 
-    # ---- Step 0: 衣橱比对（缺口三态）----
+    # ---- Step 0: 约束卡与衣橱比对（缺口三态）----
+    send(
+        "constraint_delta",
+        "gap",
+        "本次决策约束已生成；所有卡片都可回溯到画像或示例档案",
+        {"cards": build_constraint_cards(requirement_profile, constraints)},
+    )
     wardrobe_items = repo.wardrobe
     tread_override = constraints.get("wardrobe_tread_override")
     if tread_override is not None:
@@ -113,14 +155,26 @@ def run_pipeline(
         wardrobe_result["summary"],
         {"gap": wardrobe_result},
     )
-    if wardrobe_result["status"] in ("no_purchase_needed",):
-        out["terminal"] = "no_purchase_needed"
-        send(
-            "state_change",
-            "gap",
-            "终态：不建议买——现有装备足以覆盖场景",
-            {"terminal": "no_purchase_needed"},
+    if wardrobe_result["status"] in ("no_purchase_needed", "defer_purchase"):
+        out["terminal"] = wardrobe_result["status"]
+        terminal_summary = (
+            "终态：不建议买——现有装备足以覆盖场景"
+            if wardrobe_result["status"] == "no_purchase_needed"
+            else "终态：本场先穿旧鞋，赛后再购——不进入商品漏斗"
         )
+        send("state_change", "gap", terminal_summary, {"terminal": wardrobe_result["status"]})
+        send("done", "meta", "衣橱缺口判定完成，未触发商品搜索", {"terminal": wardrobe_result["status"]})
+        return out
+    if wardrobe_result["status"] == "needs_info":
+        out["terminal"] = "needs_info"
+        send(
+            "followup_suggested",
+            "gap",
+            "需要补充旧鞋磨损与穿着感受，不默认购买",
+            {"questions": ["旧鞋外底胎纹大约还剩多少？", "最近一次实战是否出现打滑或明显缓震衰减？"]},
+        )
+        send("state_change", "gap", "终态：信息不足——先补证据，再决定是否进入商品漏斗", {"terminal": "needs_info"})
+        send("done", "meta", "信息不足，已停止商品推荐", {"terminal": "needs_info"})
         return out
 
     # ---- Step 1: 全矩阵五闸 ----
@@ -228,6 +282,7 @@ def run_pipeline(
                 "price_quote": price_quote,
                 "product": product,
                 "reviews_count": len(reviews),
+                "review_summary": summarize_reviews(reviews),
             }
         )
         scored.append(ev)
@@ -266,6 +321,7 @@ def run_pipeline(
         if ev:
             product = repo.product_by_id(ev["product_id"])
             nr = build_notable_rejection(ev, product, headline)
+            nr["catalog_index"] = repo.products.index(product)
             notable.append(nr)
             bonus_txt = f"（偏好 +{nr['preference_bonus_shown']} 分仍拒）" if nr.get("preference_bonus_shown") else ""
             send(
@@ -281,8 +337,7 @@ def run_pipeline(
     plans = []
     for i, ev in enumerate(scored[:3]):
         product = repo.product_by_id(ev["product_id"])
-        force_conditional = (i == 0)  # D22-A：主推款「不确定」必出
-        plan = build_plan(ev, tiers[i], product, constraints, force_conditional)
+        plan = build_plan(ev, tiers[i], product, constraints)
         plans.append(plan)
     out["plans"] = plans
 
@@ -304,15 +359,14 @@ def run_pipeline(
         )
 
     # ---- Step 5: 三源摘要事件 ----
+    top_review_summary = plans[0]["fit_report"].get("review_summary") if plans else None
     send(
         "reviews_summarized",
-        "which",
-        "三源评价分析完成：官方主张与独立实测存在冲突时，结论站无赞助一侧",
+        "when",
+        "三源摘要完成：官方主张、模拟测评与模拟网友样本分层展示",
         {
-            "conflict_pairs": [
-                "官方宣称「透气升级」（快照）vs 模拟网友聚合样本「45 分钟后闷脚」",
-                "赞助博主宣称「耐磨没问题」vs 无赞助实测「水泥地 3 场后纹路变浅」",
-            ]
+            "product_id": plans[0]["product_id"] if plans else None,
+            "review_summary": top_review_summary,
         },
     )
 

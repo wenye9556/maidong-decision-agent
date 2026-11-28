@@ -80,9 +80,11 @@ def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
     }
 
 
-def verdict_for(ev: dict) -> tuple[str, list[str]]:
+def verdict_for(ev: dict, fit_matrix: dict) -> tuple[str, list[str]]:
     if not ev["ranking_eligible"]:
         return "uncertain", ["关键适配数据覆盖率不足 60%，不能进入正式排序"]
+    if fit_matrix["sizing"]["status"] == "unknown":
+        return "conditional", [fit_matrix["sizing"]["reason"] + "——按快照售后规则完成室内试穿核验"]
     if ev["conditional_only"]:
         return "conditional", ["部分维度数据覆盖有限——按快照售后规则完成室内试穿核验"]
     return "recommended", []
@@ -103,17 +105,47 @@ def uncertainty_actions(product: dict, constraints: dict) -> list[str]:
     return actions
 
 
+def summarize_reviews(reviews: list[dict]) -> dict:
+    """将三源数据整理为可审计摘要；官方内容仅作主张，不参与质量背书。"""
+    bloggers = [r for r in reviews if r.get("source") == "blogger"]
+    users = [r for r in reviews if r.get("source") == "user"]
+    positive: list[str] = []
+    negative: list[str] = []
+    for review in reviews:
+        positive.extend(t.get("tag") for t in review.get("positive_tags", []) if t.get("tag"))
+        negative.extend(t.get("tag") for t in review.get("negative_tags", []) if t.get("tag"))
+
+    conflicts: list[str] = []
+    official_text = " ".join(r.get("text", "") for r in reviews if r.get("source") == "official")
+    user_text = " ".join(r.get("text", "") for r in users)
+    if "透气" in official_text and "闷" in user_text:
+        conflicts.append("官方快照主张「透气升级」 vs 模拟网友聚合样本「连续实战后闷脚」")
+    sponsored_text = " ".join(r.get("text", "") for r in bloggers if r.get("sponsored"))
+    independent_text = " ".join(r.get("text", "") for r in bloggers if not r.get("sponsored"))
+    if "耐磨" in sponsored_text and any(word in independent_text + user_text for word in ("纹路变浅", "耐磨差", "不耐磨")):
+        conflicts.append("模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察")
+    return {
+        "blogger_count": len(bloggers),
+        "user_count": len(users),
+        "conflict_pairs": conflicts,
+        "top_positive_themes": list(dict.fromkeys(positive))[:4],
+        "top_negative_themes": list(dict.fromkeys(negative))[:4],
+        "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据",
+    }
+
+
 def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
     pid = product["product_id"]
     sku = ev["best_sku"]
     pq = ev["price_quote"]
     claims = []
 
+    price_prefix = "条件到手" if pq.get("is_conditional") else "到手"
     if pq["coupon_breakdown"]:
         coupon_txt = "+".join(f"{c['label']} {c['amount']}" for c in pq["coupon_breakdown"])
-        price_stmt = f"挂牌 ¥{pq['list_price']}，叠加{coupon_txt}后到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）"
+        price_stmt = f"挂牌 ¥{pq['list_price']}，叠加{coupon_txt}后{price_prefix} ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）"
     else:
-        price_stmt = f"到手 ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）"
+        price_stmt = f"{price_prefix} ¥{pq['final_price']}（{pq['timing_inputs']['price_position']}）"
     claims.append({
         "statement": price_stmt,
         "evidence_ids": [f"sku:{sku['sku_id']}.final_price", "rule:coupon_math"],
@@ -158,12 +190,9 @@ def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
     return claims
 
 
-def build_plan(ev: dict, tier: str, product: dict, constraints: dict, force_conditional: bool) -> dict:
+def build_plan(ev: dict, tier: str, product: dict, constraints: dict) -> dict:
     fit_matrix = build_fit_matrix(product, ev, constraints)
-    verdict, vreasons = verdict_for(ev)
-    if force_conditional and verdict == "recommended":
-        verdict = "conditional"
-        vreasons = ["鞋舌×护踝兼容性不确定——按快照售后规则完成室内试穿核验"]
+    verdict, vreasons = verdict_for(ev, fit_matrix)
 
     title = TIER_TITLES.get(tier, tier)
     if verdict == "conditional":

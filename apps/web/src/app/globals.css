@@ -28,6 +28,8 @@
 
 html,
 body {
+  min-width: 320px;
+  overflow-x: hidden;
   background: var(--color-canvas);
   color: var(--color-text-primary);
   font-family: "Inter", "Noto Sans SC", system-ui, -apple-system, sans-serif;
@@ -83,7 +85,40 @@ body {
   line-height: 26px;
 }
 
-/* scrollbar */
+button,
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: rgba(114, 228, 205, 0.28);
+  color: #f2f6fb;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-strong {
+    background: #0f1724;
+  }
+}
+
+.projector .text-xs {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

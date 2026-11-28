@@ -32,6 +32,10 @@ class Repository:
         return self._read("products.json")["products"]
 
     @property
+    def products_meta(self) -> dict:
+        return self._read("products.json").get("meta", {})
+
+    @property
     def coupons(self) -> list[dict]:
         return self._read("coupon_rules.json")["coupons"]
 

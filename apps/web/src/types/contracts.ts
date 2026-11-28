@@ -189,6 +189,7 @@ export type FitReport = {
   conflict_pairs?: string[];
   top_positive_themes?: string[];
   top_negative_themes?: string[];
+  method_note?: string;
 }) | null;
   evidence_ids: string[];
 };
@@ -220,7 +221,9 @@ export type PriceQuote = {
   series_min_final?: number;
   /** final/series_min 比值，≤1.03 视为接近低位 */
   final_vs_series_min?: number;
-  timing_advice: "BUY_NOW" | "WAIT" | "HOLD_REVIEW";
+  timing_advice: "BUY_NOW" | "BUY_IF_CONFIRMED" | "WAIT" | "HOLD_REVIEW" | "NO_TIME";
+  /** 买/等结论的可审计依据；无未来降价证据时不得输出 WAIT */
+  timing_reason?: string;
   timing_inputs: {
   /** 如『30 天序列内最低』『高于序列最低 8%』 */
   price_position: string;
@@ -249,6 +252,11 @@ export type Product = {
   court_type: "indoor" | "outdoor_concrete" | "outdoor_plastic" | "all"[];
   dusty_court_traction: number;
   outsole_durability: number;
+  /** 耐脏易清洁（外场鞋二级指标） */
+  dirt_resistance?: (number) | null;
+  colorway_heat?: (number) | null;
+  versatility?: (number) | null;
+  style_match_score?: (number) | null;
   lateral_stability: "high" | "medium" | "low" | "unknown";
   heel_lockdown?: number;
   torsion_support: boolean;

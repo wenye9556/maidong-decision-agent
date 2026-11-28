@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 
 from app.gates import evaluate_gates, funnel_counts  # noqa: E402
+from app.config import ENGINE_VERSION  # noqa: E402
 from app.orchestrator import DecisionContext, run_pipeline  # noqa: E402
 from app.repository import Repository  # noqa: E402
 from app.sanitizer import is_medical_triage_input, sanitize_text  # noqa: E402
@@ -227,7 +228,7 @@ def ablation() -> dict:
 def main() -> int:
     print("=" * 64)
     print("买得明白 · 评测报告（内部测试集）")
-    print(f"版本/日期: engine 1.0.0 / {time.strftime('%Y-%m-%d %H:%M')}")
+    print(f"版本/日期: engine {ENGINE_VERSION} / {time.strftime('%Y-%m-%d %H:%M')}")
     print("=" * 64)
 
     rows = scenario_results()

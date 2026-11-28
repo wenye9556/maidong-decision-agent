@@ -71,7 +71,8 @@
         "user_count": { "type": "integer" },
         "conflict_pairs": { "type": "array", "items": { "type": "string" } },
         "top_positive_themes": { "type": "array", "items": { "type": "string" } },
-        "top_negative_themes": { "type": "array", "items": { "type": "string" } }
+        "top_negative_themes": { "type": "array", "items": { "type": "string" } },
+        "method_note": { "type": "string" }
       },
       "additionalProperties": false
     },

@@ -3,94 +3,75 @@
 import { useState } from "react";
 import { useDecisionStore } from "@/lib/store";
 
-const STAGE_LABELS: Record<string, string> = {
-  gap: "该不该买",
-  which: "买哪双",
-  when: "买还是等",
-  auth: "授权",
-  meta: "",
+const STAGE_LABELS: Record<string, string> = { gap: "该不该买", which: "买哪双", when: "买还是等", auth: "授权", meta: "" };
+const EVENT_COLORS: Record<string, string> = {
+  wardrobe_matched: "#65d6a4", candidate_filter: "#72e4cd", candidate_rejected: "#ff8e98",
+  score_computed: "#72e4cd", plan_generated: "#72e4cd", price_evaluated: "#f5c66d",
+  authorization_granted: "#c5a8ff", audit_written: "#c5a8ff", error: "#ff8e98",
 };
 
-const EVENT_COLORS: Record<string, string> = {
-  wardrobe_matched: "#65d6a4",
-  candidate_filter: "#72e4cd",
-  candidate_rejected: "#ff8e98",
-  score_computed: "#72e4cd",
-  plan_generated: "#72e4cd",
-  price_evaluated: "#f5c66d",
-  authorization_granted: "#c5a8ff",
-  audit_written: "#c5a8ff",
-  error: "#ff8e98",
-};
+function safePayload(payload: unknown): string {
+  const text = JSON.stringify(payload, (key, value) => {
+    if (["source_input", "ankle_injury", "injury_history", "weight", "height"].includes(key)) return `[SENSITIVE:${key}]`;
+    return value;
+  }, 1);
+  return text.length > 2400 ? `${text.slice(0, 2400)}\n…（调试视图已截断）` : text;
+}
 
 export default function RightColumn() {
-  const released = useDecisionStore((s) => s.released);
+  const released = useDecisionStore((state) => state.released);
   const [expanded, setExpanded] = useState<number | null>(null);
-  const shown = released.slice(-8);
+  const shown = released.slice(-6);
+  const authorization = [...released].reverse().find((event) => event.event_type === "authorization_granted");
+  const currentLevel = (authorization?.payload as { level?: number } | undefined)?.level ?? 0;
+  const auditId = (authorization?.payload as { audit_id?: string } | undefined)?.audit_id;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="glass rounded-2xl p-4">
+      <section className="glass rounded-2xl p-4" aria-labelledby="timeline-title">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm font-semibold">决策轨迹</span>
-          <span className="text-[10px] text-[#8d9bad]">审计型事件流</span>
+          <span id="timeline-title" className="text-sm font-semibold">决策轨迹</span>
+          <span className="text-[11px] text-[#8d9bad]">{released.length} 事件 · 脱敏调试</span>
         </div>
         {shown.length === 0 ? (
-          <div className="text-xs text-[#8d9bad]">等待事件…</div>
+          <div className="rounded-lg bg-[#0b111b] p-3 text-xs leading-5 text-[#8d9bad]">等待事件。每次过滤、评分和授权都会在这里留下可复验记录。</div>
         ) : (
           <div className="flex flex-col">
-            {shown.map((ev) => {
-              const color = EVENT_COLORS[ev.event_type] ?? "#82b4ff";
-              const isOpen = expanded === ev.seq_id;
+            {shown.map((event) => {
+              const color = EVENT_COLORS[event.event_type] ?? "#82b4ff";
+              const isOpen = expanded === event.seq_id;
               return (
-                <button
-                  key={ev.seq_id}
-                  onClick={() => setExpanded(isOpen ? null : ev.seq_id)}
-                  className="focus-ring flex gap-2 border-l-2 py-2 pl-2 text-left transition-colors"
-                  style={{ borderColor: color }}
-                >
+                <button key={event.seq_id} onClick={() => setExpanded(isOpen ? null : event.seq_id)} aria-expanded={isOpen} className="focus-ring flex gap-2 border-l-2 py-2 pl-2 text-left transition-colors hover:bg-[#141f2e]/60" style={{ borderColor: color }}>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[10px] text-[#8d9bad]">#{ev.seq_id}</span>
-                      <span className="text-[10px]" style={{ color }}>
-                        {ev.event_type}
-                      </span>
-                      {STAGE_LABELS[ev.stage_label] && (
-                        <span className="rounded bg-[#141f2e] px-1 text-[9px] text-[#8d9bad]">
-                          {STAGE_LABELS[ev.stage_label]}
-                        </span>
-                      )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[11px] text-[#8d9bad]">#{event.seq_id}</span>
+                      <span className="text-[11px]" style={{ color }}>{event.event_type}</span>
+                      {STAGE_LABELS[event.stage_label] && <span className="rounded bg-[#141f2e] px-1.5 py-0.5 text-[11px] text-[#8d9bad]">{STAGE_LABELS[event.stage_label]}</span>}
                     </div>
-                    <div className="mt-0.5 truncate text-xs text-[#b8c4d4]">{ev.summary_text}</div>
-                    {isOpen && (
-                      <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-[#0b111b] p-2 text-[10px] leading-4 text-[#8d9bad]">
-                        {JSON.stringify(ev.payload, null, 1).slice(0, 2000)}
-                      </pre>
-                    )}
+                    <div className="mt-0.5 text-xs leading-5 text-[#b8c4d4]">{event.summary_text}</div>
+                    {isOpen && <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-[#0b111b] p-2 text-[11px] leading-4 text-[#8d9bad]">{safePayload(event.payload)}</pre>}
                   </div>
                 </button>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="glass rounded-2xl p-4">
-        <div className="mb-2 text-sm font-semibold">授权与审计</div>
+      <section className="glass rounded-2xl p-4" aria-labelledby="auth-summary-title">
+        <div className="mb-2 flex items-center justify-between"><span id="auth-summary-title" className="text-sm font-semibold">授权与审计</span><span className="text-xs text-[#72e4cd]">当前 L{currentLevel}</span></div>
         <div className="flex items-center gap-1.5">
-          {[0, 1, 2, 3].map((l) => (
-            <div key={l} className="flex-1">
-              <div
-                className={`h-1.5 rounded-full ${l === 0 ? "bg-[#72e4cd]" : "bg-[#141f2e]"}`}
-              />
-              <div className="mt-1 text-center text-[10px] text-[#8d9bad]">L{l}</div>
+          {[0, 1, 2, 3].map((level) => (
+            <div key={level} className="flex-1">
+              <div className={`h-1.5 rounded-full ${level <= currentLevel && level < 3 ? "bg-[#72e4cd]" : "bg-[#141f2e]"}`} />
+              <div className="mt-1 text-center text-[11px] text-[#8d9bad]">L{level}</div>
             </div>
           ))}
         </div>
         <div className="mt-2 text-[11px] leading-5 text-[#8d9bad]">
-          当前 L0 仅分析。L3 锁单未开放：未接真实交易接口。所有动作均为模拟策略演示。
+          {currentLevel === 0 ? "默认仅分析。L3 锁单未开放：未接真实交易接口。" : `已显式确认 L${currentLevel} 模拟动作${auditId ? ` · ${auditId}` : ""}`} 所有动作均不真实执行。
         </div>
-      </div>
+      </section>
     </div>
   );
 }

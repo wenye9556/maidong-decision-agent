@@ -22,22 +22,22 @@ function WorkbenchInner() {
   }, [projector]);
 
   return (
-    <div className="flex h-screen flex-col bg-[#070b12] text-[#f2f6fb]">
+    <div className="flex min-h-[100dvh] flex-col bg-[#070b12] text-[#f2f6fb] lg:h-[100dvh]">
       <TopBar />
       <GoldenThreadNav />
-      <div className="flex flex-1 gap-4 overflow-hidden px-6 pb-4">
-        <aside className="w-72 shrink-0 overflow-y-auto">
+      <div className="flex flex-1 flex-col gap-4 overflow-visible px-4 pb-6 pt-4 lg:overflow-hidden lg:flex-row lg:px-6 lg:pb-4 lg:pt-0">
+        <aside className="w-full shrink-0 overflow-visible lg:w-72 lg:overflow-y-auto">
           <LeftColumn />
         </aside>
-        <main className="w-[720px] flex-1 overflow-y-auto rounded-2xl bg-[#0b111b] p-6">
+        <main className="min-w-0 flex-1 overflow-visible rounded-2xl bg-[#0b111b] p-3 sm:p-4 lg:overflow-y-auto lg:p-6">
           <CenterStage />
         </main>
-        <aside className="w-[352px] shrink-0 overflow-y-auto">
+        <aside className="w-full shrink-0 overflow-visible lg:w-[352px] lg:overflow-y-auto">
           <RightColumn />
         </aside>
       </div>
       <CockpitHotkeys />
-      <div className="pointer-events-none fixed bottom-2 left-3 z-50 text-[11px] text-[#8d9bad]">
+      <div className="pointer-events-none relative bottom-auto left-auto z-50 px-4 pb-4 text-[11px] text-[#8d9bad] lg:fixed lg:bottom-2 lg:left-3 lg:px-0 lg:pb-0">
         演示数据：真实商品快照 + 标注模拟内容 · 不做医疗建议 · 不代下单
       </div>
     </div>
@@ -46,7 +46,7 @@ function WorkbenchInner() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center text-[#8d9bad]">加载中…</div>}>
+    <Suspense fallback={<div className="flex min-h-[100dvh] items-center justify-center text-[#8d9bad]">加载中…</div>}>
       <WorkbenchInner />
     </Suspense>
   );
