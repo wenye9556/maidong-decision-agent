@@ -1,18 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { AnimatePresence } from "framer-motion";
 import TopBar from "@/components/TopBar";
 import GoldenThreadNav from "@/components/GoldenThreadNav";
 import LeftColumn from "@/components/LeftColumn";
 import CenterStage from "@/components/CenterStage";
 import RightColumn from "@/components/RightColumn";
 import CockpitHotkeys from "@/components/CockpitHotkeys";
+import HookOverlay from "@/components/HookOverlay";
 
 function WorkbenchInner() {
   const params = useSearchParams();
   const projector = params.get("projector") === "1";
+  // ?hook=0 跳过开场对比页（排练/录屏用）；默认演示路径展示
+  const skipHook = params.get("hook") === "0";
+  const [hookVisible, setHookVisible] = useState(!skipHook);
+  // 水合安全：overlay 仅在客户端挂载后渲染（SSR HTML 与客户端初始 HTML 必须一致，
+  // 否则 hydration 失配会让整棵树的事件绑定坏死——所有点击/change 静默失效）
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (projector) {
@@ -23,6 +35,9 @@ function WorkbenchInner() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#070b12] text-[#f2f6fb] lg:h-[100dvh]">
+      <AnimatePresence>
+        {mounted && hookVisible && <HookOverlay onDismiss={() => setHookVisible(false)} />}
+      </AnimatePresence>
       <TopBar />
       <GoldenThreadNav />
       <div className="flex flex-1 flex-col gap-4 overflow-visible px-4 pb-6 pt-4 lg:overflow-hidden lg:flex-row lg:px-6 lg:pb-4 lg:pt-0">

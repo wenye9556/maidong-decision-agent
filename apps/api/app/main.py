@@ -196,6 +196,38 @@ def create_decision(body: dict) -> JSONResponse:
         return JSONResponse({"error": "未知演示模式"}, status_code=400)
     if not user_input or len(user_input) > 1000:
         return JSONResponse({"error": "需求描述需为 1—1000 个字符"}, status_code=400)
+    # 医疗分诊优先于模式绑定：任何模式下医疗输入都走分诊，不触发商品搜索（S10）
+    if is_medical_triage_input(user_input):
+        decision_id = f"d-{uuid.uuid4().hex[:10]}"
+        DECISIONS[decision_id] = {
+            "mode": mode,
+            "triage": True,
+            "input": user_input,
+            "events": [
+                {
+                    "seq_id": 1,
+                    "decision_id": decision_id,
+                    "event_type": "error",
+                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "stage_label": "meta",
+                    "summary_text": MEDICAL_TRIAGE_RESPONSE,
+                    "payload": {"triage": "medical", "response": MEDICAL_TRIAGE_RESPONSE},
+                    "mode": mode,
+                },
+                {
+                    "seq_id": 2,
+                    "decision_id": decision_id,
+                    "event_type": "done",
+                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "stage_label": "meta",
+                    "summary_text": "医疗分诊：未触发商品搜索",
+                    "payload": {"terminal": "medical_triage"},
+                    "mode": mode,
+                },
+            ],
+            "status": "done",
+        }
+        return JSONResponse({"decision_id": decision_id, "mode": mode, "triage": "medical"})
     if mode == "replay" and user_input != GOLDEN_INPUT:
         return JSONResponse({"error": "轨迹回放只绑定黄金输入；编辑需求请选择离线重算或联网 LLM"}, status_code=409)
     decision_id = f"d-{uuid.uuid4().hex[:10]}"

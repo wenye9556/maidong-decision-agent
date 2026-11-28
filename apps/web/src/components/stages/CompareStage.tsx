@@ -118,10 +118,84 @@ export default function CompareStage({ focus }: { focus?: "price" | "plans" }) {
             ))}
           </div>
           {plans[selected] && <PlanDetail plan={plans[selected]} />}
+          <FeedbackChips />
         </>
       ) : (
         <div className="glass rounded-2xl p-5 text-sm leading-6 text-[#b8c4d4]">
           {status === "done" ? "当前约束下没有通过全部硬闸的方案。请调整预算、场地或时效；系统不会为了凑出推荐而放宽硬约束。" : "等待方案生成…（演讲者按 → 推进）"}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 反馈闭环（B21 兑现）：不满意 → chips → 确定性约束重跑 → 新一轮卡牌（审计留痕） */
+function FeedbackChips() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const decisionId = useDecisionStore((s) => s.decisionId);
+  const connect = useDecisionStore((s) => s.connect);
+  const reset = useDecisionStore((s) => s.reset);
+
+  const chips: { key: string; label: string; patch: Record<string, unknown>; note: string }[] = [
+    { key: "cheaper", label: "太贵了", patch: { budget: 450 }, note: "预算上限降至 ¥450 重跑" },
+    { key: "no_breakin", label: "不想磨合", patch: { max_breakin_sessions: 0 }, note: "只保留零磨合即战力" },
+    { key: "no_brace", label: "其实不戴护踝", patch: { brace_required: false }, note: "移除护踝约束重跑（更多鞋型进入候选）" },
+    { key: "tighter", label: "明天就要", patch: { shipping_days_max: 1 }, note: "只保留次日达渠道" },
+  ];
+
+  const rerun = async (chip: (typeof chips)[number]) => {
+    if (!decisionId || busy) return;
+    setBusy(chip.key);
+    try {
+      const res = await fetch(`/api/decisions/${decisionId}/constraints`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patch: chip.patch }),
+      });
+      const data = await res.json();
+      if (data.decision_id) {
+        reset();
+        connect(data.decision_id);
+      }
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="mt-1">
+      {!open ? (
+        <button
+          onClick={() => setOpen(true)}
+          className="focus-ring text-xs text-[#8d9bad] underline underline-offset-2 transition-colors hover:text-[#b8c4d4]"
+        >
+          不满意？
+        </button>
+      ) : (
+        <div className="glass rounded-xl p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs text-[#8d9bad]">反馈驱动约束重跑（全程审计留痕）</span>
+            <button onClick={() => setOpen(false)} className="text-[10px] text-[#52677c]">
+              收起
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {chips.map((chip) => (
+              <button
+                key={chip.key}
+                onClick={() => rerun(chip)}
+                disabled={busy !== null}
+                title={chip.note}
+                className="focus-ring rounded-full border border-[#52677c] px-3 py-1 text-xs text-[#b8c4d4] transition-colors hover:border-[#72e4cd] hover:text-[#72e4cd] disabled:opacity-40"
+              >
+                {busy === chip.key ? "重算中…" : chip.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-1.5 text-[10px] text-[#8d9bad]">
+            每个反馈都是确定性约束修改——引擎现场重算，不是话术
+          </div>
         </div>
       )}
     </div>
