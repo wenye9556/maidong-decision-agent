@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useDecisionStore } from "@/lib/store";
 import { EvidenceBadgeList } from "@/components/EvidenceBadge";
 import { CardEnter, RollingNumber } from "@/components/motion";
+import ShoeImage, { useShoeManifest } from "@/components/ShoeImage";
 import type { SSEEventEnvelope } from "@/types/contracts";
 
 const ShoeStage = dynamic(() => import("@/components/three/ShoeStage"), {
@@ -295,14 +296,22 @@ function PriceRadar({ plan }: { plan: Plan }) {
 function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected: boolean; onClick: () => void; index?: number }) {
   const color = TIER_COLORS[plan.tier_tag] ?? "#72e4cd";
   const sizing = plan.fit_report.dimensions.sizing;
+  const shoeManifest = useShoeManifest();
   return (
     <CardEnter index={index}>
     <button
       onClick={onClick}
       aria-pressed={selected}
-      className={`glass h-full min-h-48 w-full rounded-2xl p-4 text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
+      className={`glass h-full min-h-48 w-full overflow-hidden rounded-2xl text-left transition-transform hover:-translate-y-0.5 ${selected ? "selected-glow" : ""}`}
     >
-      <div className="flex h-full flex-col justify-between gap-3">
+      <ShoeImage
+        manifest={shoeManifest}
+        productId={plan.product_id}
+        alt={`${plan.product_name} 商品图（快照）`}
+        className="h-28 w-full"
+        rounded="rounded-t-2xl rounded-none"
+      />
+      <div className="flex h-full flex-col justify-between gap-3 p-4">
         <div className="min-w-0">
           <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ background: `${color}22`, color }}>
             {plan.title}
