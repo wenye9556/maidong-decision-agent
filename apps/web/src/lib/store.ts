@@ -60,11 +60,14 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
   // 用户确认：默认联网 LLM 模式（离线回放/重算仍为演示现场主推兜底）
   mode: "live_llm",
   status: "idle",
+  // 关键修正（v2.1）：默认自动播放——事件到达即释放。
+  // 驾驶舱手动控制是演讲者的可选项（按 M 切换），不是用户体验的默认门槛：
+  // 否则观众看到的是永远卡在"正在理解你的需求"，事件全部压在缓冲区无人释放。
   errorMessage: null,
   buffered: [],
   released: [],
   currentStage: "gap",
-  presenterControl: true,
+  presenterControl: false,
   funnelCounts: [],
   gateEvents: [],
   gapSummary: null,
