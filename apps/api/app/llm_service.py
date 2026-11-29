@@ -28,8 +28,8 @@ EXTRACT_ENUMS = {
 }
 
 EXTRACT_SYSTEM_PROMPT = """你是购物需求理解器。从用户的非标准需求描述中抽取结构化画像。
-只输出 JSON，不要输出任何其他文字。每个字段给出 confidence(0-1) 与 evidence_quote（原句中的证据片段，无则 null）。
-禁止输出医疗建议相关字段。拿不准的字段 value 给 null。
+只输出 JSON，不要输出任何其他文字。每个字段给出 confidence(0-1) 与 evidence_quote（原句证据片段，不超过 8 个字，无则 null）。
+输出务必精简，不要格式化空白。禁止输出医疗建议相关字段。拿不准的字段 value 给 null。
 
 输出 schema：
 {
@@ -237,6 +237,9 @@ def extract_requirement(
             "response_format": {"type": "json_object"},
             "temperature": 0.1,
             "max_tokens": 1200,
+            # deepseek-3.2 推理链实测使延迟 ×2-3 且偶发 JSON 破损；
+            # reasoning_effort=none 实测 3.9s 稳定干净 JSON（scripts/test_llm_params.py）
+            "reasoning_effort": "none",
         }
         with httpx.Client(timeout=timeout) as client:
             resp = client.post(

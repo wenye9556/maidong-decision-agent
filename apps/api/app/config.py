@@ -50,8 +50,10 @@ if _env_file.exists():
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
-LLM_TIMEOUT_EXTRACT = 2.5
-LLM_TIMEOUT_EXPLAIN = 4.0
+# deepseek-3.2 reasoning_effort=none 实测抽取约 4—9s（完整 schema 偶发 9s）；
+# 超时上限 12s，超时/失败一律无缝回退确定性模板，界面不中断
+LLM_TIMEOUT_EXTRACT = float(os.environ.get("LLM_TIMEOUT_EXTRACT", "12.0"))
+LLM_TIMEOUT_EXPLAIN = float(os.environ.get("LLM_TIMEOUT_EXPLAIN", "8.0"))
 
 # ---- 评分卡 ----
 CATEGORY_PRIORS = {
