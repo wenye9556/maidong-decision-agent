@@ -349,7 +349,14 @@ def patch_constraints(decision_id: str, body: dict) -> JSONResponse:
     allowed = {
         "budget", "brace_required", "wardrobe_tread_override", "shipping_days_max",
         "court", "foot_width", "weight_kg", "max_breakin_sessions",
+        "base_size", "position",
     }
+    if "base_size" in patch and (not isinstance(patch["base_size"], (int, float)) or not 34 <= patch["base_size"] <= 52):
+        return JSONResponse({"error": "鞋码需在 34—52 之间"}, status_code=400)
+    if "weight_kg" in patch and (not isinstance(patch["weight_kg"], (int, float)) or not 40 <= patch["weight_kg"] <= 150):
+        return JSONResponse({"error": "体重需在 40—150kg 之间"}, status_code=400)
+    if "position" in patch and patch["position"] not in ("guard", "wing", "big", "unknown"):
+        return JSONResponse({"error": "未知位置类型"}, status_code=400)
     if any(key not in allowed for key in patch):
         return JSONResponse({"error": "包含不支持的约束字段", "allowed": sorted(allowed)}, status_code=400)
     if "budget" in patch and (not isinstance(patch["budget"], (int, float)) or not 100 <= patch["budget"] <= 100000):
@@ -358,6 +365,11 @@ def patch_constraints(decision_id: str, body: dict) -> JSONResponse:
         return JSONResponse({"error": "胎纹百分比需在 0—100 之间"}, status_code=400)
     if "court" in patch and patch["court"] not in ("indoor", "outdoor_concrete", "outdoor_plastic"):
         return JSONResponse({"error": "未知场地类型"}, status_code=400)
+
+    # 尺码联动：改 base_size 未给 snug_size 时按 +0.5 推导（偏窄楦大半码的档案规则）
+    if "base_size" in patch:
+        patch = dict(patch)
+        patch.setdefault("snug_size", float(patch["base_size"]) + 0.5)
 
     forked = dec["mode"] == "replay"
     new_id = f"d-{uuid.uuid4().hex[:10]}"

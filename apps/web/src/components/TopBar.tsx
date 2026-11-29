@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useDecisionStore, type DemoManifest, type DemoMode } from "@/lib/store";
+import ProfileEditor from "@/components/ProfileEditor";
 
 const MODE_LABELS = {
   replay: { label: "离线·轨迹回放", color: "#82b4ff" },
@@ -43,9 +44,7 @@ export default function TopBar() {
       </div>
 
       <div className="hidden items-center gap-2 text-xs xl:flex">
-        <a href="/manage" className="focus-ring rounded-full border border-[#52677c] px-3 py-1 text-[#b8c4d4] transition-colors hover:border-[#72e4cd]">
-          示例档案 · 42.5码 · 78kg · 后卫
-        </a>
+        <ProfileEditor />
         <span className="rounded-full bg-[#141f2e] px-2.5 py-1 text-[#8d9bad]">业余联赛 · 室外水泥</span>
       </div>
 
