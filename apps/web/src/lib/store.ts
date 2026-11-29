@@ -57,7 +57,8 @@ let eventSource: EventSource | null = null;
 
 export const useDecisionStore = create<DecisionState>((set, get) => ({
   decisionId: null,
-  mode: "replay",
+  // 用户确认：默认联网 LLM 模式（离线回放/重算仍为演示现场主推兜底）
+  mode: "live_llm",
   status: "idle",
   errorMessage: null,
   buffered: [],
