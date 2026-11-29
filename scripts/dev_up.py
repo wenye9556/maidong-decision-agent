@@ -99,7 +99,7 @@ def main() -> int:
         print()
         print("就绪。演示入口: http://127.0.0.1:3100")
         print("投影模式:   http://127.0.0.1:3100/?projector=1")
-        print("驾驶舱:     → 下一批 | ⇧→ 阶段末 | A 全部释放")
+        print("驾驶舱:     [右箭头] 下一批 | [Shift+右箭头] 阶段末 | [A] 全部释放")
         return 0
     return 1
 
