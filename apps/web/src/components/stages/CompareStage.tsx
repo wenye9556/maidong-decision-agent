@@ -6,12 +6,14 @@ import { useDecisionStore } from "@/lib/store";
 import { EvidenceBadgeList } from "@/components/EvidenceBadge";
 import { CardEnter, RollingNumber } from "@/components/motion";
 import ShoeImage, { useShoeManifest } from "@/components/ShoeImage";
+import ReviewVideoLink from "@/components/ReviewVideoLink";
 import type { SSEEventEnvelope } from "@/types/contracts";
 
 const ShoeStage = dynamic(() => import("@/components/three/ShoeStage"), {
   ssr: false,
   loading: () => <div className="flex h-60 items-center justify-center rounded-xl bg-[#0b111b] text-xs text-[#8d9bad]">3D 鞋台加载中…</div>,
 });
+void ShoeStage; // 保留组件文件供后续结构图解复用；实物图为主视觉（用户决策）
 
 interface Claim {
   statement: string;
@@ -347,18 +349,9 @@ function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected
   );
 }
 
-const DIM_HOTSPOT: Record<string, string | null> = {
-  traction: null,
-  durability: null,
-  stability: "lateral",
-  sizing: "tongue",
-  stock_logistics: null,
-  breakin: "heel",
-};
-
 function PlanDetail({ plan }: { plan: Plan }) {
   const dims = plan.fit_report.dimensions;
-  const [hotspot, setHotspot] = useState<string | null>(null);
+  const shoeManifest = useShoeManifest();
   const dimLabels: Record<string, string> = {
     traction: "灰尘抓地",
     durability: "外底耐磨",
@@ -371,18 +364,27 @@ function PlanDetail({ plan }: { plan: Plan }) {
     <div className="glass rounded-2xl p-4">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm font-semibold">适配矩阵 · {plan.product_name}</span>
-        <span className="text-[10px] text-[#8d9bad]">点击矩阵行 → 鞋台聚焦对应结构</span>
+        <span className="text-[10px] text-[#8d9bad]">绿黄红灰 = 适合/注意/不适合/不确定</span>
       </div>
       <div className="flex flex-col gap-3 lg:flex-row">
         <div className="w-full shrink-0 lg:w-[46%]">
-          <ShoeStage hotspot={hotspot} />
+          {/* 实物图替代风格化鞋雕（用户反馈：解剖模型视觉不达标）。
+              测评封面已含真实鞋图+使用场景；视频链接见下方卡片。 */}
+          <ShoeImage
+            manifest={shoeManifest}
+            productId={plan.product_id}
+            alt={`${plan.product_name} 实物图（快照）`}
+            className="aspect-[4/3] w-full"
+            rounded="rounded-xl"
+            showBadge={false}
+          />
+          <ReviewVideoLink manifest={shoeManifest} productId={plan.product_id} />
         </div>
         <div className="grid flex-1 grid-cols-1 gap-1.5">
           {Object.entries(dims).map(([key, dim]) => (
-            <button
+            <div
               key={key}
-              onClick={() => setHotspot(DIM_HOTSPOT[key] ?? null)}
-              className="focus-ring flex items-center gap-2 rounded-lg bg-[#141f2e] px-2.5 py-2 text-left transition-colors hover:bg-[#1a2636]"
+              className="flex items-center gap-2 rounded-lg bg-[#141f2e] px-2.5 py-2 text-left"
             >
               <span
                 className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
@@ -394,7 +396,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
                 <div className="text-[10px] text-[#8d9bad]">{dimLabels[key] ?? key}</div>
                 <div className="truncate text-xs text-[#b8c4d4]">{dim.reason}</div>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>
