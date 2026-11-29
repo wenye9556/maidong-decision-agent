@@ -94,8 +94,8 @@ function Balls({ counts, starIds }: { counts: number[]; starIds: number[] }) {
       animFrom.current = balls.current.map((b) => b.fromLayer);
     }
     animStart.current = now;
-    // 动画窗口内持续 invalidate（约 1 秒），之后静止
-    const end = now + 1100;
+    // 动画窗口内持续 invalidate（错峰+弹出最长约 1.5 秒），之后静止
+    const end = now + 1600;
     let raf: number;
     const pump = () => {
       invalidate();
@@ -114,33 +114,44 @@ function Balls({ counts, starIds }: { counts: number[]; starIds: number[] }) {
     const mesh = meshRef.current;
     if (!mesh) return;
     const elapsed = animStart.current < 0 ? 9999 : performance.now() - animStart.current;
-    const t = Math.min(1, elapsed / 900);
-    const ease = 1 - Math.pow(1 - t, 3);
 
     for (let i = 0; i < balls.current.length; i++) {
       const ball = balls.current[i];
       const target = targets[i] ?? { layer: 0, out: false };
       const from = animFrom.current[i] ?? ball.fromLayer;
-      const layerF = from + (target.layer - from) * ease;
+
+      // 每球错峰 + 重力坠落：淘汰球先下落（重力曲线），再横向弹出
+      const delay = target.out ? (i % 7) * 70 : 0;
+      const dur = target.out ? 620 : 500;
+      const localT = Math.min(1, Math.max(0, (elapsed - delay) / dur));
+      // 重力：加速下落（easeInQuad）+ 着陆微弹（overshoot 4%）
+      const fall = localT * localT;
+      const bounce = localT >= 0.85 && target.out ? Math.sin((localT - 0.85) / 0.15 * Math.PI) * 0.06 : 0;
+      const layerF = from + (target.layer - from) * fall;
       const layerIdx = Math.min(4, Math.max(0, Math.floor(layerF)));
 
-      // 位置：环平面同心圆分布；淘汰球向外缘漂移并下沉
       const baseRadius = RING_RADII[layerIdx] * ball.radialSeed;
-      const outDrift = target.out ? ease * 0.9 : 0;
-      const radius = baseRadius * (1 + outDrift);
-      const y = (4 - layerF) * RING_STEP * 0.9 + 0.4 - (target.out ? ease * 0.4 : 0);
+      // 淘汰球：先落闸层（fall 完成 60%），再横向弹出（后 40%）
+      const ejectT = target.out ? Math.max(0, (localT - 0.6) / 0.4) : 0;
+      const ejectEase = 1 - Math.pow(1 - Math.min(1, ejectT), 3);
+      const radius = baseRadius * (1 + ejectEase * 0.9);
+      const y =
+        (4 - layerF) * RING_STEP * 0.9 + 0.4 - (target.out ? fall * 0.4 : 0) + bounce;
 
       dummy.position.set(
-        Math.cos(ball.angle) * radius,
+        Math.cos(ball.angle) * radius + ejectEase * 2.2,
         y,
         Math.sin(ball.angle) * radius,
       );
-      dummy.scale.setScalar(1);
+      // 弹出时微缩
+      dummy.scale.setScalar(target.out ? 1 - ejectEase * 0.25 : 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
 
-      // 颜色：淘汰球变红（硬性终态，不依赖插值方向）
-      const col = target.out ? COLOR_REJECT : COLOR_PASS;
+      // 颜色：淘汰球在坠落过程中渐变红（比终态硬切更有叙事感）
+      const col = target.out
+        ? COLOR_PASS.clone().lerp(COLOR_REJECT, Math.min(1, localT * 1.6))
+        : COLOR_PASS;
       mesh.setColorAt(i, col);
 
       if (starRingRef.current) {

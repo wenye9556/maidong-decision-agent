@@ -283,7 +283,9 @@ function PriceRadar({ plan }: { plan: Plan }) {
         </div>
         <div className="rounded-lg bg-[#141f2e] p-2">
           <div className="text-[#8d9bad]">目标尺码库存</div>
-          <div className="text-[#f5c66d]">快照时记录为 {pq.timing_inputs.stock_at_snapshot} 双</div>
+          <div className="text-[#f5c66d]" title={`快照时记录为 ${pq.timing_inputs.stock_at_snapshot} 双（以平台实时为准）。库存只影响等待风险，不构成购买理由`}>
+            库存 {pq.timing_inputs.stock_at_snapshot} 双
+          </div>
         </div>
       </div>
       <div className="mt-3 rounded-lg border border-[#65d6a4]/40 bg-[#65d6a4]/10 p-2.5 text-sm leading-6 text-[#65d6a4]">

@@ -2,6 +2,7 @@
 
 import { useDecisionStore } from "@/lib/store";
 import dynamic from "next/dynamic";
+import ShoeImage, { useShoeManifest } from "@/components/ShoeImage";
 import { EvidenceBadgeList } from "@/components/EvidenceBadge";
 
 const Funnel3D = dynamic(() => import("@/components/three/Funnel3D"), {
@@ -14,16 +15,17 @@ const Funnel3D = dynamic(() => import("@/components/three/Funnel3D"), {
 });
 
 const GATE_LABELS: Record<string, string> = {
-  G1: "场地/场景",
-  G2: "尺码/库存/物流",
-  G3: "预算硬闸",
-  G4: "稳定/护踝/耐磨",
+  G1: "能不能打水泥地",
+  G2: "有没有你的码",
+  G3: "超没超预算",
+  G4: "护得住脚踝吗",
 };
 
 export default function FunnelStage() {
   const gateEvents = useDecisionStore((s) => s.gateEvents);
   const counts = useDecisionStore((s) => s.funnelCounts);
   const released = useDecisionStore((s) => s.released);
+  const shoeManifest = useShoeManifest();
   const starIds = released
     .filter((event) => event.event_type === "candidate_rejected")
     .map((event) => (event.payload as { rejection?: { preference_bonus_shown?: number | null; catalog_index?: number } }).rejection)
@@ -88,15 +90,26 @@ export default function FunnelStage() {
             } }).rejection;
             if (!r) return null;
             const isStar = (r.preference_bonus_shown ?? 0) > 0;
+            const pid = productIdOfRejection(r);
             return (
               <div
                 key={r.product_name}
-                className={`glass rounded-xl border-l-2 p-3 ${isStar ? "border-[#c5a8ff]" : "border-[#ff8e98]"}`}
+                className={`glass overflow-hidden rounded-xl border-l-2 ${isStar ? "border-[#c5a8ff]" : "border-[#ff8e98]"}`}
               >
+                {pid && (
+                  <ShoeImage
+                    manifest={shoeManifest}
+                    productId={pid}
+                    alt={`${r.product_name} 商品图（快照）`}
+                    className="h-20 w-full"
+                    rounded="rounded-none"
+                  />
+                )}
+                <div className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-sm font-semibold text-[#f2f6fb]">{r.product_name}</span>
                   <span className="shrink-0 rounded bg-[#ff8e98]/15 px-1.5 py-0.5 text-[10px] text-[#ff8e98]">
-                    {r.failed_gate} 拒
+                    {GATE_LABELS[r.failed_gate ?? ""] ?? r.failed_gate} · 出局
                   </span>
                 </div>
                 {r.headline && (
@@ -116,6 +129,7 @@ export default function FunnelStage() {
                 {r.price_note != null && (
                   <div className="mt-1 text-[10px] text-[#8d9bad]">最优到手 ¥{r.price_note}</div>
                 )}
+                </div>
               </div>
             );
           })}
@@ -123,3 +137,15 @@ export default function FunnelStage() {
     </div>
   );
 }
+
+/** 拒绝卡 product_id 解析（payload 里有就用，没有则按名字关键词回退） */
+function productIdOfRejection(r: { product_name?: string; product_id?: string }): string | null {
+  if (r.product_id) return r.product_id;
+  const name = (r.product_name ?? "").toLowerCase();
+  if (name.includes("lebron 23")) return "p-lbj23";
+  if (name.includes("gt cut")) return "p-gtcut4";
+  if (name.includes("why not")) return "p-wnz6";
+  if (name.includes("witness")) return "p-witness8";
+  return null;
+}
+
