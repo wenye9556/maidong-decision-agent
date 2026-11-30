@@ -112,7 +112,7 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
     };
 
     [
-      "session_started", "constraint_delta", "requirement_profile", "tool_start", "tool_result",
+      "session_started", "thinking", "constraint_delta", "requirement_profile", "tool_start", "tool_result",
       "wardrobe_matched", "candidate_filter", "candidate_rejected", "score_computed",
       "plan_generated", "price_evaluated", "reviews_summarized", "followup_suggested",
       "state_change", "authorization_requested", "authorization_granted", "audit_written",

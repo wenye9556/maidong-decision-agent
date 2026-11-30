@@ -6,7 +6,7 @@
 import type { SSEEventEnvelope } from "@/types/contracts";
 
 export interface Bubble {
-  kind: "text" | "card" | "action" | "system";
+  kind: "text" | "card" | "action" | "system" | "thinking";
   text: string;
   cardType?: "constraints" | "wardrobe" | "funnel" | "plans" | "price" | "auth" | "medical";
   tone?: "neutral" | "positive" | "warning" | "danger" | "star";
@@ -56,6 +56,9 @@ export function eventToBubble(event: SSEEventEnvelope): Bubble | null {
   switch (type) {
     case "session_started":
       return null; // 不进对话流
+    case "thinking":
+      // 思考足迹：Agent 的"心理活动"，用区别于正式答案的轻气泡
+      return { kind: "thinking", text: summary, tone: "neutral", event };
     case "requirement_profile":
       return { kind: "text", text: GREETING, tone: "neutral", event };
     case "constraint_delta":

@@ -142,7 +142,35 @@ def run_decision_async(decision_id: str, mode: str, patch: dict | None = None) -
     dec["events"] = ctx.events
     try:
         user_input = dec.get("input", GOLDEN_INPUT)
+        # 思考过程可视化（v2.2）：LLM 抽取需要 5—12 秒，期间必须让用户看到 Agent 在想什么，
+        # 否则前端就是死寂。先出足迹，再开始昂贵的抽取调用。
+        mode_label = {"live_llm": "联网·LLM 理解", "local_recompute": "本地规则解析", "replay": "回放"}[mode]
+        ctx.emit(
+            "thinking",
+            "meta",
+            f"收到。先看看你想干什么（{mode_label}）",
+            {"phase": "understanding", "input_preview": user_input[:80]},
+        )
         profile = profile_for_input(user_input, mode)
+        # 足迹事件立即持久化到 journal（SSE 是拉取式，worker 太快时第一帧可能被错过，
+        # 所以决策级事件全部用 ctx.emit 落进 DECISIONS journal，不因运行速度丢失）
+        hard = profile.get("hard_constraints") or {}
+        hard_bits = []
+        if hard.get("budget"):
+            hard_bits.append(f"预算 {hard['budget']}")
+        if hard.get("court"):
+            hard_bits.append("水泥地" if hard["court"] == "outdoor_concrete" else hard["court"])
+        if hard.get("brace_required"):
+            hard_bits.append("要戴护踝")
+        if hard.get("deadline_days"):
+            hard_bits.append(f"{hard['deadline_days']} 天倒计时")
+        if hard_bits:
+            ctx.emit(
+                "thinking",
+                "meta",
+                "听明白了几个硬条件：" + "、".join(hard_bits) + "——先翻你衣橱，别急着推鞋",
+                {"phase": "constraints_extracted", "hard": {k: hard.get(k) for k in ("budget", "court", "brace_required", "deadline_days")}},
+            )
         constraints = constraints_with_profile(base_constraints(), profile)
         for key, value in (patch or {}).items():
             constraints[key] = value

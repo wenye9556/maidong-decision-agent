@@ -12,6 +12,7 @@
       "type": "string",
       "enum": [
         "session_started",
+        "thinking",
         "constraint_delta",
         "requirement_profile",
         "tool_start",

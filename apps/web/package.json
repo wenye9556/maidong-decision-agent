@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node node_modules/next/dist/bin/next dev -p 3100",
-    "build": "node node_modules/next/dist/bin/next build",
+    "build": "node scripts/build.js",
     "start": "node node_modules/next/dist/bin/next start -p 3100",
     "lint": "node node_modules/next/dist/bin/next lint",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit"

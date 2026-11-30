@@ -405,7 +405,7 @@ export type RequirementProfile = {
 export type SSEEventEnvelope = {
   seq_id: number;
   decision_id: string;
-  event_type: "session_started" | "constraint_delta" | "requirement_profile" | "tool_start" | "tool_result" | "wardrobe_matched" | "candidate_filter" | "candidate_rejected" | "score_computed" | "plan_generated" | "price_evaluated" | "reviews_summarized" | "followup_suggested" | "state_change" | "authorization_requested" | "authorization_granted" | "audit_written" | "golden_answer" | "error" | "done";
+  event_type: "session_started" | "thinking" | "constraint_delta" | "requirement_profile" | "tool_start" | "tool_result" | "wardrobe_matched" | "candidate_filter" | "candidate_rejected" | "score_computed" | "plan_generated" | "price_evaluated" | "reviews_summarized" | "followup_suggested" | "state_change" | "authorization_requested" | "authorization_granted" | "audit_written" | "golden_answer" | "error" | "done";
   timestamp: string;
   /** 金线四步：该不该买/买哪双/现在买还是等/允许做什么 */
   stage_label: "gap" | "which" | "when" | "auth" | "meta";

@@ -186,6 +186,20 @@ export default function ChatColumn() {
                 </motion.div>
               );
             }
+            // 思考足迹：轻量斜体气泡——这是 Agent 的心理活动，不是正式答案
+            if (bubble.kind === "thinking") {
+              return (
+                <motion.div
+                  key={m.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-2 pl-1 text-xs italic text-[#82b4ff]"
+                >
+                  <span className="inline-block h-1 w-1 animate-pulse rounded-full bg-[#82b4ff]" />
+                  {bubble.text}
+                </motion.div>
+              );
+            }
             const tone = TONE_STYLES[bubble.tone ?? "neutral"];
             return (
               <motion.div
