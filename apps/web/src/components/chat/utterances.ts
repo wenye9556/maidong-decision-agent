@@ -107,14 +107,17 @@ export function eventToBubble(event: SSEEventEnvelope): Bubble | null {
         tone: "warning",
         event,
       };
-    case "golden_answer":
+    case "golden_answer": {
+      // LLM 解说之声（live 模式）：payload.voice 存在时优先用，模板为兜底
+      const voice = (event.payload as { voice?: string | null }).voice;
       return {
         kind: "card",
         cardType: "auth",
-        text: "最后一步，你说了算。我能帮你做什么、不能做什么，权力在你手里。",
-        tone: "neutral",
+        text: voice || "最后一步，你说了算。我能帮你做什么、不能做什么，权力在你手里。",
+        tone: "positive",
         event,
       };
+    }
     case "state_change":
       return { kind: "system", text: summary, tone: "neutral", event };
     case "error":
