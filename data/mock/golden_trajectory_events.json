@@ -3,7 +3,7 @@
   "seq_id": 1,
   "decision_id": "golden-trajectory",
   "event_type": "session_started",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "meta",
   "summary_text": "决策会话开始（离线·轨迹回放素材）",
   "payload": {
@@ -16,7 +16,7 @@
   "seq_id": 2,
   "decision_id": "golden-trajectory",
   "event_type": "requirement_profile",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "gap",
   "summary_text": "需求画像解析完成：业余联赛/水泥地/护踝/时限明确",
   "payload": {
@@ -34,7 +34,7 @@
   "seq_id": 3,
   "decision_id": "golden-trajectory",
   "event_type": "constraint_delta",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "gap",
   "summary_text": "本次决策约束已生成；所有卡片都可回溯到画像或示例档案",
   "payload": {
@@ -43,7 +43,7 @@
      "id": "c-01",
      "field": "court",
      "label": "场地",
-     "value": "待确认",
+     "value": "室外水泥地",
      "confidence": 0.98,
      "source": "user_dialog",
      "evidence_quote": "场地",
@@ -115,11 +115,35 @@
      "id": "c-07",
      "field": "star_preferences",
      "label": "球星偏好",
-     "value": "lebron、wade",
+     "value": "lebron",
      "confidence": 0.8,
      "source": "profile",
      "evidence_quote": null,
      "constraint_type": "preference_bonus",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-08",
+     "field": "base_size",
+     "label": "尺码",
+     "value": "42.5 码",
+     "confidence": 0.95,
+     "source": "user_dialog",
+     "evidence_quote": "码",
+     "constraint_type": "hard_gate",
+     "sensitive": false,
+     "updated_at": "2026-11-30 10:02"
+    },
+    {
+     "id": "c-09",
+     "field": "position",
+     "label": "打法",
+     "value": "后卫/突破",
+     "confidence": 0.85,
+     "source": "user_dialog",
+     "evidence_quote": "突破",
+     "constraint_type": "context",
      "sensitive": false,
      "updated_at": "2026-11-30 10:02"
     }
@@ -131,7 +155,7 @@
   "seq_id": 4,
   "decision_id": "golden-trajectory",
   "event_type": "wardrobe_matched",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "gap",
   "summary_text": "旧实战鞋外底胎纹仅剩 15%——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1",
   "payload": {
@@ -160,7 +184,7 @@
   "seq_id": 5,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "G1 场地/场景：28 → 12",
   "payload": {
@@ -168,6 +192,13 @@
    "label": "场地/场景",
    "before": 28,
    "after": 12,
+   "total": 28,
+   "budget": 800,
+   "base_size": 42.5,
+   "snug_size": 43.0,
+   "court": "outdoor_concrete",
+   "brace_required": true,
+   "max_breakin_sessions": 2,
    "eliminated": [
     {
      "product_id": "p-gtcut4",
@@ -284,7 +315,7 @@
   "seq_id": 6,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "G2 尺码/库存/物流：12 → 9",
   "payload": {
@@ -292,6 +323,13 @@
    "label": "尺码/库存/物流",
    "before": 12,
    "after": 9,
+   "total": 28,
+   "budget": 800,
+   "base_size": 42.5,
+   "snug_size": 43.0,
+   "court": "outdoor_concrete",
+   "brace_required": true,
+   "max_breakin_sessions": 2,
    "eliminated": [
     {
      "product_id": "p-witness8",
@@ -319,7 +357,7 @@
   "seq_id": 7,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "G3 预算硬闸：9 → 6",
   "payload": {
@@ -327,6 +365,13 @@
    "label": "预算硬闸",
    "before": 9,
    "after": 6,
+   "total": 28,
+   "budget": 800,
+   "base_size": 42.5,
+   "snug_size": 43.0,
+   "court": "outdoor_concrete",
+   "brace_required": true,
+   "max_breakin_sessions": 2,
    "eliminated": [
     {
      "product_id": "p-wow12",
@@ -354,7 +399,7 @@
   "seq_id": 8,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_filter",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "G4 稳定/护踝/耐磨收敛：6 → 3",
   "payload": {
@@ -362,6 +407,13 @@
    "label": "稳定/护踝/耐磨收敛",
    "before": 6,
    "after": 3,
+   "total": 28,
+   "budget": 800,
+   "base_size": 42.5,
+   "snug_size": 43.0,
+   "court": "outdoor_concrete",
+   "brace_required": true,
+   "max_breakin_sessions": 2,
    "eliminated": [
     {
      "product_id": "p-lbj23",
@@ -375,7 +427,7 @@
      "product_id": "p-wnz6",
      "reasons": [
       "侧向稳定性 low（联赛强度需 high）",
-      "缺少抗扭结构"
+      "缺少抗扭结构（联赛强度必需）"
      ]
     },
     {
@@ -392,7 +444,7 @@
   "seq_id": 9,
   "decision_id": "golden-trajectory",
   "event_type": "score_computed",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "3 双通过全部硬闸，两级评分卡排序完成",
   "payload": {
@@ -403,24 +455,32 @@
     "reputation": 17.391304347826086,
     "fit": 28.695652173913043
    },
+   "funnel_counts": [
+    28,
+    12,
+    9,
+    6,
+    3
+   ],
+   "passed_count": 3,
    "top": [
     {
      "product_id": "p-qc14e",
      "base_score": 83.7,
-     "preference_bonus": 10,
-     "ranking_score": 93.7
-    },
-    {
-     "product_id": "p-wow11",
-     "base_score": 79.4,
-     "preference_bonus": 10,
-     "ranking_score": 89.4
+     "preference_bonus": 0,
+     "ranking_score": 83.7
     },
     {
      "product_id": "p-kai1",
      "base_score": 83.5,
      "preference_bonus": 0,
      "ranking_score": 83.5
+    },
+    {
+     "product_id": "p-wow11",
+     "base_score": 79.5,
+     "preference_bonus": 0,
+     "ranking_score": 79.5
     }
    ]
   },
@@ -430,7 +490,7 @@
   "seq_id": 10,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "拒绝 Nike LeBron 23（偏好 +13 分仍拒）：鞋内空间与硬质护踝冲突",
   "payload": {
@@ -474,7 +534,7 @@
   "seq_id": 11,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "拒绝 Nike GT Cut 4：非室外水泥地设计（室内取向）",
   "payload": {
@@ -526,7 +586,7 @@
   "seq_id": 12,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "拒绝 Jordan Why Not Zer0.6：侧向稳定性 low（联赛强度需 high）",
   "payload": {
@@ -543,7 +603,7 @@
       "gate": "G4"
      },
      {
-      "reason": "缺少抗扭结构",
+      "reason": "缺少抗扭结构（联赛强度必需）",
       "evidence_ids": [
        "prod:p-wnz6.torsion_support"
       ],
@@ -563,7 +623,7 @@
   "seq_id": 13,
   "decision_id": "golden-trajectory",
   "event_type": "candidate_rejected",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "which",
   "summary_text": "拒绝 Nike LeBron Witness 8 EP（偏好 +13 分仍拒）：目标尺码 42.5 全渠道快照时无库存",
   "payload": {
@@ -575,7 +635,8 @@
      {
       "reason": "目标尺码 42.5 全渠道快照时无库存",
       "evidence_ids": [
-       "sku:s-witness8-tb-b.stock.42.5"
+       "sku:s-witness8-tb-b.stock.42.5",
+       "sku:s-witness8-tb.shipping_days"
       ],
       "gate": "G2"
      },
@@ -600,7 +661,7 @@
   "seq_id": 14,
   "decision_id": "golden-trajectory",
   "event_type": "plan_generated",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "when",
   "summary_text": "三方案生成：李宁 韦德全城14 ENCORE（最合适·有条件推荐）领衔",
   "payload": {
@@ -620,8 +681,8 @@
      "fit_report": {
       "product_id": "p-qc14e",
       "base_score": 83.7,
-      "preference_bonus": 10,
-      "ranking_score": 93.7,
+      "preference_bonus": 0,
+      "ranking_score": 83.7,
       "dimensions": {
        "traction": {
         "status": "green",
@@ -655,7 +716,7 @@
        },
        "stock_logistics": {
         "status": "yellow",
-        "reason": "目标尺码快照时记录为 2 双；物流 2 天",
+        "reason": "目标尺码快照时记录为 2 双；物流 2 天；赛前缓冲 2 天（含磨合）",
         "evidence_ids": [
          "sku:s-qc14e-tmall.stock",
          "sku:s-qc14e-tmall.shipping_days"
@@ -930,193 +991,6 @@
     {
      "tier_tag": "worry_free",
      "title": "最省心",
-     "product_id": "p-wow11",
-     "sku_id": "s-wow11-jd",
-     "product_name": "李宁 韦德之道11",
-     "colorway": "甜橙",
-     "colorway_hex": [
-      "#d43a2f",
-      "#f5e6d0"
-     ],
-     "platform": "jd",
-     "fit_report": {
-      "product_id": "p-wow11",
-      "base_score": 79.4,
-      "preference_bonus": 10,
-      "ranking_score": 89.4,
-      "dimensions": {
-       "traction": {
-        "status": "green",
-        "reason": "灰尘环境抓地 8/10",
-        "evidence_ids": [
-         "prod:p-wow11.dusty_court_traction"
-        ]
-       },
-       "durability": {
-        "status": "yellow",
-        "reason": "外底耐磨 5/10",
-        "evidence_ids": [
-         "prod:p-wow11.outsole_durability"
-        ]
-       },
-       "stability": {
-        "status": "green",
-        "reason": "侧向稳定性 high+抗扭结构",
-        "evidence_ids": [
-         "prod:p-wow11.lateral_stability",
-         "prod:p-wow11.torsion_support"
-        ]
-       },
-       "sizing": {
-        "status": "green",
-        "reason": "鞋内空间兼容护踝",
-        "evidence_ids": [
-         "prod:p-wow11.ankle_brace_compatible",
-         "prod:p-wow11.instep_pressure_risk"
-        ]
-       },
-       "stock_logistics": {
-        "status": "green",
-        "reason": "目标尺码快照时记录为 6 双；物流 2 天",
-        "evidence_ids": [
-         "sku:s-wow11-jd.stock",
-         "sku:s-wow11-jd.shipping_days"
-        ]
-       },
-       "breakin": {
-        "status": "yellow",
-        "reason": "需 1 次磨合",
-        "evidence_ids": [
-         "prod:p-wow11.breakin_sessions_required"
-        ]
-       }
-      },
-      "coverage": {
-       "price": 0.8,
-       "performance": 1.0,
-       "aesthetics": 1.0,
-       "reputation": 1.0,
-       "fit": 1.0
-      },
-      "verdict": "recommended",
-      "verdict_reasons": [],
-      "category_scores": {
-       "price": 8.514,
-       "performance": 7.91,
-       "aesthetics": 8.75,
-       "reputation": 6.125,
-       "fit": 8.85
-      },
-      "review_summary": {
-       "blogger_count": 3,
-       "user_count": 8,
-       "conflict_pairs": [
-        "模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察"
-       ],
-       "top_positive_themes": [
-        "耐磨（赞助宣称）",
-        "室内性能顶级",
-        "颜值高",
-        "窄脚包裹好"
-       ],
-       "top_negative_themes": [
-        "外底磨损快",
-        "偏窄压脚背",
-        "价格跳水"
-       ],
-       "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据"
-      },
-      "evidence_ids": [
-       "prod:p-wow11.dusty_court_traction",
-       "prod:p-wow11.outsole_durability",
-       "prod:p-wow11.lateral_stability",
-       "prod:p-wow11.torsion_support",
-       "prod:p-wow11.ankle_brace_compatible",
-       "prod:p-wow11.instep_pressure_risk",
-       "sku:s-wow11-jd.stock",
-       "sku:s-wow11-jd.shipping_days",
-       "prod:p-wow11.breakin_sessions_required"
-      ]
-     },
-     "price_quote": {
-      "sku_id": "s-wow11-jd",
-      "list_price": 669,
-      "coupon_breakdown": [
-       {
-        "rule_id": "c-jd-sports80",
-        "label": "京东运动品类券",
-        "amount": 80,
-        "scope": "platform",
-        "condition": "京东运动户外满 599 可用"
-       }
-      ],
-      "final_price": 589,
-      "is_conditional": false,
-      "price_series_30d": [],
-      "series_provenance": "synthetic_series",
-      "series_min_final": null,
-      "final_vs_series_min": null,
-      "timing_advice": "HOLD_REVIEW",
-      "timing_reason": "价格或时间证据不足，建议人工复核",
-      "timing_inputs": {
-       "price_position": "无序列数据",
-       "arrival_buffer_days": 2,
-       "stock_at_snapshot": 6
-      },
-      "stock_note": "快照时记录为 6 双",
-      "channel_risk": null
-     },
-     "claims": [
-      {
-       "statement": "挂牌 ¥669，叠加京东运动品类券 80后到手 ¥589（无序列数据）",
-       "evidence_ids": [
-        "sku:s-wow11-jd.final_price",
-        "rule:coupon_math"
-       ],
-       "polarity": "positive",
-       "claim_type": "price"
-      },
-      {
-       "statement": "2 天到货，赛前留 2 天缓冲（含磨合）",
-       "evidence_ids": [
-        "sku:s-wow11-jd.shipping_days"
-       ],
-       "polarity": "positive",
-       "claim_type": "logistics"
-      },
-      {
-       "statement": "目标尺码快照时记录为 6 双——库存只改变等待风险",
-       "evidence_ids": [
-        "sku:s-wow11-jd.stock"
-       ],
-       "polarity": "neutral",
-       "claim_type": "stock"
-      },
-      {
-       "statement": "灰尘抓地 8/10、外底耐磨 5/10、侧向稳定 high",
-       "evidence_ids": [
-        "prod:p-wow11.dusty_court_traction",
-        "prod:p-wow11.outsole_durability",
-        "prod:p-wow11.lateral_stability"
-       ],
-       "polarity": "positive",
-       "claim_type": "performance"
-      },
-      {
-       "statement": "三源存在冲突：模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察——结论站无赞助实测一侧",
-       "evidence_ids": [
-        "rev:p-wow11.conflict"
-       ],
-       "polarity": "uncertain",
-       "claim_type": "review"
-      }
-     ],
-     "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥4.1",
-     "uncertainty_actions": []
-    },
-    {
-     "tier_tag": "star_alternative",
-     "title": "球星替代",
      "product_id": "p-kai1",
      "sku_id": "s-kai1-tmall",
      "product_name": "安踏 KAI1 欧文一代",
@@ -1164,7 +1038,7 @@
        },
        "stock_logistics": {
         "status": "green",
-        "reason": "目标尺码快照时记录为 9 双；物流 1 天",
+        "reason": "目标尺码快照时记录为 9 双；物流 1 天；赛前缓冲 4 天（含磨合）",
         "evidence_ids": [
          "sku:s-kai1-tmall.stock",
          "sku:s-kai1-tmall.shipping_days"
@@ -1419,6 +1293,315 @@
      ],
      "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥3.2",
      "uncertainty_actions": []
+    },
+    {
+     "tier_tag": "star_alternative",
+     "title": "球星替代",
+     "product_id": "p-wow11",
+     "sku_id": "s-wow11-jd",
+     "product_name": "李宁 韦德之道11",
+     "colorway": "甜橙",
+     "colorway_hex": [
+      "#d43a2f",
+      "#f5e6d0"
+     ],
+     "platform": "jd",
+     "fit_report": {
+      "product_id": "p-wow11",
+      "base_score": 79.5,
+      "preference_bonus": 0,
+      "ranking_score": 79.5,
+      "dimensions": {
+       "traction": {
+        "status": "green",
+        "reason": "灰尘环境抓地 8/10",
+        "evidence_ids": [
+         "prod:p-wow11.dusty_court_traction"
+        ]
+       },
+       "durability": {
+        "status": "yellow",
+        "reason": "外底耐磨 5/10",
+        "evidence_ids": [
+         "prod:p-wow11.outsole_durability"
+        ]
+       },
+       "stability": {
+        "status": "green",
+        "reason": "侧向稳定性 high+抗扭结构",
+        "evidence_ids": [
+         "prod:p-wow11.lateral_stability",
+         "prod:p-wow11.torsion_support"
+        ]
+       },
+       "sizing": {
+        "status": "green",
+        "reason": "鞋内空间兼容护踝",
+        "evidence_ids": [
+         "prod:p-wow11.ankle_brace_compatible",
+         "prod:p-wow11.instep_pressure_risk"
+        ]
+       },
+       "stock_logistics": {
+        "status": "green",
+        "reason": "目标尺码快照时记录为 6 双；物流 2 天；赛前缓冲 2 天（含磨合）",
+        "evidence_ids": [
+         "sku:s-wow11-jd.stock",
+         "sku:s-wow11-jd.shipping_days"
+        ]
+       },
+       "breakin": {
+        "status": "yellow",
+        "reason": "需 1 次磨合",
+        "evidence_ids": [
+         "prod:p-wow11.breakin_sessions_required"
+        ]
+       }
+      },
+      "coverage": {
+       "price": 1.0,
+       "performance": 1.0,
+       "aesthetics": 1.0,
+       "reputation": 1.0,
+       "fit": 1.0
+      },
+      "verdict": "recommended",
+      "verdict_reasons": [],
+      "category_scores": {
+       "price": 8.711,
+       "performance": 7.91,
+       "aesthetics": 8.75,
+       "reputation": 6.125,
+       "fit": 8.85
+      },
+      "review_summary": {
+       "blogger_count": 3,
+       "user_count": 8,
+       "conflict_pairs": [
+        "模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察"
+       ],
+       "top_positive_themes": [
+        "室内性能顶级",
+        "耐磨（赞助宣称）",
+        "颜值高",
+        "窄脚包裹好"
+       ],
+       "top_negative_themes": [
+        "外底磨损快",
+        "偏窄压脚背",
+        "价格跳水"
+       ],
+       "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据"
+      },
+      "evidence_ids": [
+       "prod:p-wow11.dusty_court_traction",
+       "prod:p-wow11.outsole_durability",
+       "prod:p-wow11.lateral_stability",
+       "prod:p-wow11.torsion_support",
+       "prod:p-wow11.ankle_brace_compatible",
+       "prod:p-wow11.instep_pressure_risk",
+       "sku:s-wow11-jd.stock",
+       "sku:s-wow11-jd.shipping_days",
+       "prod:p-wow11.breakin_sessions_required"
+      ]
+     },
+     "price_quote": {
+      "sku_id": "s-wow11-jd",
+      "list_price": 669,
+      "coupon_breakdown": [
+       {
+        "rule_id": "c-jd-sports80",
+        "label": "京东运动品类券",
+        "amount": 80,
+        "scope": "platform",
+        "condition": "京东运动户外满 599 可用"
+       }
+      ],
+      "final_price": 589,
+      "is_conditional": false,
+      "price_series_30d": [
+       {
+        "day_offset": -29,
+        "final_price": 649
+       },
+       {
+        "day_offset": -28,
+        "final_price": 649
+       },
+       {
+        "day_offset": -27,
+        "final_price": 649
+       },
+       {
+        "day_offset": -26,
+        "final_price": 649
+       },
+       {
+        "day_offset": -25,
+        "final_price": 649
+       },
+       {
+        "day_offset": -24,
+        "final_price": 649
+       },
+       {
+        "day_offset": -23,
+        "final_price": 649
+       },
+       {
+        "day_offset": -22,
+        "final_price": 649
+       },
+       {
+        "day_offset": -21,
+        "final_price": 649
+       },
+       {
+        "day_offset": -20,
+        "final_price": 629,
+        "promo_label": "双11 返场窗口"
+       },
+       {
+        "day_offset": -19,
+        "final_price": 629
+       },
+       {
+        "day_offset": -18,
+        "final_price": 629
+       },
+       {
+        "day_offset": -17,
+        "final_price": 629
+       },
+       {
+        "day_offset": -16,
+        "final_price": 629
+       },
+       {
+        "day_offset": -15,
+        "final_price": 629
+       },
+       {
+        "day_offset": -14,
+        "final_price": 619
+       },
+       {
+        "day_offset": -13,
+        "final_price": 619
+       },
+       {
+        "day_offset": -12,
+        "final_price": 619
+       },
+       {
+        "day_offset": -11,
+        "final_price": 619
+       },
+       {
+        "day_offset": -10,
+        "final_price": 619
+       },
+       {
+        "day_offset": -9,
+        "final_price": 619
+       },
+       {
+        "day_offset": -8,
+        "final_price": 619
+       },
+       {
+        "day_offset": -7,
+        "final_price": 619
+       },
+       {
+        "day_offset": -6,
+        "final_price": 599
+       },
+       {
+        "day_offset": -5,
+        "final_price": 599
+       },
+       {
+        "day_offset": -4,
+        "final_price": 599
+       },
+       {
+        "day_offset": -3,
+        "final_price": 599
+       },
+       {
+        "day_offset": -2,
+        "final_price": 599
+       },
+       {
+        "day_offset": -1,
+        "final_price": 599
+       },
+       {
+        "day_offset": 0,
+        "final_price": 599
+       }
+      ],
+      "series_provenance": "synthetic_series",
+      "series_min_final": 599,
+      "final_vs_series_min": 0.9833,
+      "timing_advice": "BUY_NOW",
+      "timing_reason": "接近序列低位且赛前缓冲充足；库存只影响等待风险",
+      "timing_inputs": {
+       "price_position": "在该演示序列内最低",
+       "arrival_buffer_days": 2,
+       "stock_at_snapshot": 6
+      },
+      "stock_note": "快照时记录为 6 双",
+      "channel_risk": null
+     },
+     "claims": [
+      {
+       "statement": "挂牌 ¥669，叠加京东运动品类券 80后到手 ¥589（在该演示序列内最低）",
+       "evidence_ids": [
+        "sku:s-wow11-jd.final_price",
+        "rule:coupon_math"
+       ],
+       "polarity": "positive",
+       "claim_type": "price"
+      },
+      {
+       "statement": "2 天到货，赛前留 2 天缓冲（含磨合）",
+       "evidence_ids": [
+        "sku:s-wow11-jd.shipping_days"
+       ],
+       "polarity": "positive",
+       "claim_type": "logistics"
+      },
+      {
+       "statement": "目标尺码快照时记录为 6 双——库存只改变等待风险",
+       "evidence_ids": [
+        "sku:s-wow11-jd.stock"
+       ],
+       "polarity": "neutral",
+       "claim_type": "stock"
+      },
+      {
+       "statement": "灰尘抓地 8/10、外底耐磨 5/10、侧向稳定 high",
+       "evidence_ids": [
+        "prod:p-wow11.dusty_court_traction",
+        "prod:p-wow11.outsole_durability",
+        "prod:p-wow11.lateral_stability"
+       ],
+       "polarity": "positive",
+       "claim_type": "performance"
+      },
+      {
+       "statement": "三源存在冲突：模拟赞助测评的耐磨主张 vs 模拟独立测评/网友样本的磨损观察——结论站无赞助实测一侧",
+       "evidence_ids": [
+        "rev:p-wow11.conflict"
+       ],
+       "polarity": "uncertain",
+       "claim_type": "review"
+      }
+     ],
+     "cost_per_game_note": "按每周 2 场穿 18 个月 ≈ 每场 ¥4.1",
+     "uncertainty_actions": []
     }
    ],
    "funnel_counts": [
@@ -1435,7 +1618,7 @@
   "seq_id": 15,
   "decision_id": "golden-trajectory",
   "event_type": "price_evaluated",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "when",
   "summary_text": "李宁 韦德全城14 ENCORE：在该演示序列内最低，缓冲 2 天——现在买",
   "payload": {
@@ -1604,7 +1787,7 @@
   "seq_id": 16,
   "decision_id": "golden-trajectory",
   "event_type": "reviews_summarized",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "when",
   "summary_text": "三源摘要完成：官方主张、模拟测评与模拟网友样本分层展示",
   "payload": {
@@ -1636,11 +1819,12 @@
   "seq_id": 17,
   "decision_id": "golden-trajectory",
   "event_type": "golden_answer",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "auth",
   "summary_text": "决策报告生成完毕",
   "payload": {
-   "text": "系统检查衣橱确认已有球衣、球袜和右脚硬质护踝，但旧实战鞋外底已磨平——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1。因为右踝旧伤且比赛必戴护踝，28 双被确定性过滤到 3 双（28→12→9→6→3）：拒绝 Nike LeBron 23（获得透明的 +13 分偏好加成但仍被拒绝——鞋内空间与硬质护踝冲突、侧向稳定性 medium（联赛强度需 high））；拒绝 Nike GT Cut 4（非室外水泥地设计（室内取向）、外底耐磨不足（3/10 < 5），水泥地磨损快）；拒绝 Jordan Why Not Zer0.6（侧向稳定性 low（联赛强度需 high）、缺少抗扭结构）。我们推荐 李宁 韦德全城14 ENCORE（最合适·有条件推荐）：挂牌 ¥490 叠加天猫平台品类券 30+李宁官旗店铺券 20后 到手 ¥440，在该演示序列内最低，物流 2 天，赛前还有 2 天缓冲含磨合——按每周 2 场穿 18 个月 ≈ 每场 ¥3.1。一个诚实的保留：鞋舌系带与硬质护踝的兼容性标记为不确定——建议到货后带护踝在室内地毯试穿 15 分钟，按该款快照售后规则完成核验（以平台实时规则为准）。最后，当前授权级别 L0：经你确认升级 L1/L2 后，系统模拟生成领券与试穿核验清单和售罄盯守并写入审计——不下单、不真实执行、不会真发通知。",
+   "text": "系统检查衣橱：旧实战鞋外底胎纹仅剩 15%——灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1。因为右踝旧伤且比赛必戴护踝，28 双被确定性过滤到 3 双（28→12→9→6→3）：拒绝 Nike LeBron 23（获得透明的 +13 分偏好加成但仍被拒绝——鞋内空间与硬质护踝冲突、侧向稳定性 medium（联赛强度需 high））；拒绝 Nike GT Cut 4（非室外水泥地设计（室内取向）、外底耐磨不足（3/10 < 5），水泥地磨损快）；拒绝 Jordan Why Not Zer0.6（侧向稳定性 low（联赛强度需 high）、缺少抗扭结构（联赛强度必需））。我们推荐 李宁 韦德全城14 ENCORE（最合适·有条件推荐）：挂牌 ¥490 叠加天猫平台品类券 30+李宁官旗店铺券 20后 到手 ¥440，在该演示序列内最低，物流 2 天，赛前还有 2 天缓冲含磨合——按每周 2 场穿 18 个月 ≈ 每场 ¥3.1。一个诚实的保留：鞋舌系带与硬质护踝的兼容性标记为不确定——建议到货后带护踝在室内地毯试穿 15 分钟，按该款快照售后规则完成核验（以平台实时规则为准）。最后，当前授权级别 L0：经你确认升级 L1/L2 后，系统模拟生成领券与试穿核验清单和售罄盯守并写入审计——不下单、不真实执行、不会真发通知。",
+   "voice": null,
    "plans_count": 3
   },
   "mode": "replay"
@@ -1649,7 +1833,7 @@
   "seq_id": 18,
   "decision_id": "golden-trajectory",
   "event_type": "done",
-  "timestamp": "2026-11-27T23:02:43",
+  "timestamp": "2026-11-30T12:34:05",
   "stage_label": "meta",
   "summary_text": "决策流水线完成",
   "payload": {

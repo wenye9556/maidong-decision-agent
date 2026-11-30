@@ -143,6 +143,9 @@ def main() -> int:
     constraints = {
         "budget": 800, "base_size": 42.5, "snug_size": 43.0,
         "brace_required": True, "shipping_days_max": 3,
+        # 金线剧本人物场景：业余联赛——G4 稳定性/抗扭按比赛强度硬闸。
+        # 缺这个键时引擎按 regular 放宽，漏斗会和金线口径错位
+        "scene_intensity": "amateur_match",
     }
     evals = []
     for p in repo.products:

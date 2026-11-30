@@ -16,37 +16,20 @@ sys.path.insert(0, str(ROOT / "apps" / "api"))
 sys.path.insert(0, str(ROOT))
 
 from app.config import ENGINE_VERSION, SCHEMA_VERSION, RENDERER_VERSION, SNAPSHOT_ID, GOLDEN_INPUT  # noqa: E402
-from app.orchestrator import DecisionContext, run_pipeline  # noqa: E402
+from app.main import base_constraints, constraints_with_profile  # noqa: E402  单一事实源：与线上校验同一实现
+from app.orchestrator import DecisionContext, decision_hash, run_pipeline  # noqa: E402
 from app.repository import Repository  # noqa: E402
 
 DATA = ROOT / "data" / "mock"
-
-
-def base_constraints(repo) -> dict:
-    jersey_colors = [
-        item["color_hex"] for item in repo.wardrobe
-        if item.get("category") == "jersey" and item.get("color_hex")
-    ]
-    prof = repo.profile.get("profile", {})
-    return {
-        "budget": 800,
-        "base_size": 42.5,
-        "snug_size": 43.0,
-        "brace_required": True,
-        "weight_kg": prof.get("weight_kg", 78),
-        "foot_width": prof.get("foot_width", "narrow"),
-        "position": prof.get("position", "guard"),
-        "star_preferences": prof.get("star_preferences", []),
-        "wardrobe_colors": jersey_colors,
-        "shipping_days_max": 3,
-    }
 
 
 def main() -> int:
     repo = Repository()
     ctx = DecisionContext("golden-trajectory", "replay")
     profile = json.loads((DATA / "golden_requirement_profile.json").read_text(encoding="utf-8"))
-    constraints = base_constraints(repo)
+    # 与 run_decision_async 完全同一条约束推导链：画像合并 + 基础档案，
+    # 否则回放轨迹和线上重算会出现两种引擎口径（历史雷区：两套 base_constraints 各自漂移）
+    constraints = constraints_with_profile(base_constraints(), profile)
 
     # 会话起始事件（演示开场）
     ctx.emit("session_started", "meta", "决策会话开始（离线·轨迹回放素材）", {
@@ -74,7 +57,9 @@ def main() -> int:
 
     manifest = {
         "snapshot_id": SNAPSHOT_ID,
-        "input_hash": hashlib.sha256(GOLDEN_INPUT.encode("utf-8")).hexdigest()[:16],
+        # 与 verify_replay_manifest 同一口径：decision_hash(input, base_constraints())——
+        # 历史实现用裸输入哈希，和校验端从来对不上，是潜伏的不一致
+        "input_hash": decision_hash(GOLDEN_INPUT, base_constraints()),
         "engine_version": ENGINE_VERSION,
         "schema_version": SCHEMA_VERSION,
         "renderer_version": RENDERER_VERSION,

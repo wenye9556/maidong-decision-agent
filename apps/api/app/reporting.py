@@ -62,7 +62,19 @@ def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
         and product.get("instep_pressure_risk") in ("medium", "unknown")
     )
 
-    sizing_status = "unknown" if tongue_uncertain else ("green" if product.get("ankle_brace_compatible") else "red")
+    if not constraints.get("brace_required"):
+        # 用户不戴护踝时，鞋舌×护踝维度根本不适用——不能拿护踝兼容性给人扣红
+        sizing_status = "green"
+        sizing_reason = "未要求护踝兼容——鞋内空间维度不适用"
+    elif tongue_uncertain:
+        sizing_status = "unknown"
+        sizing_reason = "鞋舌系带空间×硬质护踝兼容性缺少多用户验证——不确定"
+    elif product.get("ankle_brace_compatible"):
+        sizing_status = "green"
+        sizing_reason = "鞋内空间兼容护踝"
+    else:
+        sizing_status = "red"
+        sizing_reason = "鞋内空间与护踝冲突"
 
     # 库存物流状态同时看物流天数与赛前缓冲天数：只有「快」不等于「赶得上」
     if shipping > 3 or (buffer_days is not None and buffer_days < 0):
@@ -93,11 +105,7 @@ def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
         },
         "sizing": {
             "status": sizing_status,
-            "reason": (
-                "鞋舌系带空间×硬质护踝兼容性缺少多用户验证——不确定"
-                if tongue_uncertain
-                else ("鞋内空间兼容护踝" if product.get("ankle_brace_compatible") else "鞋内空间与护踝冲突")
-            ),
+            "reason": sizing_reason,
             "evidence_ids": [f"prod:{pid}.ankle_brace_compatible", f"prod:{pid}.instep_pressure_risk"],
         },
         "stock_logistics": {

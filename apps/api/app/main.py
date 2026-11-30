@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import threading
 import time
 import uuid
@@ -95,6 +96,7 @@ def base_constraints() -> dict:
         "weight_kg": prof.get("weight_kg", 78),
         "foot_width": prof.get("foot_width", "narrow"),
         "position": prof.get("position", "guard"),
+        "scene_intensity": prof.get("scene_intensity", "amateur_match"),
         "star_preferences": star_prefs,
         "wardrobe_colors": jersey_colors,
         "shipping_days_max": 3,
@@ -108,6 +110,24 @@ def profile_for_input(user_input: str, mode: str) -> dict:
     return extract_requirement(user_input, allow_network=mode == "live_llm")
 
 
+def parse_size_hint(raw: Any) -> float | None:
+    """从自由文本尺码提示解析欧码（41 / 41码 / 穿41.5 / EU42）；非法或越界返回 None。"""
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, (int, float)):
+        value = float(raw)
+        return value if 34 <= value <= 52 else None
+    if not isinstance(raw, str):
+        return None
+    m = re.search(r"(\d{2}(?:\.5)?)", raw)
+    if not m:
+        return None
+    value = float(m.group(1))
+    if 34 <= value <= 52:
+        return value
+    return None
+
+
 def constraints_with_profile(base: dict, profile: dict) -> dict:
     """将 LLM/规则抽取的硬约束合并进引擎；模型绝不直接写评分或过滤结果。"""
     constraints = dict(base)
@@ -118,6 +138,20 @@ def constraints_with_profile(base: dict, profile: dict) -> dict:
         constraints["court"] = hard["court"]
     if hard.get("brace_required") is not None:
         constraints["brace_required"] = bool(hard["brace_required"])
+    # 用户口头报的尺码优先于档案默认（档案只在没有尺码信息时兜底）
+    size = parse_size_hint(hard.get("size_hint"))
+    if size is not None:
+        constraints["base_size"] = size
+        constraints["snug_size"] = size + 0.5
+    # 画像字段进引擎语境：位置影响 fit.position_match；场景强度决定 G4 稳定性门槛
+    # （LLM 只产标签，全部映射是确定性代码）
+    fields = profile.get("fields") or {}
+    pos_node = fields.get("position") or {}
+    if pos_node.get("value") in ("guard", "wing", "big"):
+        constraints["position"] = pos_node["value"]
+    scene_node = fields.get("scene_intensity") or {}
+    if scene_node.get("value"):
+        constraints["scene_intensity"] = scene_node["value"]
     deadline = hard.get("deadline_days")
     if isinstance(deadline, (int, float)):
         constraints["deadline_days"] = int(deadline)
@@ -135,7 +169,12 @@ def constraints_with_profile(base: dict, profile: dict) -> dict:
     return constraints
 
 
-def run_decision_async(decision_id: str, mode: str, patch: dict | None = None) -> None:
+def run_decision_async(
+    decision_id: str,
+    mode: str,
+    patch: dict | None = None,
+    profile_override: dict | None = None,
+) -> None:
     """共享实时执行器：事件列表原地 journal，SSE 在运行中即可读取。"""
     dec = DECISIONS[decision_id]
     ctx = DecisionContext(decision_id, mode)
@@ -151,13 +190,27 @@ def run_decision_async(decision_id: str, mode: str, patch: dict | None = None) -
             f"收到。先看看你想干什么（{mode_label}）",
             {"phase": "understanding", "input_preview": user_input[:80]},
         )
-        profile = profile_for_input(user_input, mode)
+        # fork 重算时沿用首次 LLM 抽取的画像——否则联网理解出的位置/场景会在编辑约束后静默退化回规则
+        profile = profile_override or profile_for_input(user_input, mode)
+        dec["profile"] = profile
         # 足迹事件立即持久化到 journal（SSE 是拉取式，worker 太快时第一帧可能被错过，
         # 所以决策级事件全部用 ctx.emit 落进 DECISIONS journal，不因运行速度丢失）
+        if profile.get("fallback_used"):
+            reason = str(profile.get("fallback_reason") or "")
+            if reason == "offline_mode":
+                fb_txt = "离线模式，我用本地规则理解——精细的说法可能抓不全，抽错了直接改卡片"
+            elif reason == "key_missing":
+                fb_txt = "联网理解没配密钥，降级到本地规则——有说错的地方直接改卡片"
+            else:
+                fb_txt = "联网理解刚才超时了，我先用本地规则顶上——抽错的地方直接改卡片，我再重算"
+            ctx.emit("thinking", "meta", fb_txt, {"phase": "fallback_notice", "fallback_reason": reason})
         hard = profile.get("hard_constraints") or {}
         hard_bits = []
         if hard.get("budget"):
             hard_bits.append(f"预算 {hard['budget']}")
+        size_hint = parse_size_hint(hard.get("size_hint"))
+        if size_hint is not None:
+            hard_bits.append(f"{size_hint:g} 码")
         if hard.get("court"):
             hard_bits.append("水泥地" if hard["court"] == "outdoor_concrete" else hard["court"])
         if hard.get("brace_required"):
@@ -169,7 +222,7 @@ def run_decision_async(decision_id: str, mode: str, patch: dict | None = None) -
                 "thinking",
                 "meta",
                 "听明白了几个硬条件：" + "、".join(hard_bits) + "——先翻你衣橱，别急着推鞋",
-                {"phase": "constraints_extracted", "hard": {k: hard.get(k) for k in ("budget", "court", "brace_required", "deadline_days")}},
+                {"phase": "constraints_extracted", "hard": {k: hard.get(k) for k in ("budget", "court", "brace_required", "deadline_days", "size_hint")}},
             )
         constraints = constraints_with_profile(base_constraints(), profile)
         for key, value in (patch or {}).items():
@@ -409,16 +462,125 @@ def patch_constraints(decision_id: str, body: dict) -> JSONResponse:
 
     forked = dec["mode"] == "replay"
     new_id = f"d-{uuid.uuid4().hex[:10]}"
+    # 补丁沿 fork 链累积合并：第二次编辑不能静默丢掉第一次的修改（历史 bug：patch 整体覆盖）
+    merged_patch = {**(dec.get("patch") or {}), **patch}
+    # fork 沿用原决策的运行模式与已抽取画像：联网理解出的位置/场景不因编辑约束而退化
+    carry_mode = dec["mode"] if dec["mode"] in ("live_llm", "local_recompute") else "local_recompute"
     DECISIONS[new_id] = {
-        "mode": "local_recompute",
+        "mode": carry_mode,
         "events": [],
         "status": "running",
         "input": dec.get("input", GOLDEN_INPUT),
         "forked_from": decision_id,
-        "patch": patch,
+        "patch": merged_patch,
     }
-    threading.Thread(target=run_decision_async, args=(new_id, "local_recompute", patch), daemon=True).start()
-    return JSONResponse({"decision_id": new_id, "forked": forked, "mode": "local_recompute"})
+    threading.Thread(
+        target=run_decision_async,
+        args=(new_id, carry_mode, merged_patch, dec.get("profile")),
+        daemon=True,
+    ).start()
+    return JSONResponse({"decision_id": new_id, "forked": forked, "mode": carry_mode})
+
+
+# ---------- 自由文本插话：LLM/规则重抽取 → 约束补丁 ----------
+
+FAST_INTENT_RULES = (
+    # (正则, patch 键, 值)。数字类意图一律交给抽取链路，这里只兜底非数字意图。
+    (re.compile(r"不想磨合|零磨合|马上穿|直接打"), {"max_breakin_sessions": 0}),
+    (re.compile(r"不戴护踝|不用护踝|摘了护踝|没有护踝"), {"brace_required": False}),
+)
+
+HARD_TO_PATCH_KEYS = ("budget", "court", "deadline_days", "brace_required", "size_hint")
+
+
+def interrupt_patch_from_text(text: str, allow_network: bool, current_budget: float | None) -> dict:
+    """自由插话 → 引擎约束补丁。抽取层概率化，补丁键值全部走确定性映射。"""
+    patch: dict[str, Any] = {}
+    profile = extract_requirement(text, allow_network=allow_network)
+    hard = profile.get("hard_constraints") or {}
+
+    if isinstance(hard.get("budget"), (int, float)) and hard["budget"] > 0:
+        patch["budget"] = int(hard["budget"])
+    size = parse_size_hint(hard.get("size_hint"))
+    if size is not None:
+        patch["base_size"] = size
+    if hard.get("court") in ("indoor", "outdoor_concrete", "outdoor_plastic"):
+        patch["court"] = hard["court"]
+    if isinstance(hard.get("brace_required"), bool):
+        patch["brace_required"] = hard["brace_required"]
+    deadline = hard.get("deadline_days")
+    if isinstance(deadline, (int, float)) and deadline > 0:
+        patch["shipping_days_max"] = 1 if deadline <= 2 else min(3, max(1, int(deadline) - 2))
+        patch["max_breakin_sessions"] = 0 if deadline <= 2 else 2
+
+    # 画像字段 → 约束语境（位置/脚型/体重走确定性映射，不由模型直写）
+    fields = profile.get("fields") or {}
+    pos = (fields.get("position") or {}).get("value")
+    if pos in ("guard", "wing", "big"):
+        patch["position"] = pos
+    body = (fields.get("body_condition") or {}).get("value") or []
+    if "wide_foot" in body:
+        patch["foot_width"] = "wide"
+    elif "narrow_foot" in body:
+        patch["foot_width"] = "narrow"
+
+    # 无数字的模糊压价：按当前预算降一档（每档 150），而不是写死 450
+    if "budget" not in patch and re.search(r"太贵|便宜点|超预算|钱不够|预算.*(降|减)", text):
+        base = float(current_budget) if isinstance(current_budget, (int, float)) else 800.0
+        patch["budget"] = max(100, int(base) - 150)
+    for pattern, extra in FAST_INTENT_RULES:
+        if pattern.search(text):
+            patch.update(extra)
+    return patch
+
+
+@app.post("/decisions/{decision_id}/interrupt")
+def interrupt_decision(decision_id: str, body: dict) -> JSONResponse:
+    """自由文本插话：能抽出约束就 fork 重算；抽不出就诚实说清楚——绝不假装听懂。"""
+    dec = DECISIONS.get(decision_id)
+    if not dec:
+        return JSONResponse({"error": "unknown decision"}, status_code=404)
+    text = str(body.get("text") or "").strip()
+    if not text or len(text) > 1000:
+        return JSONResponse({"error": "插话需为 1—1000 个字符"}, status_code=400)
+
+    allow_network = dec["mode"] == "live_llm"
+    # 用原画像里的预算做「太贵了」的降档基准
+    base = constraints_with_profile(base_constraints(), dec.get("profile") or {})
+    patch = interrupt_patch_from_text(text, allow_network, base.get("budget"))
+
+    if not patch:
+        return JSONResponse({
+            "action": "clarify",
+            "message": "这句我没听出要改什么——我听得懂这些说法：「太贵了」「预算 500」「我穿 41 码」「打室内木地板」「不想磨合」「不戴护踝」「明天就要」。或者直接点上面的卡片改。",
+        })
+
+    if "base_size" in patch:
+        patch = dict(patch)
+        patch.setdefault("snug_size", float(patch["base_size"]) + 0.5)
+
+    new_id = f"d-{uuid.uuid4().hex[:10]}"
+    merged_patch = {**(dec.get("patch") or {}), **patch}
+    carry_mode = dec["mode"] if dec["mode"] in ("live_llm", "local_recompute") else "local_recompute"
+    DECISIONS[new_id] = {
+        "mode": carry_mode,
+        "events": [],
+        "status": "running",
+        "input": dec.get("input", GOLDEN_INPUT),
+        "forked_from": decision_id,
+        "patch": merged_patch,
+    }
+    threading.Thread(
+        target=run_decision_async,
+        args=(new_id, carry_mode, merged_patch, dec.get("profile")),
+        daemon=True,
+    ).start()
+    return JSONResponse({
+        "action": "recompute",
+        "decision_id": new_id,
+        "mode": carry_mode,
+        "patch_applied": patch,
+    })
 
 
 @app.post("/decisions/{decision_id}/authorize")

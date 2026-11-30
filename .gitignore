@@ -32,3 +32,6 @@ Thumbs.db
 .workbuddy/
 .tmp_decision_id
 maidong-decision-agent-submission.zip
+
+.next-build/
+.next-build

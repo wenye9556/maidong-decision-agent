@@ -8,7 +8,7 @@ export default function ConstraintCardStack() {
   if (!cards.length) return null;
   return (
     <div className="ml-1 flex max-w-[92%] flex-wrap gap-1.5">
-      {cards.slice(0, 7).map((card) => (
+      {cards.map((card) => (
         <span
           key={card.id}
           title={card.evidence_quote ? `来源：${card.evidence_quote}` : "来源：示例档案"}

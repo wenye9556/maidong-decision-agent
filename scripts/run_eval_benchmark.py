@@ -28,6 +28,7 @@ def base_constraints() -> dict:
         "budget": 800, "base_size": 42.5, "snug_size": 43.0,
         "brace_required": True, "weight_kg": 78, "foot_width": "narrow",
         "position": "guard", "court": "outdoor_concrete",
+        "scene_intensity": "amateur_match",
         "star_preferences": [{"player": "lebron", "affinity": 0.8}, {"player": "wade", "affinity": 0.5}],
         "wardrobe_colors": ["#1a3a6e", "#e8e4d8"],
         "shipping_days_max": 3,

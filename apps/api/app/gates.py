@@ -162,7 +162,13 @@ def evaluate_gates(
     g["G3"] = {"passed": not g3_fail, "reasons": [r["reason"] for r in g3_fail]}
     reasons.extend(g3_fail)
 
-    # ---- G4 稳定/护踝/抗扭/磨合 ----
+    # ---- G4 稳定/护踝/抗扭/磨合（场景感知）----
+    # 比赛场景需要 high 侧向稳定+抗扭结构；日常训练 medium 稳定性即可——
+    # 把联赛标准硬套在常规训练用户身上，会把合格的口粮鞋错杀（历史实现即如此）。
+    scene = constraints.get("scene_intensity") or "regular"
+    match_scene = scene in ("amateur_match", "league")
+    stability_floor = "high" if match_scene else "medium"
+    stability_rank = {"low": 0, "medium": 1, "high": 2}
     g4_fail = []
     if constraints.get("brace_required") and not product.get("ankle_brace_compatible", False):
         g4_fail.append({
@@ -170,16 +176,18 @@ def evaluate_gates(
             "reason": "鞋内空间与硬质护踝冲突",
             "evidence_ids": [f"prod:{pid}.ankle_brace_compatible"],
         })
-    if product.get("lateral_stability") != "high":
+    product_stab = product.get("lateral_stability", "unknown")
+    if stability_rank.get(product_stab, -1) < stability_rank[stability_floor]:
+        need_txt = "联赛强度需 high" if match_scene else "日常训练至少 medium"
         g4_fail.append({
             "gate": "G4",
-            "reason": f"侧向稳定性 {product.get('lateral_stability', 'unknown')}（联赛强度需 high）",
+            "reason": f"侧向稳定性 {product_stab}（{need_txt}）",
             "evidence_ids": [f"prod:{pid}.lateral_stability"],
         })
-    if not product.get("torsion_support", False):
+    if match_scene and not product.get("torsion_support", False):
         g4_fail.append({
             "gate": "G4",
-            "reason": "缺少抗扭结构",
+            "reason": "缺少抗扭结构（联赛强度必需）",
             "evidence_ids": [f"prod:{pid}.torsion_support"],
         })
     max_breakin = int(_number(constraints.get("max_breakin_sessions"), BREAKIN_MAX_SESSIONS))

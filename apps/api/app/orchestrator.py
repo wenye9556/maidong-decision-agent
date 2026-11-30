@@ -66,14 +66,22 @@ def build_constraint_cards(profile: dict, constraints: dict) -> list[dict]:
             "updated_at": f"{DEMO_TODAY} 10:02",
         }
 
+    position_labels = {"guard": "后卫/突破", "wing": "锋线", "big": "内线", "unknown": "未声明"}
+    pos_value = constraints.get("position") or "unknown"
+    size_val = constraints.get("base_size")
+    size_txt = f"{size_val:g} 码" if isinstance(size_val, (int, float)) else "未声明"
+    court_txt = court_labels.get(constraints.get("court"), "默认水泥地·可改")
+
     return [
-        card("c-01", "court", "场地", court_labels.get(constraints.get("court"), "待确认"), 0.98, "hard_gate", "场地"),
+        card("c-01", "court", "场地", court_txt, 0.98 if constraints.get("court") else 0.4, "hard_gate", "场地"),
         card("c-02", "scene", "场景", scene_labels.get(scene_value, "常规训练"), 0.9 if scene_value else 0.45, "context"),
         card("c-03", "budget", "预算硬上限", f"¥{constraints['budget']}", 0.99, "hard_gate", "预算"),
         card("c-04", "deadline", "时效", f"物流≤{constraints.get('shipping_days_max', 3)}天", 0.9, "context", "比赛"),
         card("c-05", "ankle_injury", "脚踝历史", "既往旧伤" if "ankle_injury" in body else "未声明", 0.85 if "ankle_injury" in body else 0.4, "weight_shift", "踝" if "ankle_injury" in body else None, True),
         card("c-06", "brace_required", "护踝", "比赛必戴" if constraints.get("brace_required") else "非强制", 0.9, "hard_gate", "护踝"),
         card("c-07", "star_preferences", "球星偏好", star_text, 0.8, "preference_bonus", None),
+        card("c-08", "base_size", "尺码", size_txt, 0.95, "hard_gate", "码"),
+        card("c-09", "position", "打法", position_labels.get(pos_value, "未声明"), 0.85 if pos_value != "unknown" else 0.4, "context", "突破" if pos_value == "guard" else None),
     ]
 
 
@@ -209,6 +217,14 @@ def run_pipeline(
                 "label": gate_labels[gate],
                 "before": counts[idx - 1],
                 "after": counts[idx],
+                "total": counts[0],
+                # 语境参数随事件走：对话层文案必须按本次实际约束说话，不允许写死剧本数字
+                "budget": constraints.get("budget"),
+                "base_size": constraints.get("base_size"),
+                "snug_size": constraints.get("snug_size"),
+                "court": constraints.get("court") or "outdoor_concrete",
+                "brace_required": bool(constraints.get("brace_required")),
+                "max_breakin_sessions": constraints.get("max_breakin_sessions", 2),
                 "eliminated": [
                     {
                         "product_id": e["product_id"],
@@ -293,6 +309,8 @@ def run_pipeline(
         f"{len(scored)} 双通过全部硬闸，两级评分卡排序完成",
         {
             "weights": weights,
+            "funnel_counts": counts,
+            "passed_count": len(scored),
             "top": [
                 {
                     "product_id": e["product_id"],
@@ -315,7 +333,8 @@ def run_pipeline(
         ("reject_oos", "缺码可惜款"),
     ):
         ev = next((e for e in evaluations if repo.product_by_id(e["product_id"]).get("narrative_role") == role), None)
-        if ev:
+        # 换了约束后这双鞋可能本来就该进决赛圈——把已通过全闸的鞋说成「拒绝」是事实错误
+        if ev and not ev["passed_all_gates"]:
             product = repo.product_by_id(ev["product_id"])
             nr = build_notable_rejection(ev, product, headline)
             nr["catalog_index"] = repo.products.index(product)
@@ -438,12 +457,22 @@ def build_golden_answer(out: dict, constraints: dict) -> str:
         uncertain = (
             "一个诚实的保留：鞋舌系带与硬质护踝的兼容性标记为不确定——"
             "建议到货后带护踝在室内地毯试穿 15 分钟，按该款快照售后规则完成核验（以平台实时规则为准）。"
+        ) if constraints.get("brace_required") else (
+            "一个诚实的保留：部分适配维度数据覆盖有限——"
+            "建议到货后室内试穿核验，按该款快照售后规则处理（以平台实时规则为准）。"
         )
 
+    # 衣橱与护踝文案全部按本次实际约束/衣橱状态说话——换了人就不能再念剧本台词
+    wardrobe_summary = (out.get("wardrobe") or {}).get("summary") or "衣橱缺口已确认"
+    if constraints.get("brace_required"):
+        brace_clause = "因为右踝旧伤且比赛必戴护踝，"
+    else:
+        brace_clause = "按你当前的约束（未要求护踝兼容），"
+    total_in = counts[0] if counts else 0
+    total_out = counts[-1] if counts else 0
     return (
-        f"系统检查衣橱确认已有球衣、球袜和右脚硬质护踝，但旧实战鞋外底已磨平——"
-        f"灰尘水泥地抓地风险真实存在，缺口确认：室外篮球鞋 ×1。"
-        f"因为右踝旧伤且比赛必戴护踝，28 双被确定性过滤到 3 双（{funnel_txt}）：{reject_txt}。"
+        f"系统检查衣橱：{wardrobe_summary}。"
+        f"{brace_clause}{total_in} 双被确定性过滤到 {total_out} 双（{funnel_txt}）：{reject_txt}。"
         f"我们推荐 {top['product_name']}（{top['title']}）：{coupons_txt}到手 ¥{pq['final_price']}，"
         f"{pq['timing_inputs']['price_position']}，{top['fit_report']['dimensions']['stock_logistics']['reason'].split('；')[1] if '；' in top['fit_report']['dimensions']['stock_logistics']['reason'] else '物流达标'}，"
         f"赛前还有 {pq['timing_inputs']['arrival_buffer_days']} 天缓冲含磨合——{top['cost_per_game_note']}。"

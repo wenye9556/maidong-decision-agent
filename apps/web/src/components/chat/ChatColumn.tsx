@@ -102,41 +102,33 @@ export default function ChatColumn() {
     if (!content || !decisionId) return;
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: content }]);
     setInput("");
-    // 插话路由：规则匹配优先（离线可用），未来可接 LLM 约束重抽取
-    const lower = content.toLowerCase();
-    let patch: Record<string, unknown> | null = null;
-    if (/(太贵|便宜点|预算.*(降|减)|钱不够)/.test(content)) patch = { budget: 450 };
-    else if (/(不想磨合|零磨合|马上穿|直接打)/.test(content)) patch = { max_breakin_sessions: 0 };
-    else if (/(不戴护踝|不用护踝|摘了护踝)/.test(content)) patch = { brace_required: false };
-    else if (/(明天|下周).*?(比赛|要打|要用)/.test(content)) patch = { shipping_days_max: 1 };
-    else if (/胎纹|旧鞋/.test(content) && /(好|健康|能穿)/.test(content)) patch = { wardrobe_tread_override: 80 };
-
-    if (patch) {
-      try {
-        const response = await fetch(`/api/decisions/${decisionId}/constraints`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ patch }),
-        });
-        const data = await response.json();
-        if (data.decision_id) {
-          seenSeq.current = 0;
-          reset();
-          connect(data.decision_id);
-        }
-      } catch {
-        setError("重算失败，稍后再试");
+    // 自由文本插话统一走后端 /interrupt：LLM/规则重抽取 → 约束补丁 → fork 重算。
+    // 旧实现是前端五条正则，「预算600」「41码」这类最常见的说法会直接掉进取暖话术——
+    // 那不是"诚实降级"，是根本没接上理解层。
+    try {
+      const response = await fetch(`/api/decisions/${decisionId}/interrupt`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: content }),
+      });
+      const data = await response.json();
+      if (data.action === "recompute" && data.decision_id) {
+        seenSeq.current = 0;
+        reset();
+        connect(data.decision_id);
+      } else {
+        // 抽不出任何约束时诚实说清楚能听懂什么——绝不假装理解
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: "assistant",
+            text: data.message || "这句我没接住——说说预算、尺码、场地、时间，或者直接点上面的卡片改。",
+          },
+        ]);
       }
-    } else {
-      // 未识别的插话：诚实回应而不是假装理解
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          text: "这个我暂时只会按约束重算来回应——你可以说「太贵了」「不想磨合」「不戴护踝」「明天就要」，或者直接改上面的卡片。自由闲聊的完整理解在路上。",
-        },
-      ]);
+    } catch {
+      setError("重算失败，稍后再试");
     }
   };
 

@@ -59,6 +59,11 @@ def validate_extraction(data: dict) -> bool:
     """枚举、结构与证据引文校验；Prompt 约束必须由代码兜底。"""
     if not isinstance(data, dict):
         return False
+    # 证据引文超长是输出瑕疵不是语义错误：先截断到 8 字再校验，不整条回退
+    for field in list(EXTRACT_ENUMS) + ["performance_focus", "body_condition"]:
+        node = data.get(field)
+        if isinstance(node, dict) and isinstance(node.get("evidence_quote"), str) and len(node["evidence_quote"]) > 8:
+            node["evidence_quote"] = node["evidence_quote"][:8]
     for field, allowed in EXTRACT_ENUMS.items():
         node = data.get(field)
         if not isinstance(node, dict):
@@ -73,7 +78,12 @@ def validate_extraction(data: dict) -> bool:
             return False
     for list_field in ("performance_focus", "body_condition"):
         node = data.get(list_field)
-        if not isinstance(node, dict) or not isinstance(node.get("value"), list):
+        if not isinstance(node, dict):
+            return False
+        # prompt 明说拿不准给 null：列表字段的 null 是合法「未知」，规一为 [] 而不是整条判死
+        if node.get("value") is None:
+            node["value"] = []
+        if not isinstance(node.get("value"), list):
             return False
         conf = node.get("confidence")
         if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0 <= conf <= 1):
@@ -135,9 +145,29 @@ def rule_based_fallback(user_input: str) -> dict:
         body.append("wide_foot")
 
     budget = None
-    m = re.search(r"预算\s*(\d+)", user_input)
+    # 预算抓取要容忍口语：「预算大概600」「600块以内」「我只有400」「最多500」
+    m = (
+        re.search(r"预算[^0-9]{0,6}(\d{3,5})", user_input)
+        or re.search(r"(?:只有|最多|顶多|控制在|不超过|就)\s*(\d{3,5})\s*(?:块|元)?", user_input)
+        or re.search(r"(\d{3,5})\s*(?:块|元)?\s*(?:以内|左右|上下|之内)", user_input)
+    )
     if m:
         budget = int(m.group(1))
+
+    # 尺码：「41码」「穿42.5」「我码数是41」「鞋码41」
+    size_hint = None
+    ms = re.search(r"(?:码数?是?|鞋码|穿|尺码)?\s*(\d{2}(?:\.5)?)\s*(?:码|eu)", user_input, re.IGNORECASE)
+    if ms:
+        size_hint = f"{ms.group(1)}码"
+
+    # 打法/位置口头描述 → position 标签（确定性映射）
+    position = None
+    if re.search(r"突破|后卫|变向|速度|控卫|分卫", user_input):
+        position = "guard"
+    elif re.search(r"中锋|大前|内线|篮板|背打", user_input):
+        position = "big"
+    elif re.search(r"锋线|小前|侧翼", user_input):
+        position = "wing"
 
     star_player = None
     for pattern, player in (
@@ -167,7 +197,7 @@ def rule_based_fallback(user_input: str) -> dict:
     return {
         "fields": {
             "scene_intensity": field(scene),
-            "position": field(None),
+            "position": field(position, "突破" if position == "guard" else None),
             "price_sensitivity": field("high" if budget and budget < 600 else None),
             "aesthetics_pull": field("strong" if re.search(r"帅|颜值|好看|配色", user_input) else None),
             "performance_focus": listfield(focus),
@@ -187,7 +217,7 @@ def rule_based_fallback(user_input: str) -> dict:
             "deadline_days": (1 if re.search(r"明天", user_input) else 2 if re.search(r"后天", user_input) else 6 if re.search(r"下周", user_input) else None),
             "brace_required": brace_required,
             "star_player": star_player,
-            "size_hint": None,
+            "size_hint": size_hint,
         },
     }
 
