@@ -31,12 +31,14 @@ export default function FunnelStage() {
     .map((event) => (event.payload as { rejection?: { preference_bonus_shown?: number | null; catalog_index?: number } }).rejection)
     .filter((rejection) => (rejection?.preference_bonus_shown ?? 0) > 0 && typeof rejection?.catalog_index === "number")
     .map((rejection) => rejection!.catalog_index!);
+  const total = counts[0] ?? 28;
+  const displayCounts = counts.length >= 5 ? counts : [total, total, total, total, total];
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">第二步：28 双全矩阵过滤</h2>
+      <h2 className="text-xl font-semibold">第二步：{total} 双全矩阵过滤</h2>
 
-      <Funnel3D counts={counts.length >= 5 ? counts : [28, 28, 28, 28, 28]} starIds={starIds} />
+      <Funnel3D counts={displayCounts} starIds={starIds} />
 
       <div className="grid grid-cols-2 gap-2">
         {gateEvents.map((ev) => {

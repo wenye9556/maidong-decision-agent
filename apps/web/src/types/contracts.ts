@@ -323,6 +323,12 @@ export type ProductSKU = {
   captured_at: string;
   source_url?: (string) | null;
   region?: string;
+  /** 平台类目，供平台券范围判定 */
+  category?: string;
+  /** 店铺 ID，供店铺券范围判定 */
+  store_id?: (string) | null;
+  /** 生成器写入的券规则 ID 列表，供可复现性核对，不参与运行时决策 */
+  _computed_with?: string[];
   provenance?: Provenance;
 };
 
@@ -340,7 +346,7 @@ export type ReplayManifest = {
   sha256: string;
   recorded_at: string;
   /** 录制时的 DEMO_TODAY */
-  demo_clock?: string;
+  demo_clock: string;
 };
 
 /** LLM 需求画像（10 组维度，每字段带 confidence/evidence_quote/source/user_edited） */
@@ -361,6 +367,15 @@ export type RequirementProfileProfilefieldlist = {
   user_edited?: boolean;
 };
 
+export type RequirementProfileHardconstraints = {
+  budget?: (number) | null;
+  court?: "indoor" | "outdoor_concrete" | "outdoor_plastic" | null;
+  deadline_days?: (number) | null;
+  brace_required?: (boolean) | null;
+  star_player?: (string) | null;
+  size_hint?: (string) | null;
+};
+
 export type RequirementProfile = {
   fields: {
   scene_intensity: RequirementProfileProfilefield;
@@ -379,8 +394,11 @@ export type RequirementProfile = {
   source_input: string;
   /** LLM 失败时关键词规则解析回退 */
   fallback_used?: boolean;
+  /** 离线模式、密钥缺失或 schema 校验失败的原因 */
+  fallback_reason?: (string) | null;
   /** 确定性映射后落位的先验档位（仅作基线，非分类） */
   weight_prior?: "casual" | "regular" | "amateur_match" | "budget_first";
+  hard_constraints?: RequirementProfileHardconstraints;
 };
 
 /** SSE 事件信封（一级契约）。所有舞台驱动事件统一格式。 */

@@ -26,6 +26,7 @@ export default function ProfileEditor() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [applied, setApplied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const decisionId = useDecisionStore((s) => s.decisionId);
   const connect = useDecisionStore((s) => s.connect);
   const reset = useDecisionStore((s) => s.reset);
@@ -44,6 +45,7 @@ export default function ProfileEditor() {
       return;
     }
     setBusy(true);
+    setError(null);
     try {
       const res = await fetch(`/api/decisions/${decisionId}/constraints`, {
         method: "POST",
@@ -58,13 +60,18 @@ export default function ProfileEditor() {
           },
         }),
       });
+      if (!res.ok) throw new Error("constraint_patch_failed");
       const data = await res.json();
       if (data.decision_id) {
         reset();
         connect(data.decision_id);
         setApplied(true);
         setTimeout(() => setApplied(false), 2400);
+      } else {
+        setError(data.error ?? "约束重跑未返回新决策，请检查本机 API。");
       }
+    } catch {
+      setError("约束重跑失败，请检查本机 API 或稍后重试。");
     } finally {
       setBusy(false);
     }
@@ -117,7 +124,7 @@ export default function ProfileEditor() {
                 <label className="block">
                   <span className="mb-1 flex items-center gap-1.5 text-xs text-[#8d9bad]">
                     体重（kg）
-                    <span className="rounded bg-[#141f2e] px-1 text-[9px] text-[#aab5c6]">敏感·仅本地</span>
+                    <span className="rounded bg-[#141f2e] px-1 text-[9px] text-[#aab5c6]">示例·本机 API</span>
                   </span>
                   <input
                     type="number"
@@ -191,11 +198,16 @@ export default function ProfileEditor() {
                     已按新档案重算——观察漏斗与推荐变化
                   </div>
                 )}
+                {error && (
+                  <div role="alert" className="rounded-lg border border-[#ff8e98]/40 bg-[#ff8e98]/10 p-2 text-center text-xs text-[#ff8e98]">
+                    {error}
+                  </div>
+                )}
                 {!decisionId && (
                   <div className="text-center text-[10px] text-[#8d9bad]">先开始一次决策，编辑才会驱动重跑</div>
                 )}
                 <div className="mt-1 rounded-lg bg-[#141f2e] p-2.5 text-[10px] leading-4 text-[#8d9bad]">
-                  演示档案（示例数据）。敏感字段仅本地会话使用，审计输出自动脱敏为 [SENSITIVE:*]。
+                  演示档案（示例数据）。字段会提交到本机 API 参与确定性重算，不发送到第三方；调试与审计输出自动脱敏为 [SENSITIVE:*]。
                 </div>
               </div>
             </motion.aside>

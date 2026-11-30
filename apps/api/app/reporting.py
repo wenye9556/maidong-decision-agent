@@ -2,9 +2,14 @@
 
 黄金答案覆盖率 100% 由构造保证：每个论断句在生成时必须携带 evidence_ids，
 LLM 只允许在此之上润色（且过校验），不允许凭空生成。
+
+诚信约束：性能 claim 的极性必须由快照数值判定，缺失字段写「数据缺失」而不是
+「None/10」；三源摘要的 top themes 按标签频次排序，不是首次出现顺序。
 """
 from __future__ import annotations
 
+import math
+from collections import Counter
 from typing import Any
 
 TIER_TITLES = {
@@ -15,10 +20,24 @@ TIER_TITLES = {
 }
 
 
+def _num(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value) if math.isfinite(value) else None
+    if isinstance(value, str):
+        try:
+            parsed = float(value.strip())
+        except (TypeError, ValueError):
+            return None
+        return parsed if math.isfinite(parsed) else None
+    return None
+
+
 def dim_status(value, green_at, yellow_at, invert=False) -> str:
-    if value is None:
+    v = _num(value)
+    if v is None:
         return "unknown"
-    v = float(value)
     if invert:
         return "green" if v <= green_at else ("yellow" if v <= yellow_at else "red")
     return "green" if v >= green_at else ("yellow" if v >= yellow_at else "red")
@@ -27,12 +46,15 @@ def dim_status(value, green_at, yellow_at, invert=False) -> str:
 def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
     pid = product["product_id"]
     sku = ev["best_sku"]
-    size_stock = ev["price_quote"]["timing_inputs"]["stock_at_snapshot"]
-    shipping = sku.get("shipping_days", 99)
-    traction = product.get("dusty_court_traction")
-    durability = product.get("outsole_durability")
+    timing = ev["price_quote"]["timing_inputs"]
+    size_stock = timing.get("stock_at_snapshot")
+    shipping_v = _num(sku.get("shipping_days"))
+    shipping = shipping_v if shipping_v is not None else 99
+    buffer_days = _num(timing.get("arrival_buffer_days"))
+    traction = _num(product.get("dusty_court_traction"))
+    durability = _num(product.get("outsole_durability"))
     stability = product.get("lateral_stability")
-    breakin = product.get("breakin_sessions_required", 0)
+    breakin = _num(product.get("breakin_sessions_required")) or 0
 
     tongue_uncertain = (
         constraints.get("brace_required")
@@ -42,15 +64,26 @@ def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
 
     sizing_status = "unknown" if tongue_uncertain else ("green" if product.get("ankle_brace_compatible") else "red")
 
+    # 库存物流状态同时看物流天数与赛前缓冲天数：只有「快」不等于「赶得上」
+    if shipping > 3 or (buffer_days is not None and buffer_days < 0):
+        logistics_status = "red"
+    elif buffer_days is not None and buffer_days < 2:
+        logistics_status = "yellow"
+    else:
+        logistics_status = dim_status(size_stock, 3, 1)
+    logistics_reason = f"目标尺码快照时记录为 {size_stock} 双；物流 {shipping:g} 天"
+    if buffer_days is not None:
+        logistics_reason += f"；赛前缓冲 {buffer_days:g} 天（含磨合）"
+
     return {
         "traction": {
             "status": dim_status(traction, 7, 5),
-            "reason": f"灰尘环境抓地 {traction}/10" if traction else "灰尘抓地数据缺失",
+            "reason": f"灰尘环境抓地 {traction:g}/10" if traction is not None else "灰尘抓地数据缺失",
             "evidence_ids": [f"prod:{pid}.dusty_court_traction"],
         },
         "durability": {
             "status": dim_status(durability, 7, 5),
-            "reason": f"外底耐磨 {durability}/10" if durability else "耐磨数据缺失",
+            "reason": f"外底耐磨 {durability:g}/10" if durability is not None else "耐磨数据缺失",
             "evidence_ids": [f"prod:{pid}.outsole_durability"],
         },
         "stability": {
@@ -68,13 +101,13 @@ def build_fit_matrix(product: dict, ev: dict, constraints: dict) -> dict:
             "evidence_ids": [f"prod:{pid}.ankle_brace_compatible", f"prod:{pid}.instep_pressure_risk"],
         },
         "stock_logistics": {
-            "status": dim_status(size_stock, 3, 1) if shipping <= 3 else "red",
-            "reason": f"目标尺码快照时记录为 {size_stock} 双；物流 {shipping} 天",
+            "status": logistics_status,
+            "reason": logistics_reason,
             "evidence_ids": [f"sku:{sku['sku_id']}.stock", f"sku:{sku['sku_id']}.shipping_days"],
         },
         "breakin": {
             "status": "green" if breakin == 0 else ("yellow" if breakin <= 2 else "red"),
-            "reason": "零磨合可即战力" if breakin == 0 else f"需 {breakin} 次磨合",
+            "reason": "零磨合可即战力" if breakin == 0 else f"需 {breakin:g} 次磨合",
             "evidence_ids": [f"prod:{pid}.breakin_sessions_required"],
         },
     }
@@ -91,7 +124,7 @@ def verdict_for(ev: dict, fit_matrix: dict) -> tuple[str, list[str]]:
 
 
 def cost_per_game_note(final_price: int) -> str:
-    games = 2 * 4 * 18  # 每周 2 场 × 18 个月 ≈ 150 场
+    games = 2 * 4 * 18  # 每周 2 场 × 18 个月 ≈ 144 场
     return f"按每周 2 场穿 18 个月 ≈ 每场 ¥{final_price / games:.1f}"
 
 
@@ -105,15 +138,26 @@ def uncertainty_actions(product: dict, constraints: dict) -> list[str]:
     return actions
 
 
+def _top_themes(tags: list[str], limit: int = 4) -> list[str]:
+    """按出现频次排序（同频次保留首次出现顺序），而非首次出现的顺序切片。"""
+    cleaned = [t for t in tags if isinstance(t, str) and t]
+    return [tag for tag, _count in Counter(cleaned).most_common(limit)]
+
+
 def summarize_reviews(reviews: list[dict]) -> dict:
     """将三源数据整理为可审计摘要；官方内容仅作主张，不参与质量背书。"""
+    reviews = [r for r in reviews if isinstance(r, dict)]
     bloggers = [r for r in reviews if r.get("source") == "blogger"]
     users = [r for r in reviews if r.get("source") == "user"]
     positive: list[str] = []
     negative: list[str] = []
     for review in reviews:
-        positive.extend(t.get("tag") for t in review.get("positive_tags", []) if t.get("tag"))
-        negative.extend(t.get("tag") for t in review.get("negative_tags", []) if t.get("tag"))
+        for t in review.get("positive_tags", []) or []:
+            if isinstance(t, dict) and t.get("tag"):
+                positive.append(t["tag"])
+        for t in review.get("negative_tags", []) or []:
+            if isinstance(t, dict) and t.get("tag"):
+                negative.append(t["tag"])
 
     conflicts: list[str] = []
     official_text = " ".join(r.get("text", "") for r in reviews if r.get("source") == "official")
@@ -128,8 +172,8 @@ def summarize_reviews(reviews: list[dict]) -> dict:
         "blogger_count": len(bloggers),
         "user_count": len(users),
         "conflict_pairs": conflicts,
-        "top_positive_themes": list(dict.fromkeys(positive))[:4],
-        "top_negative_themes": list(dict.fromkeys(negative))[:4],
+        "top_positive_themes": _top_themes(positive),
+        "top_negative_themes": _top_themes(negative),
         "method_note": "评价均为标注模拟聚合摘要；官方快照只作为待验证主张，不作为质量证据",
     }
 
@@ -168,14 +212,33 @@ def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
         "claim_type": "stock",
     })
 
+    # 性能 claim：数值决定极性，缺字段写「数据缺失」，绝不输出 None/10 或一律 positive
+    traction = _num(product.get("dusty_court_traction"))
+    durability = _num(product.get("outsole_durability"))
+    stability = product.get("lateral_stability")
+    known = [v for v in (traction, durability) if v is not None]
+    if known:
+        traction_txt = f"灰尘抓地 {traction:g}/10" if traction is not None else "灰尘抓地数据缺失"
+        durability_txt = f"外底耐磨 {durability:g}/10" if durability is not None else "耐磨数据缺失"
+        stability_txt = f"侧向稳定 {stability}" if stability else "侧向稳定数据缺失"
+        perf_stmt = f"{traction_txt}、{durability_txt}、{stability_txt}"
+        if any(v < 5 for v in known):
+            perf_polarity = "negative"
+        elif stability in ("low", "unknown", None, ""):
+            perf_polarity = "neutral"
+        else:
+            perf_polarity = "positive"
+    else:
+        perf_stmt = "灰尘抓地与外底耐磨快照字段缺失——不作性能结论"
+        perf_polarity = "neutral"
     claims.append({
-        "statement": f"灰尘抓地 {product.get('dusty_court_traction')}/10、外底耐磨 {product.get('outsole_durability')}/10、侧向稳定 {product.get('lateral_stability')}",
+        "statement": perf_stmt,
         "evidence_ids": [
             f"prod:{pid}.dusty_court_traction",
             f"prod:{pid}.outsole_durability",
             f"prod:{pid}.lateral_stability",
         ],
-        "polarity": "positive",
+        "polarity": perf_polarity,
         "claim_type": "performance",
     })
 
@@ -183,6 +246,8 @@ def build_claims(ev: dict, product: dict, constraints: dict) -> list[dict]:
         claims.append({
             "statement": f"三源存在冲突：{ev['review_summary']['conflict_pairs'][0]}——结论站无赞助实测一侧",
             "evidence_ids": [f"rev:{pid}.conflict"],
+            # 与 contracts/decision_plan.json 的 polarity enum 逐字一致（uncertain），
+            # 不要写成 unknown，否则会被 validate_claims 整条剥离。
             "polarity": "uncertain",
             "claim_type": "review",
         })
@@ -233,7 +298,7 @@ def build_notable_rejection(ev: dict, product: dict, headline: str) -> dict:
         "product_name": f"{product['brand']} {product['model']}",
         "headline": headline,
         "rejection_reasons": [
-            {"reason": r["reason"], "evidence_ids": r["evidence_ids"], "gate": r["gate"]}
+            {"reason": r.get("reason"), "evidence_ids": r.get("evidence_ids", []), "gate": r.get("gate")}
             for r in ev["rejection_reasons"]
         ],
         "failed_gate": ev["first_failed_gate"],

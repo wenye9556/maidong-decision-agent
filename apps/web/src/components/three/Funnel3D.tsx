@@ -227,7 +227,7 @@ export function Funnel3DCanvas({ counts, starIds = [] }: { counts: number[]; sta
     <Canvas
       frameloop="demand"
       role="img"
-      aria-label="28 个候选鞋型经过四层硬闸的过滤示意，具体计数和拒绝理由见相邻 DOM 内容"
+      aria-label={`${counts[0] ?? 28} 个候选鞋型经过四层硬闸的过滤示意，具体计数和拒绝理由见相邻 DOM 内容`}
       dpr={[1, 1.5]}
       gl={{
         antialias: true,
@@ -243,35 +243,42 @@ export function Funnel3DCanvas({ counts, starIds = [] }: { counts: number[]; sta
   );
 }
 
-function CSSFallback({ counts }: { counts: number[] }) {
-  const display = counts.length >= 5 ? counts : [28, 12, 9, 6, 3];
+function CSSFallback({ counts, starIds }: { counts: number[]; starIds: number[] }) {
+  const total = counts[0] ?? 28;
+  // 与 3D 使用同一「计数不完整则不臆造淘汰」口径，避免 2D 降级讲出另一套故事。
+  const display = counts.length >= 5 ? counts : [total, total, total, total, total];
   const gates = ["全部", "G1 场地", "G2 尺码库存", "G3 预算", "G4 稳定"];
   return (
-    <div className="flex items-center justify-around rounded-xl bg-[#0b111b] px-4 py-6">
-      {display.map((n, i) => (
-        <div key={i} className="flex flex-col items-center gap-2">
-          <div
-            className="flex items-center justify-center rounded-full border transition-all"
-            style={{
-              width: 96 - i * 13,
-              height: 96 - i * 13,
-              borderColor: i === display.length - 1 ? "#72e4cd" : "rgba(114,228,205,0.35)",
-              boxShadow: i === display.length - 1 ? "0 0 24px rgba(114,228,205,0.25)" : "none",
-            }}
-          >
-            <span className="font-bold text-[#72e4cd]" style={{ fontSize: 28 - i * 2 }}>
-              {n}
-            </span>
+    <div className="rounded-xl bg-[#0b111b] px-4 py-4" role="img" aria-label={`2D 漏斗降级视图：${display.join(" → ")}；球星偏好候选 ${starIds.length} 个，计数和拒绝理由均保留`}>
+      <div className="flex items-center justify-around">
+        {display.map((n, i) => (
+          <div key={i} className="flex flex-col items-center gap-2">
+            <div
+              className="flex items-center justify-center rounded-full border transition-all"
+              style={{
+                width: 96 - i * 13,
+                height: 96 - i * 13,
+                borderColor: i === display.length - 1 ? "#72e4cd" : "rgba(114,228,205,0.35)",
+                boxShadow: i === display.length - 1 ? "0 0 24px rgba(114,228,205,0.25)" : "none",
+              }}
+            >
+              <span className="font-bold text-[#72e4cd]" style={{ fontSize: 28 - i * 2 }}>
+                {n}
+              </span>
+            </div>
+            <span className="text-[10px] text-[#8d9bad]">{gates[i]}</span>
           </div>
-          <span className="text-[10px] text-[#8d9bad]">{gates[i]}</span>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="mt-3 text-center text-[10px] leading-4 text-[#8d9bad]">
+        球星偏好球 {starIds.length ? starIds.map((id) => `#${id + 1}`).join("、") : "无"} · 紫环信息在 2D 中等价保留；加成不能越过硬闸
+      </div>
     </div>
   );
 }
 
 /** 自适应包装：WebGL 不可用/失败 → CSS 信息等价降级 */
-export default function Funnel3D({ counts, starIds }: { counts: number[]; starIds?: number[] }) {
+export default function Funnel3D({ counts, starIds = [] }: { counts: number[]; starIds?: number[] }) {
   const [webglFailed, setWebglFailed] = useState(false);
   const enabled3D = useDecisionStore((s) => s.enabled3D);
 
@@ -287,7 +294,7 @@ export default function Funnel3D({ counts, starIds }: { counts: number[]; starId
   }, []);
 
   if (webglFailed || !enabled3D) {
-    return <CSSFallback counts={counts} />;
+    return <CSSFallback counts={counts} starIds={starIds} />;
   }
 
   return (

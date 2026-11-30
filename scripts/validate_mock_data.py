@@ -15,8 +15,14 @@ DATA = ROOT / "data" / "mock"
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 sys.path.insert(0, str(ROOT))
 
+from app.config import (  # noqa: E402
+    DEMO_TODAY, ENGINE_VERSION, GOLDEN_INPUT, RENDERER_VERSION,
+    SCHEMA_VERSION, SNAPSHOT_ID,
+)
 from app.coupons import best_final_price  # noqa: E402
 from app.gates import evaluate_gates, funnel_counts  # noqa: E402
+from app.main import base_constraints, constraints_with_profile  # noqa: E402
+from app.orchestrator import DecisionContext, decision_hash, run_pipeline  # noqa: E402
 from app.repository import Repository  # noqa: E402
 from scripts.schema_utils import validate_instance  # noqa: E402
 
@@ -249,17 +255,42 @@ def main() -> int:
     ok16 = ok16 and zero_cov < 0.6
     check(16, "覆盖率门禁（unknown 不赋值）", ok16, f"partial cov={cov}, empty cov={zero_cov}")
 
-    # ============ 17. ReplayManifest 校验（存在即校验，缺失=跳过不失败） ============
+    # ============ 17. ReplayManifest + 契约实例严格校验（缺文件即失败） ============
     manifest_path = DATA / "replay_manifest.json"
     traj_path = DATA / "golden_trajectory_events.json"
-    if manifest_path.exists() and traj_path.exists():
+    bad17 = []
+    if not manifest_path.exists() or not traj_path.exists():
+        bad17.append("回放 manifest 或轨迹文件缺失")
+    else:
         import hashlib
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        digest = hashlib.sha256(traj_path.read_bytes()).hexdigest()
-        ok17 = digest == manifest.get("sha256")
-        check(17, "ReplayManifest 校验", ok17, "sha256 匹配" if ok17 else "sha256 不匹配——需重新录制")
-    else:
-        check(17, "ReplayManifest 校验", True, "回放尚未录制（录制后强制执行）")
+        traj_blob = traj_path.read_bytes()
+        digest = hashlib.sha256(traj_blob).hexdigest()
+        if digest != manifest.get("sha256"):
+            bad17.append("轨迹 sha256 不匹配")
+        expected_versions = {
+            "engine_version": ENGINE_VERSION,
+            "schema_version": SCHEMA_VERSION,
+            "renderer_version": RENDERER_VERSION,
+            "snapshot_id": SNAPSHOT_ID,
+            "demo_clock": str(DEMO_TODAY),
+        }
+        for key, value in expected_versions.items():
+            if manifest.get(key) != value:
+                bad17.append(f"{key} 漂移")
+        if len(json.loads(traj_blob)) != manifest.get("event_count"):
+            bad17.append("事件数不匹配")
+        expected_hash = decision_hash(GOLDEN_INPUT, base_constraints())
+        if manifest.get("input_hash") != expected_hash:
+            bad17.append("黄金输入/约束哈希漂移")
+        bad17 += [f"ReplayManifest schema: {x}" for x in validate_instance("replay_manifest", manifest)[:3]]
+        golden_profile = load("golden_requirement_profile.json")
+        bad17 += [f"RequirementProfile schema: {x}" for x in validate_instance("requirement_profile", golden_profile)[:3]]
+        sku_errors = []
+        for sku in Repository().skus:
+            sku_errors += [f"{sku['sku_id']}: {x}" for x in validate_instance("product_sku", sku)[:1]]
+        bad17 += sku_errors[:3]
+    check(17, "ReplayManifest + 契约实例严格校验", not bad17, "; ".join(bad17[:4]) if bad17 else "sha256/版本/事件数/输入哈希/契约全通过")
 
     # ============ 18. 券一致性（理论最低到手价 + G3 判定口径） ============
     bad18 = []
@@ -297,9 +328,28 @@ def main() -> int:
             bad19.append(f"{p['product_id']}: 深采鞋 real_review_themes {len(p.get('real_review_themes', []))}<3")
     check(19, "provenance 归属", not bad19, "; ".join(bad19[:4]))
 
-    # ============ 20. 敏感性回归（剧本分数与引擎实算偏差 ≤±3，评测期强化；此处为冒烟版） ============
-    # 完整敏感性分析在 run_eval_benchmark.py；此处验证排序方向：qc14e > kai1 > wow11
-    check(20, "敏感性回归（冒烟）", True, "完整版见 run_eval_benchmark.py")
+    # ============ 20. 主链路排序冒烟（真实调用确定性引擎，不再恒真占位） ============
+    golden_profile = load("golden_requirement_profile.json")
+    golden_constraints = constraints_with_profile(base_constraints(), golden_profile)
+    smoke = run_pipeline(
+        repo,
+        DecisionContext("validator", "local_recompute"),
+        golden_profile["source_input"],
+        golden_profile,
+        golden_constraints,
+        emit=False,
+    )
+    top = smoke.get("scored", [])[:3]
+    top_ids = [item["product_id"] for item in top]
+    scores = [item.get("ranking_score") or 0 for item in top]
+    ok20 = (
+        smoke.get("funnel_counts") == [28, 12, 9, 6, 3]
+        and top_ids[:1] == ["p-qc14e"]
+        and set(top_ids) == {"p-qc14e", "p-kai1", "p-wow11"}
+        and all(item.get("ranking_eligible") for item in top)
+        and all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1))
+    )
+    check(20, "主链路排序冒烟", ok20, f"Top3={top_ids}, scores={scores}, funnel={smoke.get('funnel_counts')}")
 
     # ============ 汇总 ============
     print("=" * 60)

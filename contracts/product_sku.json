@@ -54,6 +54,9 @@
     "captured_at": { "type": "string", "description": "快照采集日期 ISO 格式" },
     "source_url": { "type": ["string", "null"] },
     "region": { "type": "string", "default": "cn" },
+    "category": { "type": "string", "description": "平台类目，供平台券范围判定" },
+    "store_id": { "type": ["string", "null"], "description": "店铺 ID，供店铺券范围判定" },
+    "_computed_with": { "type": "array", "items": { "type": "string" }, "description": "生成器写入的券规则 ID 列表，供可复现性核对，不参与运行时决策" },
     "provenance": { "$ref": "provenance.json" }
   },
   "additionalProperties": false

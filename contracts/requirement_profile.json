@@ -37,11 +37,13 @@
     "overall_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
     "source_input": { "type": "string", "description": "用户原始输入句" },
     "fallback_used": { "type": "boolean", "default": false, "description": "LLM 失败时关键词规则解析回退" },
+    "fallback_reason": { "type": ["string", "null"], "description": "离线模式、密钥缺失或 schema 校验失败的原因" },
     "weight_prior": {
       "type": "string",
       "enum": ["casual", "regular", "amateur_match", "budget_first"],
       "description": "确定性映射后落位的先验档位（仅作基线，非分类）"
-    }
+    },
+    "hard_constraints": { "$ref": "#/definitions/hardConstraints" }
   },
   "additionalProperties": false,
   "definitions": {
@@ -66,6 +68,18 @@
         "evidence_quote": { "type": ["string", "null"] },
         "source": { "type": "string", "enum": ["llm_extract", "rule_fallback", "user_edit", "default_prior"] },
         "user_edited": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    },
+    "hardConstraints": {
+      "type": "object",
+      "properties": {
+        "budget": { "type": ["number", "null"], "minimum": 100, "maximum": 100000 },
+        "court": { "type": ["string", "null"], "enum": ["indoor", "outdoor_concrete", "outdoor_plastic", null] },
+        "deadline_days": { "type": ["number", "null"], "minimum": 0, "maximum": 365 },
+        "brace_required": { "type": ["boolean", "null"] },
+        "star_player": { "type": ["string", "null"] },
+        "size_hint": { "type": ["string", "null"] }
       },
       "additionalProperties": false
     }

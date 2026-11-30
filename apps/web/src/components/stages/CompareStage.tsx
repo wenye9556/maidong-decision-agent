@@ -36,7 +36,7 @@ interface Plan {
     ranking_score: number;
     verdict: string;
     verdict_reasons: string[];
-    dimensions: Record<string, { status: string; reason: string }>;
+    dimensions: Record<string, { status: string; reason?: string }>;
     category_scores?: Record<string, number>;
     coverage?: Record<string, number>;
     review_summary?: {
@@ -227,18 +227,19 @@ function ReviewConflict({ event }: { event: SSEEventEnvelope }) {
 function PriceRadar({ plan }: { plan: Plan }) {
   const pq = plan.price_quote;
   const manifest = useDecisionStore((state) => state.manifest);
+  const listPrice = Math.max(1, pq.list_price);
   const listRatio = 1;
-  const finalRatio = pq.final_price / pq.list_price;
+  const finalRatio = Math.min(1, Math.max(0, pq.final_price / listPrice));
   const hasCoupons = pq.coupon_breakdown.length > 0;
   const midRatio = hasCoupons
-    ? (pq.list_price - pq.coupon_breakdown[0].amount) / pq.list_price
+    ? Math.min(1, Math.max(0, (pq.list_price - pq.coupon_breakdown[0].amount) / listPrice))
     : finalRatio;
 
   return (
     <div className="glass rounded-2xl p-5">
       <div className="mb-3 flex items-baseline justify-between">
         <span className="text-sm text-[#8d9bad]">条件到手价瀑布 · {plan.product_name}</span>
-        <span className="text-xs text-[#8d9bad]">快照 {manifest?.captured_at ?? "2026-11-28"} · 价格判断非收益承诺</span>
+        <span className="text-xs text-[#8d9bad]">快照 {manifest?.captured_at ?? "未校验"} · 价格判断非收益承诺</span>
       </div>
       <div className="flex items-end gap-3">
         <div className="flex flex-col items-center">
@@ -300,6 +301,7 @@ function PriceRadar({ plan }: { plan: Plan }) {
 function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected: boolean; onClick: () => void; index?: number }) {
   const color = TIER_COLORS[plan.tier_tag] ?? "#72e4cd";
   const sizing = plan.fit_report.dimensions.sizing;
+  const sizingReason = sizing?.reason ?? "适配信息待补充";
   const shoeManifest = useShoeManifest();
   return (
     <CardEnter index={index}>
@@ -327,7 +329,7 @@ function PlanCard({ plan, selected, onClick, index = 0 }: { plan: Plan; selected
           {plan.fit_report.dimensions.sizing?.status === "unknown" && (
             <div className="mt-1.5 flex items-center gap-1 text-xs text-[#aab5c6]">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#aab5c6]" />
-              不确定：{sizing.reason.slice(0, 24)}…
+              不确定：{sizingReason.slice(0, 24)}…
             </div>
           )}
         </div>
@@ -376,8 +378,11 @@ function PlanDetail({ plan }: { plan: Plan }) {
             alt={`${plan.product_name} 实物图（快照）`}
             className="aspect-[4/3] w-full"
             rounded="rounded-xl"
-            showBadge={false}
+            showBadge
           />
+          <div className="mt-1 text-[10px] leading-4 text-[#52677c]">
+            图片为快照素材；原图文字不代表本项目实测结论，性能信息以字段级来源标注为准。
+          </div>
           <ReviewVideoLink manifest={shoeManifest} productId={plan.product_id} />
         </div>
         <div className="grid flex-1 grid-cols-1 gap-1.5">
@@ -394,7 +399,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
               </span>
               <div className="min-w-0">
                 <div className="text-[10px] text-[#8d9bad]">{dimLabels[key] ?? key}</div>
-                <div className="truncate text-xs text-[#b8c4d4]">{dim.reason}</div>
+                <div className="truncate text-xs text-[#b8c4d4]">{dim.reason ?? "—"}</div>
               </div>
             </div>
           ))}
@@ -407,7 +412,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
           {Object.entries(plan.fit_report.category_scores ?? {}).map(([key, score]) => (
             <div key={key} className="rounded-lg bg-[#141f2e] p-2">
               <div className="text-[#8d9bad]">{{ price: "价格", performance: "性能", aesthetics: "颜值", reputation: "口碑", fit: "适配" }[key] ?? key}</div>
-              <div className="mt-1 text-lg font-semibold text-[#f2f6fb]">{score.toFixed(1)}<span className="text-xs text-[#8d9bad]">/10</span></div>
+              <div className="mt-1 text-lg font-semibold text-[#f2f6fb]">{typeof score === "number" ? score.toFixed(1) : "—"}<span className="text-xs text-[#8d9bad]">/10</span></div>
               <div className="text-[11px] text-[#aab5c6]">覆盖 {Math.round((plan.fit_report.coverage?.[key] ?? 0) * 100)}%</div>
             </div>
           ))}

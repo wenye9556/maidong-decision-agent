@@ -12,7 +12,7 @@ const EVENT_COLORS: Record<string, string> = {
 
 function safePayload(payload: unknown): string {
   const text = JSON.stringify(payload, (key, value) => {
-    if (["source_input", "ankle_injury", "injury_history", "weight", "height"].includes(key)) return `[SENSITIVE:${key}]`;
+    if (["source_input", "raw_input", "ankle_injury", "injury_history", "weight", "weight_kg", "height", "medical_note"].includes(key)) return `[SENSITIVE:${key}]`;
     return value;
   }, 1);
   return text.length > 2400 ? `${text.slice(0, 2400)}\n…（调试视图已截断）` : text;

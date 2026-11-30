@@ -1,10 +1,11 @@
-"""LLM 服务：四职责（需求画像+约束抽取/追问/解释/报告）。
+"""LLM 理解层：需求画像抽取、离线规则回退与解释 claims 校验。
 
 边界铁律：
 - LLM 只做理解与表达；过滤、评分、价格判断全部由确定性引擎完成
+- 追问、解释文案与最终报告由编排器/报告层确定性生成，不把决策权交给模型
 - 抽取输出必须过 schema/枚举校验，失败回退关键词规则解析
-- 解释输出为结构化 claims，后端校验 evidence_id 存在性+字段映射+极性，失败剥离回退模板
-- 两次调用限时：抽取 2.5s、解释 4.0s
+- 解释输出为结构化 claims，后端校验 evidence_id 存在性、字段映射与极性，失败剥离
+- 抽取超时默认 12s、解释超时默认 8s；两次超时均无缝回退本地确定性链路
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ EXTRACT_SYSTEM_PROMPT = """你是购物需求理解器。从用户的非标准�
 
 
 def validate_extraction(data: dict) -> bool:
-    """枚举与结构校验。"""
+    """枚举、结构与证据引文校验；Prompt 约束必须由代码兜底。"""
     if not isinstance(data, dict):
         return False
     for field, allowed in EXTRACT_ENUMS.items():
@@ -65,14 +66,20 @@ def validate_extraction(data: dict) -> bool:
         if node.get("value") not in allowed:
             return False
         conf = node.get("confidence")
-        if not isinstance(conf, (int, float)) or not (0 <= conf <= 1):
+        if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0 <= conf <= 1):
+            return False
+        quote = node.get("evidence_quote")
+        if quote is not None and (not isinstance(quote, str) or len(quote) > 8):
             return False
     for list_field in ("performance_focus", "body_condition"):
         node = data.get(list_field)
         if not isinstance(node, dict) or not isinstance(node.get("value"), list):
             return False
         conf = node.get("confidence")
-        if not isinstance(conf, (int, float)) or not (0 <= conf <= 1):
+        if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0 <= conf <= 1):
+            return False
+        quote = node.get("evidence_quote")
+        if quote is not None and (not isinstance(quote, str) or len(quote) > 8):
             return False
         allowed = {
             "performance_focus": {"court_grip", "durability", "cushion", "ankle_support", "lightweight", "ventilation"},
@@ -83,14 +90,17 @@ def validate_extraction(data: dict) -> bool:
     hard = data.get("hard_constraints")
     if not isinstance(hard, dict):
         return False
-    if hard.get("budget") is not None and (not isinstance(hard["budget"], (int, float)) or not 100 <= hard["budget"] <= 100000):
+    if hard.get("budget") is not None and (not isinstance(hard["budget"], (int, float)) or isinstance(hard["budget"], bool) or not 100 <= hard["budget"] <= 100000):
         return False
     if hard.get("court") not in ("indoor", "outdoor_concrete", "outdoor_plastic", None):
         return False
-    if hard.get("deadline_days") is not None and (not isinstance(hard["deadline_days"], (int, float)) or not 0 <= hard["deadline_days"] <= 365):
+    if hard.get("deadline_days") is not None and (not isinstance(hard["deadline_days"], (int, float)) or isinstance(hard["deadline_days"], bool) or not 0 <= hard["deadline_days"] <= 365):
         return False
     if hard.get("brace_required") not in (True, False, None):
         return False
+    for text_field in ("star_player", "size_hint"):
+        if hard.get(text_field) is not None and not isinstance(hard[text_field], str):
+            return False
     return True
 
 
@@ -139,6 +149,21 @@ def rule_based_fallback(user_input: str) -> dict:
             star_player = player
             break
 
+    if re.search(r"(不|无需|不用|没|别).{0,6}(需要|戴|用)?护踝|护踝.{0,4}(不需要|不用|不戴)", user_input):
+        brace_required = False
+    elif re.search(r"护踝", user_input):
+        brace_required = True
+    else:
+        brace_required = None
+
+    prior_map = {
+        "casual": "casual",
+        "regular": "regular",
+        "amateur_match": "amateur_match",
+        "league": "amateur_match",
+    }
+    weight_prior = prior_map.get(scene, "regular")
+
     return {
         "fields": {
             "scene_intensity": field(scene),
@@ -155,12 +180,12 @@ def rule_based_fallback(user_input: str) -> dict:
         "overall_confidence": 0.45,
         "source_input": user_input,
         "fallback_used": True,
-        "weight_prior": "amateur_match" if scene == "amateur_match" else "regular",
+        "weight_prior": weight_prior,
         "hard_constraints": {
             "budget": budget,
             "court": ("outdoor_concrete" if re.search(r"水泥", user_input) else "indoor" if re.search(r"室内|木地板", user_input) else None),
             "deadline_days": (1 if re.search(r"明天", user_input) else 2 if re.search(r"后天", user_input) else 6 if re.search(r"下周", user_input) else None),
-            "brace_required": True if re.search(r"护踝", user_input) else None,
+            "brace_required": brace_required,
             "star_player": star_player,
             "size_hint": None,
         },
@@ -267,8 +292,12 @@ def extract_requirement(
 
 # ---------- 解释 claims 校验 ----------
 
+# 与 contracts/decision_plan.json 的 claim_type / polarity 枚举保持一致。
+# 契约是单一事实源：新增 claim_type 或证据前缀时，两处必须同步。
 CLAIM_TYPE_FIELD_MAP = {
-    "price": ["sku:", "price:", "rule:buy_wait"],
+    # rule:coupon_math 是 build_claims() 里价格论断实际引用的规则证据；
+    # 历史实现漏掉该前缀，一旦校验接入就会把合法价格 claim 整条剥离。
+    "price": ["sku:", "price:", "rule:buy_wait", "rule:coupon_math"],
     "sizing": ["sku:", "prod:", "user:"],
     "performance": ["prod:", "rev:"],
     "stock": ["sku:"],
@@ -280,21 +309,33 @@ CLAIM_TYPE_FIELD_MAP = {
     "general": [],
 }
 
+# 与 contracts/decision_plan.json 中 polarity 的 enum 逐字一致：
+# ["positive", "negative", "neutral", "uncertain"]。
+# 历史实现写成 "unknown"，会把合法的冲突 claim（uncertain）整条剥离。
+CLAIM_POLARITIES = frozenset({"positive", "negative", "neutral", "uncertain"})
+DEFAULT_POLARITY = "uncertain"
+
 
 def validate_claims(claims: list[dict], valid_evidence_ids: set[str]) -> tuple[list[dict], list[dict]]:
-    """校验 claims：evidence_id 存在 + claim_type 字段映射。返回 (通过, 剥离)。"""
+    """校验 claims：证据存在 + 每个证据都匹配 claim_type + 极性合法。"""
     passed, dropped = [], []
     for claim in claims:
-        ids = claim.get("evidence_ids") or []
-        ctype = claim.get("claim_type", "general")
-        if not ids or not claim.get("statement"):
+        if not isinstance(claim, dict):
             dropped.append(claim)
             continue
-        if any(eid not in valid_evidence_ids for eid in ids):
+        ids = claim.get("evidence_ids") or []
+        ctype = claim.get("claim_type", "general")
+        if not isinstance(ids, list) or not ids or not claim.get("statement"):
+            dropped.append(claim)
+            continue
+        if any(not isinstance(eid, str) or eid not in valid_evidence_ids for eid in ids):
+            dropped.append(claim)
+            continue
+        if claim.get("polarity", DEFAULT_POLARITY) not in CLAIM_POLARITIES:
             dropped.append(claim)
             continue
         prefixes = CLAIM_TYPE_FIELD_MAP.get(ctype, [])
-        if prefixes and not any(any(eid.startswith(p) for p in prefixes) for eid in ids):
+        if prefixes and not all(any(eid.startswith(p) for p in prefixes) for eid in ids):
             dropped.append(claim)
             continue
         passed.append(claim)

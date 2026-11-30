@@ -76,10 +76,7 @@ def emit_schema(stem: str, schema: dict) -> str:
         tn = ts_type(def_schema, def_name, [], 0, stem)
         chunks.append(f"export type {pascal(stem + '_' + def_name)} = {tn};\n")
     body = ts_type(schema, name, [], 0, stem)
-    if body.startswith("{"):
-        chunks.append(f"export type {name} = {body};\n")
-    else:
-        chunks.append(f"export type {name} = {body};\n")
+    chunks.append(f"export type {name} = {body};\n")
     return "\n".join(chunks)
 
 

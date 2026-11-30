@@ -12,11 +12,12 @@
     "renderer_version",
     "event_count",
     "sha256",
-    "recorded_at"
+    "recorded_at",
+    "demo_clock"
   ],
   "properties": {
     "snapshot_id": { "type": "string" },
-    "input_hash": { "type": "string" },
+    "input_hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
     "engine_version": { "type": "string" },
     "schema_version": { "type": "string" },
     "renderer_version": { "type": "string" },

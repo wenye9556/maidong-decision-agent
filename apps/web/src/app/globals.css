@@ -108,14 +108,30 @@ select:disabled {
   }
 }
 
-.projector .text-xs {
-  font-size: 14px;
-  line-height: 22px;
+/* 组件中大量使用任意值小字号（text-[8px]…text-[13px]），只提升 .text-xs
+   会留下几十处 8—13px 文字，投影仪上不可读。这里按实际用到的类逐一提升；
+   选择器精确匹配字号类，不会误伤 text-[#xxxxxx] 之类的颜色工具类。 */
+.projector :is(
+  .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\],
+  .text-\[12px\], .text-\[13px\], .text-xs
+) {
+  font-size: 14px !important;
+  line-height: 22px !important;
+}
+.projector :is(.text-\[15px\], .text-sm) {
+  font-size: 16px !important;
+  line-height: 26px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -129,13 +145,4 @@ select:disabled {
 }
 ::-webkit-scrollbar-track {
   background: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }

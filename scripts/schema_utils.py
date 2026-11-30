@@ -28,7 +28,7 @@ def build_registry(schemas: dict[str, dict]) -> tuple[Registry, dict[str, Resour
     resources = {}
     for name, schema in schemas.items():
         uri = schema.get("$id", f"{name}.json")
-        res = Resource(contents=schema, default_specification=DRAFT7)
+        res = Resource.from_contents(schema, default_specification=DRAFT7)
         resources[uri] = res
     registry = Registry()
     for uri, res in resources.items():
@@ -56,7 +56,7 @@ def validate_instance(name: str, instance: Any) -> list[str]:
     registry, _ = build_registry(schemas)
     v = jsonschema.validators.validator_for(schemas[name])(schemas[name], registry=registry)
     errors = []
-    for err in sorted(v.iter_errors(instance), key=lambda e: list(e.path)):
+    for err in sorted(v.iter_errors(instance), key=lambda e: tuple(str(p) for p in e.path)):
         path = ".".join(str(p) for p in err.path) or "(root)"
         errors.append(f"{path}: {err.message}")
     return errors

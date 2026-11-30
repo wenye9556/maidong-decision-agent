@@ -6,7 +6,7 @@
 
 ## 一分钟启动
 
-要求：Python 3.12+、Node.js 18.18+。
+要求：Python 3.12+、Node.js 22+、npm 10.5+。
 
 ```powershell
 # 首次安装
@@ -60,9 +60,9 @@ Copy-Item apps\api\.env.example apps\api\.env
 apps/
   web/    Next.js 15 + Zustand + Framer Motion + 双程序化 three.js 锚点
   api/    FastAPI + SSE 三态 + 状态机 + 证据解析 + 授权审计
-contracts/  8 传输对象 + 4 领域对象 JSON Schema → TS 类型
+contracts/  13 份 JSON Schema（前后端唯一事实源）→ 生成的 TS 类型
 data/mock/    28 鞋型/42 SKU + 快照元数据 + 黄金画像/轨迹/manifest
-scripts/    启动、校验、录制、契约生成、敏感性/消融评测
+scripts/    启动、校验、录制、契约生成、评测、真实服务冒烟
 tests/      API 与确定性引擎回归测试
 docs/       演示逐字稿、诚信声明、真实商品选角依据
 ```
@@ -73,12 +73,15 @@ docs/       演示逐字稿、诚信声明、真实商品选角依据
 .venv\Scripts\python.exe scripts\validate_mock_data.py
 .venv\Scripts\python.exe -m pytest tests -q
 .venv\Scripts\python.exe scripts\run_eval_benchmark.py
+.venv\Scripts\python.exe scripts\smoke_runtime.py
 Set-Location apps\web
 npm run typecheck
 npm run build
 ```
 
-当前实测：20 条数据校验全绿；11/11 API/引擎回归通过；S1/S2/S2b/S5/S8/S9/S10 共 7 项场景通过；100 组权重扰动中 Top-3 精确排序保持不变；Next.js 生产构建通过。上述均是**内部测试集结果**，不是外部用户效果承诺。
+> `scripts/smoke_runtime.py` 会临时拉起 API(8100) 与 Web 生产服务(3100)，跑通离线主线后自动收尾；端口被占用时可用 `--api-port` / `--web-port` 指定隔离端口，或用 `--skip-web` 只验 API。前提是先执行 `npm run build`。
+
+当前实测：20 条数据校验全绿；21/21 API/引擎回归通过；S1/S2/S2b/S5/S8/S9/S10 共 7 项场景通过；100 组权重扰动中 Top-3 精确排序保持不变；Next.js TypeScript 与生产构建通过；真实服务冒烟 20/20 通过（18 条 SSE 回放与 `Last-Event-ID` 续播、授权边界、证据端点、本地重算、医疗分诊、三个 Web 路由）。上述均是**内部测试集结果**，不是外部用户效果承诺。
 
 ## 诚信与已知边界
 
@@ -89,4 +92,4 @@ npm run build
 - 30 天价格为演示构造序列时，结论只说“该演示序列内”，不冒充真实历史。
 - 所有授权均为本地模拟，不下单、不锁单、不创建真实提醒。
 - 联网 LLM 的真实外呼与服务方数据保留策略【待核实】；默认演示完全离线。
-- 投影对比度、实际帧率和两轮完整彩排仍需在目标设备上验收【待实测】。
+- 投影字号已在 `projector` 模式下统一提升，但目标设备上的对比度、实际帧率和两轮完整彩排仍需验收【待实测】。

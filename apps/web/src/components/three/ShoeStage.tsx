@@ -239,9 +239,16 @@ export function ShoeStageCanvas({ hotspot }: { hotspot: string | null }) {
 }
 
 /** 带徽章与降级的鞋台组件 */
+const HOTSPOT_INFO: Record<string, { label: string; x: number; y: number }> = {
+  heel: { label: "TPU 后跟笼 · heel", x: 36, y: 50 },
+  lateral: { label: "防侧翻外延 · lateral", x: 166, y: 68 },
+  tongue: { label: "鞋舌 / 脚背空间 · tongue", x: 92, y: 34 },
+};
+
 export default function ShoeStage({ hotspot }: { hotspot: string | null }) {
   const [failed, setFailed] = useState(false);
   const enabled3D = useDecisionStore((state) => state.enabled3D);
+  const active = hotspot ? HOTSPOT_INFO[hotspot] : null;
   useEffect(() => {
     try {
       const c = document.createElement("canvas");
@@ -256,10 +263,25 @@ export default function ShoeStage({ hotspot }: { hotspot: string | null }) {
   return (
     <div className="relative h-60 w-full overflow-hidden rounded-xl">
       {failed || !enabled3D ? (
-        <div className="flex h-full items-center justify-center bg-[#0b111b] p-4 text-xs text-[#b8c4d4]" role="img" aria-label="球鞋结构二维示意：防侧翻底座、双密度中底、TPU 后跟笼、中帮领和深纹外底">
+        <div
+          className="flex h-full items-center justify-center bg-[#0b111b] p-4 text-xs text-[#b8c4d4]"
+          role="img"
+          aria-label={`球鞋结构二维示意：防侧翻底座、双密度中底、TPU 后跟笼、中帮领和深纹外底${active ? `；当前聚焦 ${active.label}` : ""}`}
+        >
           <div className="text-center">
-            <svg aria-hidden="true" viewBox="0 0 240 100" className="mx-auto mb-3 h-20 w-48 fill-none stroke-[#72e4cd] stroke-2"><path d="M25 62c38 3 55-18 63-43l25 12-5 24 78 17 24 15H25V62Z" /><path d="M25 75h185M70 55l45 8M86 43l35 10" stroke="#d89755" /><path d="M82 25l18 9-4 24-24-3Z" stroke="#82b4ff" /></svg>
-            结构示意：防侧翻底座 / 双密度中底 / TPU 后跟笼 / 中帮领 / 深纹外底
+            <svg aria-hidden="true" viewBox="0 0 240 100" className="mx-auto mb-3 h-20 w-48 fill-none stroke-[#72e4cd] stroke-2">
+              <path d="M25 62c38 3 55-18 63-43l25 12-5 24 78 17 24 15H25V62Z" />
+              <path d="M25 75h185M70 55l45 8M86 43l35 10" stroke="#d89755" />
+              <path d="M82 25l18 9-4 24-24-3Z" stroke="#82b4ff" />
+              {active && (
+                <>
+                  <circle cx={active.x} cy={active.y} r="9" className="animate-pulse" stroke="#72e4cd" fill="#72e4cd" fillOpacity="0.14" />
+                  <circle cx={active.x} cy={active.y} r="2.5" fill="#72e4cd" stroke="none" />
+                </>
+              )}
+            </svg>
+            <div>结构示意：防侧翻底座 / 双密度中底 / TPU 后跟笼 / 中帮领 / 深纹外底</div>
+            <div className="mt-1 text-[10px] text-[#8d9bad]">{active ? `2D 等价聚焦：${active.label}` : "2D 降级保留全部结构信息；选择适配维度可查看对应焦点"}</div>
           </div>
         </div>
       ) : (

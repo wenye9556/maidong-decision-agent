@@ -26,11 +26,22 @@
 - 390px 单列、1440px 三栏；使用 `100dvh`，移除装饰 emoji，3D Canvas 增加等价说明。
 - 鞋台脉冲改用 ref，避免逐帧 React setState；2D 开关同时覆盖漏斗与鞋台；WebGL 检测后释放临时上下文。
 
+## 交付加固（v1.3.1 · 全项目复核）
+
+- **契约对齐**：`validate_claims()` 的合法极性统一为 `contracts/decision_plan.json` 的 `uncertain`（历史写成 `unknown`，会剥离合法的冲突 claim）；price claim 的 `rule:coupon_math` 证据前缀补齐。
+- **诚信输出**：性能 claim 极性由快照数值决定，缺失字段写「数据缺失」而非 `None/10`；三源 top themes 改为按频次排序；库存物流状态纳入赛前缓冲天数。
+- **数据卫生**：所有外部字段经安全数值解析，合法 `0` 值不再被当作缺失；非法 HEX、混合脏评价标签、非有限权重覆盖不再抛异常或污染评分；脏枚举等级返回 `None` 而非伪精确低分。
+- **口径不变**：金线分数 `83.7/83.5/79.5`、Top3 与漏斗 `[28,12,9,6,3]` 完全保持；博主评价缺失 `independent_consistency` 的演示简化口径已在代码内显式标注，不冒充真实测评背书。
+- **衣橱四态**：多鞋以最差一双为准，未知穿着感受归为 `needs_info` 而非「该买」；文档从「三态」更正为「四态」。
+- **券引擎**：移除互斥券子集枚举死代码；增加重复 `rule_id` 去重与非法金额忽略。
+- **前端投影**：`projector` 模式统一提升 `text-[8px]`—`text-[13px]` 等小字号（原先仅提升 `.text-xs`）；合并重复的 reduced-motion 规则。
+- **工程可复现**：`apps/web/package.json` scripts 直调 node 入口绕开缺失的 `.bin`；补齐缺失的 `@alloc/quick-lru` 传递依赖使生产构建可复现；新增 `scripts/smoke_runtime.py` 真实服务冒烟脚本。
+
 ## 验证基线
 
 - 数据校验：20/20。
-- pytest：11/11，包括黄金轨迹全量 evidence_id 可解析检查。
+- pytest：21/21，包括黄金轨迹全量 evidence_id 可解析检查，以及数据卫生/诚信/契约一致性回归。
 - 内部场景：7/7；权重扰动：100 组 Top-3 精确排序保持一致。
-- Next.js TypeScript 与生产构建通过。
-- 真实服务验收：18 条 SSE 回放、2 条授权事件、证据接口、ReplayManifest 均通过。
+- Next.js TypeScript 与生产构建通过（3 个路由）。
+- 真实服务冒烟：20/20（18 条 SSE 回放 + `Last-Event-ID` 续播、授权边界、证据端点、本地重算、医疗分诊、三个 Web 路由）。
 - LLM 真实外呼、投影对比度、目标设备帧率：【待实测】。

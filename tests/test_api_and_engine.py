@@ -135,3 +135,181 @@ def test_patch_validation_and_evidence_endpoint():
     evidence = client.get("/evidence/prod:p-qc14e.court_type")
     assert evidence.status_code == 200
     assert evidence.json()["evidence_id"] == "prod:p-qc14e.court_type"
+
+
+# ---------------------------------------------------------------------------
+# 确定性引擎数据卫生 / 诚信 / 契约一致性回归（本轮加固）
+# ---------------------------------------------------------------------------
+
+def test_claim_polarity_follows_contract_enum_and_coupon_math_is_valid():
+    from app.llm_service import CLAIM_POLARITIES, validate_claims
+
+    assert "uncertain" in CLAIM_POLARITIES
+    assert "unknown" not in CLAIM_POLARITIES
+    valid_ids = {"sku:s.final_price", "rule:coupon_math", "rev:p.conflict"}
+    good = [{
+        "statement": "到手 ¥440",
+        "evidence_ids": ["sku:s.final_price", "rule:coupon_math"],
+        "polarity": "uncertain",
+        "claim_type": "price",
+    }]
+    passed, dropped = validate_claims(good, valid_ids)
+    assert len(passed) == 1 and not dropped, "合法冲突极性 uncertain 与 rule:coupon_math 不应被剥离"
+
+    legacy = [{**good[0], "polarity": "unknown"}]
+    passed2, dropped2 = validate_claims(legacy, valid_ids)
+    assert not passed2 and len(dropped2) == 1, "契约外的 unknown 极性必须拦截"
+
+
+def test_dirty_level_enum_is_not_scored():
+    from app.scoring import level_to_score
+
+    assert level_to_score("garbage") is None
+    assert level_to_score(None) is None
+    assert level_to_score("unknown") is None
+    assert level_to_score("high") == 10.0
+    assert level_to_score("MEDIUM") == 6.0
+
+
+def test_weight_overrides_ignore_non_finite_values():
+    from app.scoring import resolve_weights
+
+    profile = {"weight_prior": "regular", "fields": {}}
+    base = resolve_weights(profile)
+    dirty = resolve_weights(profile, {
+        "price": float("nan"),
+        "performance": float("inf"),
+        "fit": "not-a-number",
+        "reputation": True,
+    })
+    assert dirty == base, "脏覆盖应被忽略而不是抛异常或污染权重"
+
+
+def test_zero_valued_performance_attributes_are_preserved():
+    from app.subscores import performance_subscores
+
+    scores = performance_subscores({
+        "dusty_court_traction": 0,
+        "outsole_durability": 0,
+        "dirt_resistance": 0,
+    })
+    assert scores["dusty_traction"] == 0.0
+    assert scores["outsole_durability"] == 0.0
+    assert scores["dirt_resistance"] == 0.0
+    assert performance_subscores({})["dusty_traction"] is None
+
+
+def test_invalid_hex_and_mixed_negative_tags_do_not_raise():
+    from app.subscores import aesthetics_subscores, reputation_subscores
+
+    res = aesthetics_subscores(
+        {"colorway_heat": 8, "versatility": 7, "style_match_score": 6},
+        {"colorway_hex": ["ZZZZZZ", "###", None]},
+        {"wardrobe_colors": ["#ff0000"]},
+    )
+    assert res["wardrobe_match"] in (5.5, 8.5, None)
+
+    reps = reputation_subscores([
+        {"source": "user", "sentiment": "positive", "profile_match": True,
+         "negative_tags": ["dirty-string", {"severity": "high"}]},
+        {"source": "user", "sentiment": "negative", "profile_match": False,
+         "negative_tags": [{"severity": "high"}]},
+    ])
+    assert reps["negative_severity"] < 9.0, "混合脏 tag 不应让 high 严重度统计整段丢失"
+
+
+def test_wardrobe_picks_worst_shoe_and_unknown_feel_needs_info():
+    def shoe(item_id, tread, feel="good"):
+        return {
+            "item_id": item_id, "category": "basketball_shoes", "name": item_id,
+            "outsole_tread_remaining_pct": tread, "wearing_feel": feel,
+        }
+
+    worst = evaluate_wardrobe([shoe("a", 80), shoe("b", 10)])
+    assert worst["status"] == "purchase_needed"
+    assert worst["evidence_ids"] == ["ward:b.outsole_tread"]
+
+    all_healthy = evaluate_wardrobe([shoe("a", 90), shoe("b", 65)])
+    assert all_healthy["status"] == "no_purchase_needed"
+
+    unknown_feel = evaluate_wardrobe([shoe("a", 40, "mystery")])
+    assert unknown_feel["status"] == "needs_info", "未知感受不能推断为「感受差，该买」"
+
+    dirty_tread = evaluate_wardrobe([shoe("a", "not-a-number")])
+    assert dirty_tread["status"] == "needs_info"
+
+
+def test_pricing_handles_zero_series_min_without_division_error():
+    sku = {"sku_id": "t", "list_price": 800, "shipping_days": 2, "coupon_rule_ids": []}
+    quote = evaluate_price(sku, [], [{"day_offset": 0, "final_price": 0}],
+                           "synthetic_series", 6, 0, 2)
+    assert quote["series_min_final"] == 0
+    assert quote["final_vs_series_min"] is None
+    assert quote["timing_advice"] == "HOLD_REVIEW"
+
+
+def test_coupons_ignore_duplicate_rules_and_invalid_amounts():
+    from app.coupons import best_final_price
+
+    sku = {"sku_id": "s", "list_price": 500, "platform": "tmall",
+           "category": "basketball_shoes", "store_id": "x"}
+    rule = {"rule_id": "c1", "label": "券", "scope": "platform", "platform": "tmall",
+            "amount": 50, "threshold": 0, "stackable": True}
+    price, used = best_final_price(sku, [rule, dict(rule)])
+    assert price == 450 and len(used) == 1, "重复 rule_id 不能叠加两次"
+
+    bad = {**rule, "rule_id": "c2", "amount": -100}
+    price2, used2 = best_final_price(sku, [bad])
+    assert price2 == 500 and used2 == [], "非法金额券必须忽略"
+
+
+def test_performance_claim_is_honest_and_all_claims_pass_validation():
+    from app.llm_service import validate_claims
+    from app.reporting import build_claims
+
+    def make_ev():
+        return {
+            "best_sku": {"sku_id": "s-test", "shipping_days": 2},
+            "price_quote": {
+                "list_price": 800, "final_price": 600, "is_conditional": False,
+                "coupon_breakdown": [],
+                "timing_inputs": {
+                    "price_position": "序列内最低", "arrival_buffer_days": 3,
+                    "stock_at_snapshot": 2,
+                },
+            },
+            "review_summary": {"conflict_pairs": []},
+        }
+
+    base_product = {"product_id": "p-test"}
+    missing = build_claims(make_ev(), base_product, {})
+    perf_missing = next(c for c in missing if c["claim_type"] == "performance")
+    assert "None" not in perf_missing["statement"]
+    assert perf_missing["polarity"] == "neutral"
+
+    low = build_claims(make_ev(), {**base_product, "dusty_court_traction": 2,
+                                   "outsole_durability": 3, "lateral_stability": "high"}, {})
+    assert next(c for c in low if c["claim_type"] == "performance")["polarity"] == "negative"
+
+    high = build_claims(make_ev(), {**base_product, "dusty_court_traction": 9,
+                                    "outsole_durability": 8, "lateral_stability": "high"}, {})
+    perf_high = next(c for c in high if c["claim_type"] == "performance")
+    assert perf_high["polarity"] == "positive"
+
+    valid_ids = {eid for c in high for eid in c["evidence_ids"]}
+    passed, dropped = validate_claims(high, valid_ids)
+    assert len(passed) == len(high) and not dropped, "生成的 claims 必须能全部通过自身校验"
+
+
+def test_review_themes_ranked_by_frequency():
+    from app.reporting import summarize_reviews
+
+    reviews = [
+        {"source": "user", "text": "", "positive_tags": [{"tag": "抓地"}, {"tag": "缓震"}], "negative_tags": []},
+        {"source": "user", "text": "", "positive_tags": [{"tag": "抓地"}], "negative_tags": [{"tag": "闷脚"}]},
+        {"source": "user", "text": "", "positive_tags": [{"tag": "缓震"}], "negative_tags": [{"tag": "闷脚"}]},
+        {"source": "user", "text": "", "positive_tags": [{"tag": "缓震"}], "negative_tags": []},
+    ]
+    summary = summarize_reviews(reviews)
+    assert summary["top_positive_themes"][0] == "缓震", "应按频次而非首次出现顺序"
+    assert summary["top_negative_themes"][0] == "闷脚"

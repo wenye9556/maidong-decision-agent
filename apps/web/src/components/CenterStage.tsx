@@ -42,7 +42,7 @@ export default function CenterStage() {
     return (
       <div role="alert" className="glass flex min-h-[420px] flex-col items-start justify-center rounded-2xl border-l-2 border-[#ff8e98] p-8">
         <div className="text-sm font-semibold text-[#ff8e98]">决策已显式终止</div>
-        <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#f2f6fb">{errorMessage || "本地引擎或事件流发生错误"}</p>
+        <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#f2f6fb]">{errorMessage || "本地引擎或事件流发生错误"}</p>
         <p className="mt-2 text-xs leading-5 text-[#8d9bad]">系统不会用未完成的轨迹拼凑推荐。医疗分诊命中时也不会触发商品搜索。</p>
         <button onClick={reset} className="focus-ring mt-5 rounded-lg border border-[#52677c] px-4 py-2 text-sm text-[#b8c4d4] hover:border-[#72e4cd]">返回重新决策</button>
       </div>

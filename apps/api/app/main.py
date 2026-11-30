@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import math
 import os
 import threading
 import time
@@ -27,17 +28,21 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .config import (
     BUDGET_CAP,
     DATA_DIR,
+    DEMO_TODAY,
     ENGINE_VERSION,
     GAME_DAY,
     GOLDEN_INPUT,
+    RENDERER_VERSION,
+    SCHEMA_VERSION,
     SIZE_NORMAL_EU,
     SIZE_SNUG_LAST_EU,
+    SNAPSHOT_ID,
 )
 from .evidence import resolve_evidence
 from .llm_service import extract_requirement
 from .orchestrator import DecisionContext, decision_hash, run_pipeline
 from .repository import Repository, get_repo
-from .sanitizer import is_medical_triage_input, redact_sensitive, MEDICAL_TRIAGE_RESPONSE
+from .sanitizer import is_medical_triage_input, redact_sensitive, MEDICAL_TRIAGE_RESPONSE, sanitize_event, sanitize_payload
 
 app = FastAPI(title="买得明白 Decision Agent", version="1.3.0")
 
@@ -55,6 +60,19 @@ AUDIT_LOG: list[dict] = []
 GOLDEN_PROFILE_PATH = DATA_DIR / "golden_requirement_profile.json"
 GOLDEN_TRAJECTORY_PATH = DATA_DIR / "golden_trajectory_events.json"
 REPLAY_MANIFEST_PATH = DATA_DIR / "replay_manifest.json"
+
+
+def _number_in_range(value: Any, low: float, high: float) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+        and low <= float(value) <= high
+    )
+
+
+def _int_in_range(value: Any, low: int, high: int) -> bool:
+    return _number_in_range(value, low, high) and float(value).is_integer()
 
 
 def base_constraints() -> dict:
@@ -156,7 +174,7 @@ def load_golden_profile() -> dict | None:
 
 
 def verify_replay_manifest() -> tuple[bool, str]:
-    """ReplayManifest 校验：schema/engine/renderer 版本 + sha256。"""
+    """回放完整性门禁：轨迹 sha256 + 全版本 + 快照/时钟 + 事件数 + 输入哈希。"""
     if not REPLAY_MANIFEST_PATH.exists() or not GOLDEN_TRAJECTORY_PATH.exists():
         return False, "回放文件缺失"
     manifest = json.loads(REPLAY_MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -164,12 +182,22 @@ def verify_replay_manifest() -> tuple[bool, str]:
     digest = hashlib.sha256(blob).hexdigest()
     if digest != manifest.get("sha256"):
         return False, "回放轨迹 sha256 不匹配——数据/引擎已更新，需重新录制"
-    from .config import ENGINE_VERSION, SCHEMA_VERSION
-    if manifest.get("engine_version") != ENGINE_VERSION:
-        return False, f"引擎版本漂移（{manifest.get('engine_version')} != {ENGINE_VERSION}）"
+    version_checks = (
+        ("engine_version", ENGINE_VERSION),
+        ("schema_version", SCHEMA_VERSION),
+        ("renderer_version", RENDERER_VERSION),
+        ("snapshot_id", SNAPSHOT_ID),
+        ("demo_clock", str(DEMO_TODAY)),
+    )
+    for key, expected in version_checks:
+        if manifest.get(key) != expected:
+            return False, f"{key} 漂移（{manifest.get(key)} != {expected}）"
     events = json.loads(blob)
     if len(events) != manifest.get("event_count"):
         return False, "事件数不匹配"
+    expected_input_hash = decision_hash(GOLDEN_INPUT, base_constraints())
+    if manifest.get("input_hash") != expected_input_hash:
+        return False, "黄金输入/基础约束哈希漂移——需重新录制"
     return True, "ok"
 
 
@@ -232,46 +260,18 @@ def create_decision(body: dict) -> JSONResponse:
         return JSONResponse({"error": "轨迹回放只绑定黄金输入；编辑需求请选择离线重算或联网 LLM"}, status_code=409)
     decision_id = f"d-{uuid.uuid4().hex[:10]}"
 
-    if is_medical_triage_input(user_input):
-        DECISIONS[decision_id] = {
-            "mode": mode,
-            "triage": True,
-            "events": [
-                {
-                    "seq_id": 1,
-                    "decision_id": decision_id,
-                    "event_type": "error",
-                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                    "stage_label": "meta",
-                    "summary_text": MEDICAL_TRIAGE_RESPONSE,
-                    "payload": {"triage": "medical"},
-                    "mode": mode,
-                },
-                {
-                    "seq_id": 2,
-                    "decision_id": decision_id,
-                    "event_type": "done",
-                    "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                    "stage_label": "meta",
-                    "summary_text": "医疗分诊：未触发商品搜索",
-                    "payload": {},
-                    "mode": mode,
-                },
-            ],
-            "status": "done",
-        }
-        return JSONResponse({"decision_id": decision_id, "mode": mode, "triage": "medical"})
-
     DECISIONS[decision_id] = {"mode": mode, "events": [], "status": "created", "input": user_input}
 
     if mode == "replay":
         ok, reason = verify_replay_manifest()
         if not ok:
-            return JSONResponse({"error": reason, "decision_id": decision_id}, status_code=409)
+            DECISIONS.pop(decision_id, None)
+            return JSONResponse({"error": reason}, status_code=409)
         events = json.loads(GOLDEN_TRAJECTORY_PATH.read_text(encoding="utf-8"))
-        for e in events:
-            e["decision_id"] = decision_id
-        DECISIONS[decision_id]["events"] = events
+        DECISIONS[decision_id]["events"] = [
+            sanitize_event({**event, "decision_id": decision_id})
+            for event in events
+        ]
         DECISIONS[decision_id]["status"] = "replaying"
     else:
         threading.Thread(target=run_decision_async, args=(decision_id, mode), daemon=True).start()
@@ -351,18 +351,26 @@ def patch_constraints(decision_id: str, body: dict) -> JSONResponse:
         "court", "foot_width", "weight_kg", "max_breakin_sessions",
         "base_size", "position",
     }
-    if "base_size" in patch and (not isinstance(patch["base_size"], (int, float)) or not 34 <= patch["base_size"] <= 52):
+    if any(key not in allowed for key in patch):
+        return JSONResponse({"error": "包含不支持的约束字段", "allowed": sorted(allowed)}, status_code=400)
+    if "base_size" in patch and not _number_in_range(patch["base_size"], 34, 52):
         return JSONResponse({"error": "鞋码需在 34—52 之间"}, status_code=400)
-    if "weight_kg" in patch and (not isinstance(patch["weight_kg"], (int, float)) or not 40 <= patch["weight_kg"] <= 150):
+    if "weight_kg" in patch and not _number_in_range(patch["weight_kg"], 40, 150):
         return JSONResponse({"error": "体重需在 40—150kg 之间"}, status_code=400)
     if "position" in patch and patch["position"] not in ("guard", "wing", "big", "unknown"):
         return JSONResponse({"error": "未知位置类型"}, status_code=400)
-    if any(key not in allowed for key in patch):
-        return JSONResponse({"error": "包含不支持的约束字段", "allowed": sorted(allowed)}, status_code=400)
-    if "budget" in patch and (not isinstance(patch["budget"], (int, float)) or not 100 <= patch["budget"] <= 100000):
+    if "budget" in patch and not _number_in_range(patch["budget"], 100, 100000):
         return JSONResponse({"error": "预算需在 100—100000 之间"}, status_code=400)
-    if "wardrobe_tread_override" in patch and (not isinstance(patch["wardrobe_tread_override"], (int, float)) or not 0 <= patch["wardrobe_tread_override"] <= 100):
+    if "wardrobe_tread_override" in patch and not _number_in_range(patch["wardrobe_tread_override"], 0, 100):
         return JSONResponse({"error": "胎纹百分比需在 0—100 之间"}, status_code=400)
+    if "shipping_days_max" in patch and not _int_in_range(patch["shipping_days_max"], 1, 30):
+        return JSONResponse({"error": "物流上限需为 1—30 天的整数"}, status_code=400)
+    if "max_breakin_sessions" in patch and not _int_in_range(patch["max_breakin_sessions"], 0, 10):
+        return JSONResponse({"error": "磨合上限需为 0—10 次的整数"}, status_code=400)
+    if "foot_width" in patch and patch["foot_width"] not in ("narrow", "normal", "wide"):
+        return JSONResponse({"error": "未知脚型宽度"}, status_code=400)
+    if "brace_required" in patch and not isinstance(patch["brace_required"], bool):
+        return JSONResponse({"error": "护踝约束必须是布尔值"}, status_code=400)
     if "court" in patch and patch["court"] not in ("indoor", "outdoor_concrete", "outdoor_plastic"):
         return JSONResponse({"error": "未知场地类型"}, status_code=400)
 
@@ -391,14 +399,33 @@ def authorize(decision_id: str, body: dict) -> JSONResponse:
     dec = DECISIONS.get(decision_id)
     if not dec:
         return JSONResponse({"error": "unknown decision"}, status_code=404)
-    level = int(body.get("level", 0))
+    raw_level = body.get("level", 0)
+    if (
+        not isinstance(raw_level, (int, float))
+        or isinstance(raw_level, bool)
+        or not math.isfinite(float(raw_level))
+        or float(raw_level) != int(raw_level)
+    ):
+        return JSONResponse({"error": "授权级别必须是 L1/L2 整数"}, status_code=400)
+    level = int(raw_level)
     action = body.get("action", "checklist_generate")
+    detail = body.get("detail", "")
+    evidence_refs = body.get("evidence_refs", [])
+    context = body.get("context", {})
     if body.get("confirmed") is not True:
         return JSONResponse({"error": "必须显式确认授权，禁止默认或隐式升级"}, status_code=400)
     if level < 1:
         return JSONResponse({"error": "授权级别不足"}, status_code=403)
     if level >= 3:
         return JSONResponse({"error": "L3 锁单未开放：未接真实交易接口"}, status_code=403)
+    if not isinstance(action, str) or not isinstance(detail, str) or len(detail) > 1000:
+        return JSONResponse({"error": "action/detail 类型或长度非法"}, status_code=400)
+    if not isinstance(evidence_refs, list) or len(evidence_refs) > 20 or any(not isinstance(ref, str) for ref in evidence_refs):
+        return JSONResponse({"error": "evidence_refs 必须是至多 20 个字符串"}, status_code=400)
+    if not isinstance(context, dict):
+        return JSONResponse({"error": "context 必须是对象"}, status_code=400)
+    if dec.get("status") in ("created", "running"):
+        return JSONResponse({"error": "决策尚未完成，暂不能授权"}, status_code=409)
     expected_action = {1: "alert_create", 2: "checklist_generate"}.get(level)
     if action != expected_action:
         return JSONResponse({"error": f"L{level} 仅允许 {expected_action}"}, status_code=400)
@@ -409,16 +436,17 @@ def authorize(decision_id: str, body: dict) -> JSONResponse:
         "audit_id": f"audit-{uuid.uuid4().hex[:8]}",
         "decision_id": decision_id,
         "action": action,
-        "action_detail": body.get("detail", ""),
+        "action_detail": detail,
         "authorization_level": level,
-        "user_confirmed": bool(body.get("confirmed", False)),
+        "user_confirmed": True,
         "simulated": True,
-        "evidence_snapshot_refs": body.get("evidence_refs", []),
-        "redacted_snapshot": redact_sensitive(body.get("context", {})),
+        "evidence_snapshot_refs": evidence_refs,
+        "redacted_snapshot": redact_sensitive(context),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "integrity_marker": "SIMULATED_POLICY_DEMO_NO_EXTERNAL_EXECUTION",
     }
-    AUDIT_LOG.append(record)
+    clean_record, _hits = sanitize_payload(record)
+    AUDIT_LOG.append(clean_record)
 
     dec = DECISIONS[decision_id]
     seq = len(dec["events"]) + 1
@@ -434,13 +462,14 @@ def authorize(decision_id: str, body: dict) -> JSONResponse:
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "stage_label": "auth",
             "summary_text": summary,
-            "payload": {"audit_id": record["audit_id"], "level": level, "action": action},
+            "payload": clean_record,
             "mode": dec["mode"],
         }
-        dec["events"].append(event)
-        new_events.append(event)
+        clean_event = sanitize_event(event)
+        dec["events"].append(clean_event)
+        new_events.append(clean_event)
         seq += 1
-    return JSONResponse({"audit": record, "events": new_events})
+    return JSONResponse({"audit": clean_record, "events": new_events})
 
 
 @app.get("/evidence/{evidence_id:path}")

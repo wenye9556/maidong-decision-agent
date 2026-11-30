@@ -57,12 +57,10 @@ let eventSource: EventSource | null = null;
 
 export const useDecisionStore = create<DecisionState>((set, get) => ({
   decisionId: null,
-  // 用户确认：默认联网 LLM 模式（离线回放/重算仍为演示现场主推兜底）
+  // 默认联网增强；离线回放/重算仍是现场断网兜底。
   mode: "live_llm",
   status: "idle",
-  // 关键修正（v2.1）：默认自动播放——事件到达即释放。
-  // 驾驶舱手动控制是演讲者的可选项（按 M 切换），不是用户体验的默认门槛：
-  // 否则观众看到的是永远卡在"正在理解你的需求"，事件全部压在缓冲区无人释放。
+  // 默认自动播放；驾驶舱手动控制是演讲者可选项，不是用户体验的默认门槛。
   errorMessage: null,
   buffered: [],
   released: [],
@@ -95,15 +93,16 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
     });
     const es = new EventSource(`/api/decisions/${decisionId}/events`);
     eventSource = es;
-    es.onopen = () => set({ status: "streaming" });
+    es.onopen = () => {
+      if (get().status === "connecting") set({ status: "streaming" });
+    };
 
     const handler = (event: MessageEvent) => {
       try {
         const envelope = JSON.parse(event.data) as SSEEventEnvelope;
         set((state) => {
-          if (state.released.some((item) => item.seq_id === envelope.seq_id) || state.buffered.some((item) => item.seq_id === envelope.seq_id)) {
-            return state;
-          }
+          const seen = new Set([...state.released, ...state.buffered].map((item) => item.seq_id));
+          if (seen.has(envelope.seq_id)) return state;
           const buffered = [...state.buffered, envelope];
           return state.presenterControl ? { buffered } : applyEvents(state, [], buffered);
         });
@@ -122,8 +121,15 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
 
     es.onerror = () => {
       const state = get();
-      const hasTerminalEvent = [...state.released, ...state.buffered].some((event) => event.event_type === "done" || event.event_type === "error");
-      if (!hasTerminalEvent && state.status !== "done" && state.status !== "error") {
+      const terminal = [...state.released, ...state.buffered]
+        .reverse()
+        .find((event) => event.event_type === "done" || event.event_type === "error");
+      if (terminal) {
+        set({
+          status: terminal.event_type === "error" ? "error" : "done",
+          errorMessage: terminal.event_type === "error" ? terminal.summary_text : null,
+        });
+      } else if (state.status !== "done" && state.status !== "error") {
         set({ status: "error", errorMessage: "事件流连接中断。请检查本地 API，或使用重新决策。" });
       }
       es.close();
@@ -131,7 +137,12 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
   },
 
   appendEvents: (events) => {
-    const fresh = events.filter((event) => !get().released.some((item) => item.seq_id === event.seq_id));
+    const seen = new Set([...get().released, ...get().buffered].map((item) => item.seq_id));
+    const fresh = events.filter((event) => {
+      if (seen.has(event.seq_id)) return false;
+      seen.add(event.seq_id);
+      return true;
+    });
     if (fresh.length) set((state) => applyEvents(state, state.buffered, fresh));
   },
 
@@ -188,7 +199,13 @@ function applyEvents(
   remainingBuffered: SSEEventEnvelope[],
   newReleased: SSEEventEnvelope[],
 ): Partial<DecisionState> {
-  const released = [...state.released, ...newReleased];
+  const known = new Set(state.released.map((item) => item.seq_id));
+  const uniqueReleased = newReleased.filter((event) => {
+    if (known.has(event.seq_id)) return false;
+    known.add(event.seq_id);
+    return true;
+  });
+  const released = [...state.released, ...uniqueReleased];
   let funnelCounts = state.funnelCounts;
   let gateEvents = state.gateEvents;
   let gapSummary = state.gapSummary;
@@ -197,7 +214,7 @@ function applyEvents(
   let errorMessage = state.errorMessage;
   let constraintCards = state.constraintCards;
 
-  for (const event of newReleased) {
+  for (const event of uniqueReleased) {
     if (event.event_type === "candidate_filter") {
       const payload = event.payload as { before?: number; after?: number; gate?: string };
       if (typeof payload.before === "number" && typeof payload.after === "number") {

@@ -2,7 +2,7 @@
 
 intake → constraint_build → wardrobe_match → candidate_filter → compare → authorization
 LLM 只在 intake（抽取）与解释层出现；其余全部确定性。
-所有输出事件过 sanitizer 后进入 SSE 管道。
+所有输出事件（summary 与 payload）统一经 sanitize_event 后进入 SSE 管道。
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from .gates import evaluate_gates, funnel_counts, needed_size, size_key
 from .pricing import evaluate_price
 from .repository import Repository
 from .reporting import summarize_reviews
-from .sanitizer import sanitize_text
+from .sanitizer import sanitize_event
 from .scoring import aggregate_category, compute_scores, resolve_weights
 from .subscores import (
     aesthetics_subscores,
@@ -95,7 +95,6 @@ class DecisionContext:
         self.evidence_registry[evidence_id] = {"evidence_id": evidence_id, **record}
 
     def emit(self, event_type: str, stage_label: str, summary: str, payload: dict) -> dict:
-        clean_summary, _ = sanitize_text(summary)
         self.seq += 1
         event = {
             "seq_id": self.seq,
@@ -103,12 +102,13 @@ class DecisionContext:
             "event_type": event_type,
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "stage_label": stage_label,
-            "summary_text": clean_summary,
+            "summary_text": summary,
             "payload": payload,
             "mode": self.mode,
         }
-        self.events.append(event)
-        return event
+        clean_event = sanitize_event(event)
+        self.events.append(clean_event)
+        return clean_event
 
 
 def run_pipeline(
@@ -236,11 +236,8 @@ def run_pipeline(
         sku = ev["best_sku"]
         final = ev["best_final"]
         reviews = repo.reviews_for_product(product["product_id"])
-        series = repo.price_series_for_sku(sku["sku_id"])
+        series, series_provenance, _series_source_sku, _series_fallback = repo.resolve_price_series(sku["sku_id"])
         series_min = min((p["final_price"] for p in series), default=None)
-        series_provenance = repo.price_history.get("series_provenance", {}).get(
-            sku["sku_id"], "synthetic_series"
-        )
 
         sizing_constraints = {
             **constraints,

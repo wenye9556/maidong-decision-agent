@@ -25,3 +25,9 @@ apps/api/.env.*
 *.log
 .DS_Store
 Thumbs.db
+
+# Agent 工具内部产物（不属于提交内容）
+.recon/
+.wheels/
+.workbuddy/
+.tmp_decision_id

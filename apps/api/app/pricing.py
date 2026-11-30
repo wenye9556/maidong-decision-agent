@@ -1,13 +1,19 @@
 """价格判断：到手价瀑布 + 30 天序列 + 买/等公式。
 
 买/等公式（§6.7，x=5%，y=2）：
-- BUY_NOW：过闸 + 适配达标 + 明确时限，且 final ≤ 序列最低×1.03 且 buffer≥2
-- WAIT：有依据的预期降幅 >5% 且 buffer≥2——无可靠预测依据时不得伪造预期降幅
-- HOLD_REVIEW：数据不足，明示
+- BUY_NOW：上游四闸与覆盖率门禁已通过（由编排器保证），且 final ≤ 序列最低×1.03、buffer≥2
+- WAIT：有已标注依据的预期降幅 >5% 且 buffer≥2——无可靠预测依据时不得伪造预期降幅
+- BUY_IF_CONFIRMED：接近低位但缓冲不足，需先确认到货与退换条件
+- NO_TIME：物流+磨合已赶不上比赛，不催促购买
+- HOLD_REVIEW：数据不足，明示人工复核
 - 低库存不单独触发购买，只改变等待风险；文案统一「快照时记录为 N 双」
+
+判定顺序说明：历史低位优先于预期降幅，避免用未核验的未来预测覆盖已发生的低价事实；
+若未来快照同时提供已核验预期降幅，应重新复核该优先级。
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from .coupons import best_final_price, coupon_breakdown
@@ -17,9 +23,18 @@ EXPECTED_DROP_THRESHOLD = 0.05
 
 
 def series_stats(series: list[dict]) -> dict[str, Any]:
+    """脏点跳过；0 是合法价格下界，用 is not None 而不是 truthy 判断。"""
     if not series:
         return {"min_final": None, "points": []}
-    finals = [p["final_price"] for p in series]
+    finals = []
+    for p in series:
+        if not isinstance(p, dict):
+            continue
+        v = p.get("final_price")
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0:
+            finals.append(v)
+    if not finals:
+        return {"min_final": None, "points": series}
     return {"min_final": min(finals), "points": series}
 
 
@@ -40,7 +55,8 @@ def evaluate_price(
     shipping = sku.get("shipping_days", 99)
     buffer_days = days_to_game - (shipping + breakin_sessions)
 
-    if min_final:
+    # min_final == 0 是合法（ albeit 异常）价格，不能当作「无序列」；同时也避免除零
+    if min_final is not None and min_final > 0:
         ratio = round(final / min_final, 4)
     else:
         ratio = None
@@ -64,7 +80,7 @@ def evaluate_price(
         if near_low and buffer_days >= 2:
             advice = "BUY_NOW"
             timing_reason = "接近序列低位且赛前缓冲充足；库存只影响等待风险"
-        elif expected_drop is not None and expected_drop > EXPECTED_DROP_THRESHOLD and buffer_days >= 2:
+        elif isinstance(expected_drop, (int, float)) and not isinstance(expected_drop, bool) and expected_drop > EXPECTED_DROP_THRESHOLD and buffer_days >= 2:
             advice = "WAIT"
             timing_reason = f"存在已标注的预期降幅 {round(expected_drop * 100)}%，且等待不影响赛前使用"
         elif near_low:
