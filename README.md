@@ -4,6 +4,18 @@
 >
 > 演示基线：真实商品快照（2026-11-28）+ 字段级来源标注 + 确定性引擎 + 可复验事件回放。
 
+![决策工作台](docs/screenshots/03-funnel.png)
+
+| 衣橱缺口判断 | 三方案与价格时机 | 授权与审计 |
+|---|---|---|
+| ![缺口](docs/screenshots/02-gap.png) | ![价格](docs/screenshots/04-price.png) | ![授权](docs/screenshots/06-auth.png) |
+
+| 反向分支：不建议买 | 医疗分诊拒答 | 移动端 390px |
+|---|---|---|
+| ![不建议买](docs/screenshots/08-nobuy.png) | ![医疗分诊](docs/screenshots/09-medical.png) | ![移动端](docs/screenshots/10-mobile.png) |
+
+> 以上全部为本地实机运行截图（1440×900 / 390×844），非设计稿。
+
 ## 一分钟启动
 
 要求：Python 3.12+、Node.js 22+、npm 10.5+。
