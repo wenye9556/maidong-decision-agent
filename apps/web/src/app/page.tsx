@@ -7,6 +7,7 @@ import { AnimatePresence } from "framer-motion";
 import TopBar from "@/components/TopBar";
 import GoldenThreadNav from "@/components/GoldenThreadNav";
 import LeftColumn from "@/components/LeftColumn";
+import ChatColumn from "@/components/chat/ChatColumn";
 import CenterStage from "@/components/CenterStage";
 import RightColumn from "@/components/RightColumn";
 import CockpitHotkeys from "@/components/CockpitHotkeys";
@@ -41,8 +42,8 @@ function WorkbenchInner() {
       <TopBar />
       <GoldenThreadNav />
       <div className="flex flex-1 flex-col gap-4 overflow-visible px-4 pb-6 pt-4 lg:overflow-hidden lg:flex-row lg:px-6 lg:pb-4 lg:pt-0">
-        <aside className="w-full shrink-0 overflow-visible lg:w-72 lg:overflow-y-auto">
-          <LeftColumn />
+        <aside className="w-full shrink-0 overflow-visible lg:w-80 lg:overflow-hidden">
+          <ChatColumn />
         </aside>
         <main className="min-w-0 flex-1 overflow-visible rounded-2xl bg-[#0b111b] p-3 sm:p-4 lg:overflow-y-auto lg:p-6">
           <CenterStage />
