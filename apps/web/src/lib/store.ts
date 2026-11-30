@@ -91,7 +91,10 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
       constraintCards: [],
       currentStage: "gap",
     });
-    const es = new EventSource(`/api/decisions/${decisionId}/events`);
+    // SSE 直连后端（绕过 Next dev 代理的整段缓冲——代理会把流式事件攒到结束才放行，
+    // 这是"看不到过程、一次性涌出"的根因）。后端 CORS 已锁定 localhost/127.0.0.1:3100。
+    const directApi = `http://${location.hostname}:8100`;
+    const es = new EventSource(`${directApi}/decisions/${decisionId}/events`);
     eventSource = es;
     es.onopen = () => {
       if (get().status === "connecting") set({ status: "streaming" });
