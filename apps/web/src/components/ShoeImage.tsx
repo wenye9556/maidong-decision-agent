@@ -73,7 +73,7 @@ export default function ShoeImage({
 
   if (!entry || failed) {
     return (
-      <div className={`flex items-center justify-center bg-[#141f2e] text-[#52677c] ${rounded} ${className ?? ""}`}>
+      <div className={`flex items-center justify-center bg-[var(--color-surface-raised)] text-[var(--color-border-interactive)] ${rounded} ${className ?? ""}`}>
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
           <path d="M2 16c2-1 4-1 6 0s4 1.5 6 .5 4-1.5 6-.5M4 16v3h16v-3M6 16V9c0-2 1.5-4 6-4s6 2 6 4v7" />
         </svg>

@@ -8,7 +8,7 @@ import { EvidenceBadgeList } from "@/components/EvidenceBadge";
 const Funnel3D = dynamic(() => import("@/components/three/Funnel3D"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-72 items-center justify-center rounded-xl bg-[#0b111b] text-xs text-[#8d9bad]">
+    <div className="flex h-72 items-center justify-center rounded-xl bg-[var(--color-bg-subtle)] text-xs text-[var(--color-text-muted)]">
       3D 加载中…
     </div>
   ),
@@ -51,25 +51,25 @@ export default function FunnelStage() {
           return (
             <div key={p.gate} className="glass rounded-xl p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-[#8d9bad]">
+                <span className="text-xs text-[var(--color-text-muted)]">
                   {p.gate} · {GATE_LABELS[p.gate]}
                 </span>
-                <span className="text-sm font-semibold text-[#72e4cd]">
+                <span className="text-sm font-semibold text-[var(--color-accent-primary)]">
                   {p.before} → {p.after}
                 </span>
               </div>
               <div className="mt-2 flex flex-col gap-1">
                 {p.eliminated.slice(0, 3).map((e) => (
                   <div key={e.product_id} className="flex items-start gap-1.5 text-[11px]">
-                    <span className="mt-0.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff8e98]" />
-                    <span className="text-[#b8c4d4]">
-                      <span className="text-[#f2f6fb]">{e.product_id}</span>
+                    <span className="mt-0.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-state-danger)]" />
+                    <span className="text-[var(--color-text-secondary)]">
+                      <span className="text-[var(--color-text-primary)]">{e.product_id}</span>
                       {e.reasons[0] ? `：${e.reasons[0]}` : ""}
                     </span>
                   </div>
                 ))}
                 {p.eliminated.length > 3 && (
-                  <span className="text-[10px] text-[#8d9bad]">另 {p.eliminated.length - 3} 双淘汰…</span>
+                  <span className="text-[10px] text-[var(--color-text-muted)]">另 {p.eliminated.length - 3} 双淘汰…</span>
                 )}
               </div>
             </div>
@@ -96,7 +96,7 @@ export default function FunnelStage() {
             return (
               <div
                 key={r.product_name}
-                className={`glass overflow-hidden rounded-xl border-l-2 ${isStar ? "border-[#c5a8ff]" : "border-[#ff8e98]"}`}
+                className={`glass overflow-hidden rounded-xl border-l-2 ${isStar ? "border-[var(--color-state-star)]" : "border-[var(--color-state-danger)]"}`}
               >
                 {pid && (
                   <ShoeImage
@@ -109,27 +109,27 @@ export default function FunnelStage() {
                 )}
                 <div className="p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-semibold text-[#f2f6fb]">{r.product_name}</span>
-                  <span className="shrink-0 rounded bg-[#ff8e98]/15 px-1.5 py-0.5 text-[10px] text-[#ff8e98]">
+                  <span className="truncate text-sm font-semibold text-[var(--color-text-primary)]">{r.product_name}</span>
+                  <span className="shrink-0 rounded bg-[var(--color-state-danger)]/15 px-1.5 py-0.5 text-[10px] text-[var(--color-state-danger)]">
                     {GATE_LABELS[r.failed_gate ?? ""] ?? r.failed_gate} · 出局
                   </span>
                 </div>
                 {r.headline && (
-                  <div className="mt-0.5 text-[10px] text-[#8d9bad]">{r.headline}</div>
+                  <div className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">{r.headline}</div>
                 )}
                 {isStar && (
-                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[#c5a8ff]">
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--color-state-star)]">
                     <span>★ 偏好 +{r.preference_bonus_shown} 分</span>
-                    <span className="text-[#8d9bad]">加成永远展示，硬闸一票否决</span>
+                    <span className="text-[var(--color-text-muted)]">加成永远展示，硬闸一票否决</span>
                   </div>
                 )}
                 <div className="mt-1.5 flex flex-col gap-0.5">
                   {(r.rejection_reasons ?? []).slice(0, 2).map((rr, i) => (
-                    <div key={i} className="text-[11px] leading-5 text-[#b8c4d4]">· {rr.reason}<span className="ml-1 inline-flex align-middle"><EvidenceBadgeList ids={rr.evidence_ids} /></span></div>
+                    <div key={i} className="text-[11px] leading-5 text-[var(--color-text-secondary)]">· {rr.reason}<span className="ml-1 inline-flex align-middle"><EvidenceBadgeList ids={rr.evidence_ids} /></span></div>
                   ))}
                 </div>
                 {r.price_note != null && (
-                  <div className="mt-1 text-[10px] text-[#8d9bad]">最优到手 ¥{r.price_note}</div>
+                  <div className="mt-1 text-[10px] text-[var(--color-text-muted)]">最优到手 ¥{r.price_note}</div>
                 )}
                 </div>
               </div>

@@ -44,7 +44,7 @@ export default function GoldenThreadNav() {
   const currentIdx = STAGE_ORDER.indexOf(currentStage);
 
   return (
-    <nav className="flex h-11 items-stretch border-b border-[#141f2e] px-6" aria-label="决策金线">
+    <nav className="flex h-11 items-stretch border-b border-[var(--color-surface-raised)] px-6" aria-label="决策金线">
       {STEPS.map((step, i) => {
         const isCurrent = i === currentIdx;
         const isDone = i < currentIdx || conclusions[step.key] !== undefined;
@@ -56,10 +56,10 @@ export default function GoldenThreadNav() {
             aria-current={isCurrent ? "step" : undefined}
             className={`focus-ring flex min-w-0 flex-1 items-center justify-center gap-1 border-b-2 px-1 text-xs transition-colors sm:gap-2 sm:text-sm ${
               isCurrent
-                ? "border-[#72e4cd] text-[#72e4cd]"
+                ? "border-[var(--color-accent-primary)] text-[var(--color-accent-primary)]"
                 : isDone
-                  ? "border-transparent text-[#b8c4d4]"
-                  : "border-transparent text-[#8d9bad]"
+                  ? "border-transparent text-[var(--color-text-secondary)]"
+                  : "border-transparent text-[var(--color-text-muted)]"
             }`}
           >
             <span className="text-xs opacity-60">{["①", "②", "③", "④"][i]}</span>
@@ -67,7 +67,7 @@ export default function GoldenThreadNav() {
             {conclusion && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] ${
-                  isCurrent ? "bg-[#72e4cd] text-[#07120f]" : "bg-[#141f2e] text-[#b8c4d4]"
+                  isCurrent ? "bg-[var(--color-accent-primary)] text-[var(--color-text-onaccent)]" : "bg-[var(--color-surface-raised)] text-[var(--color-text-secondary)]"
                 }`}
               >
                 {conclusion}

@@ -27,11 +27,11 @@ export default function AuthCard() {
 
   return (
     <div className="glass ml-1 max-w-[92%] rounded-2xl p-3">
-      <div className="mb-2 text-xs font-semibold text-[#f2f6fb]">陪你走完最后一公里</div>
+      <div className="mb-2 text-xs font-semibold text-[var(--color-text-primary)]">陪你走完最后一公里</div>
       <LastMileTimeline />
-      <ul className="mt-2 flex flex-col gap-1.5 border-t border-[#52677c]/30 pt-2 text-[11px] leading-5 text-[#b8c4d4]">
+      <ul className="mt-2 flex flex-col gap-1.5 border-t border-[var(--color-border-interactive)]/30 pt-2 text-[11px] leading-5 text-[var(--color-text-secondary)]">
         <li className="flex items-start gap-1.5">
-          <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-[#c5a8ff]" />
+          <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-[var(--color-state-star)]" />
           顺路：Witness 8 补货了喊你（模拟盯守）
         </li>
       </ul>
@@ -39,11 +39,11 @@ export default function AuthCard() {
         <button
           onClick={authorize}
           disabled={busy || granted}
-          className="focus-ring rounded-lg border border-[#72e4cd] px-3 py-1.5 text-xs text-[#72e4cd] transition-colors hover:bg-[#72e4cd] hover:text-[#07120f] disabled:opacity-40"
+          className="focus-ring rounded-lg border border-[var(--color-accent-primary)] px-3 py-1.5 text-xs text-[var(--color-accent-primary)] transition-colors hover:bg-[var(--color-accent-primary)] hover:text-[var(--color-text-onaccent)] disabled:opacity-40"
         >
           {granted ? "已写入本地审计（模拟）" : busy ? "确认中…" : "确认生成清单"}
         </button>
-        <span className="text-[9px] text-[#52677c]">不下单 · 不真实执行 · L3 锁单未开放</span>
+        <span className="text-[9px] text-[var(--color-border-interactive)]">不下单 · 不真实执行 · L3 锁单未开放</span>
       </div>
     </div>
   );

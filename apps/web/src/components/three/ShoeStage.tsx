@@ -13,12 +13,12 @@ import { useDecisionStore } from "@/lib/store";
  */
 
 const COLORS = {
-  upper: "#263446",
+  upper: "var(--color-border-interactive)",
   midsole: "#dce7ea",
   outsole: "#d89755",
   tpu: "#4c657c",
-  accent: "#72e4cd",
-  bg: "#0b111b",
+  accent: "var(--color-accent-primary)",
+  bg: "var(--color-bg-subtle)",
 };
 
 function useHotspotPulse(hotspot: string | null, invalidate: () => void) {
@@ -215,7 +215,7 @@ function Scene({ hotspot }: { hotspot: string | null }) {
     <>
       <ambientLight intensity={0.45} />
       <directionalLight position={[4, 6, 5]} intensity={1.2} />
-      <directionalLight position={[-3, 2, -4]} intensity={0.3} color="#82b4ff" />
+      <directionalLight position={[-3, 2, -4]} intensity={0.3} color="var(--color-state-info)" />
       <ShoeModel hotspot={hotspot} />
       <ContactShadow />
     </>
@@ -231,7 +231,7 @@ export function ShoeStageCanvas({ hotspot }: { hotspot: string | null }) {
       dpr={[1, 1.5]}
       gl={{ antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       camera={{ fov: 30, position: [5.2, 3.1, 6.4] }}
-      style={{ background: "#0b111b", borderRadius: 12 }}
+      style={{ background: "var(--color-bg-subtle)", borderRadius: 12 }}
     >
       <Scene hotspot={hotspot} />
     </Canvas>
@@ -264,30 +264,30 @@ export default function ShoeStage({ hotspot }: { hotspot: string | null }) {
     <div className="relative h-60 w-full overflow-hidden rounded-xl">
       {failed || !enabled3D ? (
         <div
-          className="flex h-full items-center justify-center bg-[#0b111b] p-4 text-xs text-[#b8c4d4]"
+          className="flex h-full items-center justify-center bg-[var(--color-bg-subtle)] p-4 text-xs text-[var(--color-text-secondary)]"
           role="img"
           aria-label={`球鞋结构二维示意：防侧翻底座、双密度中底、TPU 后跟笼、中帮领和深纹外底${active ? `；当前聚焦 ${active.label}` : ""}`}
         >
           <div className="text-center">
-            <svg aria-hidden="true" viewBox="0 0 240 100" className="mx-auto mb-3 h-20 w-48 fill-none stroke-[#72e4cd] stroke-2">
+            <svg aria-hidden="true" viewBox="0 0 240 100" className="mx-auto mb-3 h-20 w-48 fill-none stroke-[var(--color-accent-primary)] stroke-2">
               <path d="M25 62c38 3 55-18 63-43l25 12-5 24 78 17 24 15H25V62Z" />
               <path d="M25 75h185M70 55l45 8M86 43l35 10" stroke="#d89755" />
-              <path d="M82 25l18 9-4 24-24-3Z" stroke="#82b4ff" />
+              <path d="M82 25l18 9-4 24-24-3Z" stroke="var(--color-state-info)" />
               {active && (
                 <>
-                  <circle cx={active.x} cy={active.y} r="9" className="animate-pulse" stroke="#72e4cd" fill="#72e4cd" fillOpacity="0.14" />
-                  <circle cx={active.x} cy={active.y} r="2.5" fill="#72e4cd" stroke="none" />
+                  <circle cx={active.x} cy={active.y} r="9" className="animate-pulse" stroke="var(--color-accent-primary)" fill="var(--color-accent-primary)" fillOpacity="0.14" />
+                  <circle cx={active.x} cy={active.y} r="2.5" fill="var(--color-accent-primary)" stroke="none" />
                 </>
               )}
             </svg>
             <div>结构示意：防侧翻底座 / 双密度中底 / TPU 后跟笼 / 中帮领 / 深纹外底</div>
-            <div className="mt-1 text-[10px] text-[#8d9bad]">{active ? `2D 等价聚焦：${active.label}` : "2D 降级保留全部结构信息；选择适配维度可查看对应焦点"}</div>
+            <div className="mt-1 text-[10px] text-[var(--color-text-muted)]">{active ? `2D 等价聚焦：${active.label}` : "2D 降级保留全部结构信息；选择适配维度可查看对应焦点"}</div>
           </div>
         </div>
       ) : (
         <ShoeStageCanvas hotspot={hotspot} />
       )}
-      <div className="pointer-events-none absolute bottom-2 left-3 rounded bg-[#0b111b]/80 px-1.5 py-0.5 text-[11px] text-[#8d9bad]">
+      <div className="pointer-events-none absolute bottom-2 left-3 rounded bg-[var(--color-bg-subtle)]/80 px-1.5 py-0.5 text-[11px] text-[var(--color-text-muted)]">
         风格化结构示意，非真实商品复刻
       </div>
     </div>

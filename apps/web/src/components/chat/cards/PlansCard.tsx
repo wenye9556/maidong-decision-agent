@@ -30,17 +30,17 @@ export default function PlansCard() {
             showBadge={false}
           />
           <div className="p-2">
-            <div className="truncate text-[11px] font-medium text-[#f2f6fb]">{plan.product_name}</div>
+            <div className="truncate text-[11px] font-medium text-[var(--color-text-primary)]">{plan.product_name}</div>
             <div className="mt-0.5 flex items-baseline justify-between">
-              <span className="text-sm font-bold text-[#72e4cd]">
+              <span className="text-sm font-bold text-[var(--color-accent-primary)]">
                 {Math.round(plan.fit_report.base_score)}
                 {plan.fit_report.preference_bonus > 0 && (
-                  <span className="text-[10px] text-[#c5a8ff]">+{plan.fit_report.preference_bonus}</span>
+                  <span className="text-[10px] text-[var(--color-state-star)]">+{plan.fit_report.preference_bonus}</span>
                 )}
               </span>
-              <span className="text-[11px] text-[#b8c4d4]">¥{plan.price_quote.final_price}</span>
+              <span className="text-[11px] text-[var(--color-text-secondary)]">¥{plan.price_quote.final_price}</span>
             </div>
-            <div className="mt-0.5 text-[9px] text-[#52677c]">{plan.title} · 点开看详情</div>
+            <div className="mt-0.5 text-[9px] text-[var(--color-border-interactive)]">{plan.title} · 点开看详情</div>
           </div>
         </button>
       ))}

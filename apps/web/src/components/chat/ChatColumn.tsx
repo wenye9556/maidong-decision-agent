@@ -21,11 +21,11 @@ const DONE_CHIPS = ["太贵了", "不想磨合", "不戴护踝", "明天就要"]
 const NEEDS_INFO_CHIPS = ["胎纹还很健康", "确实磨平了"];
 
 const TONE_STYLES: Record<string, string> = {
-  neutral: "bg-[#141f2e] text-[#f2f6fb]",
-  positive: "bg-[#65d6a4]/10 border border-[#65d6a4]/30 text-[#f2f6fb]",
-  warning: "bg-[#f5c66d]/10 border border-[#f5c66d]/30 text-[#f2f6fb]",
-  danger: "bg-[#ff8e98]/10 border border-[#ff8e98]/30 text-[#f2f6fb]",
-  star: "bg-[#c5a8ff]/10 border border-[#c5a8ff]/40 text-[#f2f6fb]",
+  neutral: "bg-[var(--color-surface-raised)] text-[var(--color-text-primary)]",
+  positive: "bg-[var(--color-state-success)]/10 border border-[var(--color-state-success)]/30 text-[var(--color-text-primary)]",
+  warning: "bg-[var(--color-state-warning)]/10 border border-[var(--color-state-warning)]/30 text-[var(--color-text-primary)]",
+  danger: "bg-[var(--color-state-danger)]/10 border border-[var(--color-state-danger)]/30 text-[var(--color-text-primary)]",
+  star: "bg-[var(--color-state-star)]/10 border border-[var(--color-state-star)]/40 text-[var(--color-text-primary)]",
 };
 
 interface Message {
@@ -186,15 +186,15 @@ export default function ChatColumn() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="glass w-fit max-w-[92%] rounded-2xl rounded-tl-sm p-4 text-sm leading-7 text-[#f2f6fb]"
+              className="glass w-fit max-w-[92%] rounded-2xl rounded-tl-sm p-4 text-sm leading-7 text-[var(--color-text-primary)]"
             >
-              <div className="mb-1.5 flex items-center gap-2 text-xs text-[#72e4cd]">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#72e4cd]" />
+              <div className="mb-1.5 flex items-center gap-2 text-xs text-[var(--color-accent-primary)]">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-accent-primary)]" />
                 买得明白
               </div>
               我是买得明白。你只管说人话——比赛、训练、随便玩玩，预算多少、脚什么样、急不急，想到什么说什么。
               <br />
-              <span className="text-[#b8c4d4]">我会先翻你衣橱判断该不该买，再把候选一双双过秤。筛选、评分、算账全部由确定性引擎执行，每个结论都能点开证据——包括我劝你别买的时候。</span>
+              <span className="text-[var(--color-text-secondary)]">我会先翻你衣橱判断该不该买，再把候选一双双过秤。筛选、评分、算账全部由确定性引擎执行，每个结论都能点开证据——包括我劝你别买的时候。</span>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -202,12 +202,12 @@ export default function ChatColumn() {
               transition={{ delay: 0.35, duration: 0.4 }}
               className="flex flex-col items-start gap-2"
             >
-              <span className="pl-1 text-[11px] text-[#8d9bad]]">不知道从哪开始？点这个试试——</span>
+              <span className="pl-1 text-[11px] text-[var(--color-text-muted)]]">不知道从哪开始？点这个试试——</span>
               <button
                 onClick={() => start(DEMO_INPUT)}
-                className="focus-ring max-w-[92%] rounded-2xl rounded-tl-sm border border-[#72e4cd]/40 bg-[#72e4cd]/5 px-3.5 py-2 text-left text-sm leading-6 text-[#b8c4d4] transition-all hover:border-[#72e4cd] hover:bg-[#72e4cd]/10 hover:text-[#f2f6fb]"
+                className="focus-ring max-w-[92%] rounded-2xl rounded-tl-sm border border-[var(--color-accent-primary)]/40 bg-[var(--color-accent-primary)]/5 px-3.5 py-2 text-left text-sm leading-6 text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary)]/10 hover:text-[var(--color-text-primary)]"
               >
-                <span className="mr-1.5 text-[#72e4cd]">⚡</span>
+                <span className="mr-1.5 text-[var(--color-accent-primary)]">⚡</span>
                 {DEMO_INPUT}
               </button>
             </motion.div>
@@ -222,7 +222,7 @@ export default function ChatColumn() {
                   key={m.id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[#72e4cd] px-3.5 py-2 text-sm leading-6 text-[#07120f]"
+                  className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-[var(--color-accent-primary)] px-3.5 py-2 text-sm leading-6 text-[var(--color-text-onaccent)]"
                 >
                   {m.text}
                 </motion.div>
@@ -230,7 +230,7 @@ export default function ChatColumn() {
             }
             if (m.role === "system") {
               return (
-                <motion.div key={m.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-[10px] text-[#52677c]">
+                <motion.div key={m.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-[10px] text-[var(--color-border-interactive)]">
                   {m.bubble?.text ?? m.text}
                 </motion.div>
               );
@@ -238,12 +238,13 @@ export default function ChatColumn() {
             const bubble = m.bubble;
             if (!bubble) {
               return (
-                <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-fit max-w-[92%] rounded-2xl rounded-tl-sm bg-[#141f2e] px-3.5 py-2 text-sm leading-6 text-[#f2f6fb]">
+                <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-fit max-w-[92%] rounded-2xl rounded-tl-sm bg-[var(--color-surface-raised)] px-3.5 py-2 text-sm leading-6 text-[var(--color-text-primary)]">
                   {m.text}
                 </motion.div>
               );
             }
-            // 思考足迹：轻量斜体气泡 + 打字机——这是 Agent 的心理活动，不是正式答案
+            // 思考足迹：思维卡片——左侧蓝色思路线 + 💭 + 打字机。
+            // 借鉴一流 agent 的「展开的思考过程」：视觉上明确区别于正式答案，又比普通斜体有存在感。
             if (bubble.kind === "thinking") {
               const isLatest = m.id === lastAssistant?.id && busy;
               return (
@@ -251,9 +252,9 @@ export default function ChatColumn() {
                   key={m.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-2 pl-1 text-xs italic leading-5 text-[#82b4ff]"
+                  className="flex items-start gap-2 border-l-2 border-[var(--color-state-info)]/50 py-0.5 pl-2.5 text-xs italic leading-5 text-[var(--color-state-info)]"
                 >
-                  <span className="inline-block h-1 w-1 shrink-0 animate-pulse rounded-full bg-[#82b4ff]" />
+                  <span className="mt-0.5 shrink-0 not-italic opacity-80">💭</span>
                   <TypewriterText text={bubble.text} animate={isLatest} />
                 </motion.div>
               );
@@ -283,10 +284,10 @@ export default function ChatColumn() {
         </AnimatePresence>
 
         {busy && (
-          <div className="flex items-center gap-2.5 text-xs text-[#8d9bad]">
+          <div className="flex items-center gap-2.5 text-xs text-[var(--color-text-muted)]">
             <span className="flex gap-1">
               {[0, 1, 2].map((i) => (
-                <span key={i} className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#72e4cd]" style={{ animationDelay: `${i * 150}ms` }} />
+                <span key={i} className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent-primary)]" style={{ animationDelay: `${i * 150}ms` }} />
               ))}
             </span>
             {THINKING_LINES[thinkingIdx]}
@@ -300,7 +301,7 @@ export default function ChatColumn() {
               <button
                 key={chip}
                 onClick={() => interrupt(chip === "胎纹还很健康" ? "胎纹健康，旧鞋还能打" : chip)}
-                className="focus-ring rounded-full border border-[#52677c]/60 bg-[#141f2e] px-3 py-1.5 text-xs text-[#b8c4d4] transition-all hover:border-[#72e4cd] hover:text-[#72e4cd]"
+                className="focus-ring rounded-full border border-[var(--color-border-interactive)]/60 bg-[var(--color-surface-raised)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)]"
               >
                 {chip}
               </button>
@@ -323,16 +324,16 @@ export default function ChatColumn() {
           }}
           rows={2}
           placeholder={decisionId ? "接着说——预算、尺码、场地、磨合，随口说我都接得住" : "说说你的场景——几号比赛、打什么场、预算多少、脚什么样…"}
-          className="focus-ring w-full resize-none rounded-lg border border-[#52677c] bg-[#0f1724] p-2.5 text-sm leading-6 text-[#f2f6fb]"
+          className="focus-ring w-full resize-none rounded-lg border border-[var(--color-border-interactive)] bg-[var(--color-surface-base)] p-2.5 text-sm leading-6 text-[var(--color-text-primary)]"
         />
         <div className="mt-2 flex items-center justify-between">
-          <div className="text-[10px] text-[#8d9bad]">
+          <div className="text-[10px] text-[var(--color-text-muted)]">
             {mode === "live_llm" ? "联网·LLM 理解 + 确定性引擎决策" : mode === "replay" ? "离线·黄金轨迹回放" : "离线·本地规则解析"}
           </div>
           <button
             onClick={send}
             disabled={busy && !decisionId}
-            className="focus-ring rounded-lg bg-[#72e4cd] px-4 py-1.5 text-sm font-semibold text-[#07120f] transition-transform hover:-translate-y-0.5 disabled:opacity-40"
+            className="focus-ring rounded-lg bg-[var(--color-accent-primary)] px-4 py-1.5 text-sm font-semibold text-[var(--color-text-onaccent)] transition-transform hover:-translate-y-0.5 disabled:opacity-40"
           >
             {busy && !decisionId ? "…" : "发送"}
           </button>

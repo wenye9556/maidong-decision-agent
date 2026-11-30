@@ -27,21 +27,21 @@ export default function GapStage() {
   const tread = gap?.shoe_condition?.tread_pct;
   const noBuy = gap?.status === "no_purchase_needed" || gap?.status === "defer_purchase";
   const needsInfo = gap?.status === "needs_info";
-  const accent = needsInfo ? "#aab5c6" : noBuy ? "#65d6a4" : "#f5c66d";
+  const accent = needsInfo ? "var(--color-state-unknown)" : noBuy ? "var(--color-state-success)" : "var(--color-state-warning)";
   const verdict = needsInfo ? "信息不足" : gap?.status === "defer_purchase" ? "本场先不买" : noBuy ? "不建议买" : "有缺口";
 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-medium text-[#72e4cd]">01 / WARDROBE GAP</div>
+        <div className="text-xs font-medium text-[var(--color-accent-primary)]">01 / WARDROBE GAP</div>
         <h2 className="mt-1 text-xl font-semibold">先判断该不该买</h2>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {EQUIPMENT.map((item) => (
-          <div key={item.key} className="glass rounded-xl p-3 text-center text-[#82b4ff]">
+          <div key={item.key} className="glass rounded-xl p-3 text-center text-[var(--color-state-info)]">
             <div className="flex justify-center"><EquipmentIcon path={item.path} /></div>
-            <div className="mt-1 text-xs text-[#8d9bad]">{item.label}</div>
-            <div className="text-sm text-[#65d6a4]">×{gap?.owned?.[item.key] ?? "—"}</div>
+            <div className="mt-1 text-xs text-[var(--color-text-muted)]">{item.label}</div>
+            <div className="text-sm text-[var(--color-state-success)]">×{gap?.owned?.[item.key] ?? "—"}</div>
           </div>
         ))}
       </div>
@@ -49,27 +49,27 @@ export default function GapStage() {
       {gap ? (
         <section className="glass rounded-2xl border-l-2 p-5" style={{ borderColor: accent }} aria-live="polite">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#07120f]" style={{ background: accent }}>{verdict}</span>
-            <span className="text-xs text-[#8d9bad]">衣橱证据先于商品推荐</span>
+            <span className="rounded-full px-2.5 py-1 text-xs font-semibold text-[var(--color-text-onaccent)]" style={{ background: accent }}>{verdict}</span>
+            <span className="text-xs text-[var(--color-text-muted)]">衣橱证据先于商品推荐</span>
           </div>
-          <p className="text-[15px] leading-7 text-[#f2f6fb]">{gap.summary}</p>
+          <p className="text-[15px] leading-7 text-[var(--color-text-primary)]">{gap.summary}</p>
           {typeof tread === "number" && (
             <div className="mt-4">
-              <div className="flex items-center gap-3 text-xs text-[#b8c4d4]">
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#141f2e]">
-                  <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${tread}%`, background: tread >= 60 ? "#65d6a4" : "#ff8e98" }} />
+              <div className="flex items-center gap-3 text-xs text-[var(--color-text-secondary)]">
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-raised)]">
+                  <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${tread}%`, background: tread >= 60 ? "var(--color-state-success)" : "var(--color-state-danger)" }} />
                 </div>
                 <span>胎纹剩余 {tread}%（健康 ≥60%）</span>
               </div>
             </div>
           )}
-          <p className="mt-4 text-xs leading-5 text-[#8d9bad]">
+          <p className="mt-4 text-xs leading-5 text-[var(--color-text-muted)]">
             {needsInfo ? "缺少证据时停在追问，不把未知默认成购买理由。" : noBuy ? "决策在衣橱阶段终止，商品漏斗没有启动。" : "缺口确认后才允许系统进入商品候选评估。"}
           </p>
         </section>
       ) : (
-        <div className="glass grid min-h-40 place-items-center rounded-2xl p-5 text-sm text-[#8d9bad]">
-          <div className="text-center"><div className="mb-2 h-2 w-40 animate-pulse rounded bg-[#141f2e]" />等待衣橱比对结果…（按 → 推进）</div>
+        <div className="glass grid min-h-40 place-items-center rounded-2xl p-5 text-sm text-[var(--color-text-muted)]">
+          <div className="text-center"><div className="mb-2 h-2 w-40 animate-pulse rounded bg-[var(--color-surface-raised)]" />等待衣橱比对结果…（按 → 推进）</div>
         </div>
       )}
     </div>

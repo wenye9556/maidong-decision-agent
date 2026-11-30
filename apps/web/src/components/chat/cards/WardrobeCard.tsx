@@ -37,30 +37,30 @@ export default function WardrobeCard() {
 
   return (
     <div className="glass ml-1 max-w-[92%] rounded-2xl p-3">
-      <div className="mb-2 flex items-center gap-3 text-[#82b4ff]">
+      <div className="mb-2 flex items-center gap-3 text-[var(--color-state-info)]">
         <span className="flex items-center gap-1 text-[11px]"><IconShirt size={14} /> ×2</span>
         <span className="flex items-center gap-1 text-[11px]"><IconBandage size={14} /> ×1</span>
         <span className="flex items-center gap-1 text-[11px]"><IconSock size={14} /> ×3</span>
         <span className="flex items-center gap-1 text-[11px]"><IconShoe size={14} /> ×1</span>
       </div>
-      <div className="flex items-center gap-2.5 text-[11px] text-[#8d9bad]">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#0b111b]">
+      <div className="flex items-center gap-2.5 text-[11px] text-[var(--color-text-muted)]">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--color-bg-subtle)]">
           <div
             className="h-full rounded-full transition-[width] duration-500"
-            style={{ width: `${tread}%`, background: tread >= 60 ? "#65d6a4" : "#ff8e98" }}
+            style={{ width: `${tread}%`, background: tread >= 60 ? "var(--color-state-success)" : "var(--color-state-danger)" }}
           />
         </div>
         <span>旧鞋胎纹 {tread}%</span>
         <button
           onClick={flip}
           disabled={busy}
-          className="focus-ring ml-auto shrink-0 rounded-full border border-[#82b4ff] px-2 py-0.5 text-[10px] text-[#82b4ff] transition-colors hover:bg-[#82b4ff] hover:text-[#07120f] disabled:opacity-40"
+          className="focus-ring ml-auto shrink-0 rounded-full border border-[var(--color-state-info)] px-2 py-0.5 text-[10px] text-[var(--color-state-info)] transition-colors hover:bg-[var(--color-state-info)] hover:text-[var(--color-text-onaccent)] disabled:opacity-40"
         >
           {busy ? "重算中…" : tread === 15 ? "试试：胎纹健康" : "恢复：磨损严重"}
         </button>
       </div>
       {noBuy && (
-        <div className="mt-2 rounded-lg bg-[#65d6a4]/10 px-2.5 py-1.5 text-[11px] text-[#65d6a4]">
+        <div className="mt-2 rounded-lg bg-[var(--color-state-success)]/10 px-2.5 py-1.5 text-[11px] text-[var(--color-state-success)]">
           没有佣金驱动的助手才敢说这句话
         </div>
       )}

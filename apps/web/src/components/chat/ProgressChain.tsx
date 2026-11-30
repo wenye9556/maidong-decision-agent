@@ -36,44 +36,66 @@ function useStepConclusions() {
   return conclusions;
 }
 
-/** 决策金线紧凑进度链：嵌在对话顶部，随事件流点亮——agent 思考到哪一步一眼可见 */
+/** 决策金线紧凑进度链：嵌在对话顶部，随事件流点亮——agent 思考到哪一步一眼可见。
+ *  借鉴一流 agent 的任务板模式：底部常驻一行「当前动作」，让用户随时知道 agent 在干什么。 */
 export default function ProgressChain() {
   const status = useDecisionStore((s) => s.status);
   const currentStage = useDecisionStore((s) => s.currentStage);
+  const released = useDecisionStore((s) => s.released);
   const conclusions = useStepConclusions();
   const currentIdx = STAGE_ORDER.indexOf(currentStage);
 
   if (status === "idle") return null;
 
+  const busy = status === "connecting" || status === "streaming";
+  const lastEvent = released.length ? released[released.length - 1] : null;
+  const lastMeaningful = [...released].reverse().find((e) => e.event_type !== "session_started");
+  const actionText = busy
+    ? (lastEvent?.event_type === "thinking" ? lastEvent.summary_text : `正在推进：${STEPS[Math.max(0, currentIdx)].label}…`)
+    : status === "done"
+      ? "决策完成——接着聊，我随时重算"
+      : null;
+
   return (
-    <div className="flex items-center gap-1 overflow-x-auto px-1 pb-2" aria-label="决策进度">
-      {STEPS.map((step, i) => {
-        const isCurrent = i === currentIdx && status !== "done";
-        const isDone = i < currentIdx || conclusions[step.key] !== undefined || status === "done";
-        const conclusion = conclusions[step.key];
-        return (
-          <div key={step.key} className="flex shrink-0 items-center gap-1">
-            {i > 0 && <span className="mx-0.5 h-px w-3 bg-[#52677c]/60" />}
-            <div
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors duration-500 ${
-                isCurrent
-                  ? "border-[#72e4cd]/70 bg-[#72e4cd]/10 text-[#72e4cd]"
-                  : isDone
-                    ? "border-[#72e4cd]/30 text-[#b8c4d4]"
-                    : "border-[#52677c]/40 text-[#52677c]"
-              }`}
-            >
-              {isDone && !isCurrent ? (
-                <span className="text-[#72e4cd]">✓</span>
-              ) : (
-                <span className={`inline-block h-1.5 w-1.5 rounded-full ${isCurrent ? "animate-pulse bg-[#72e4cd]" : "bg-[#52677c]"}`} />
-              )}
-              <span>{step.label}</span>
-              {conclusion && <span className="font-medium text-[#f2f6fb]">{conclusion}</span>}
+    <div className="flex flex-col gap-1 px-1 pb-2" aria-label="决策进度">
+      <div className="flex items-center gap-1 overflow-x-auto">
+        {STEPS.map((step, i) => {
+          const isCurrent = i === currentIdx && status !== "done";
+          const isDone = i < currentIdx || conclusions[step.key] !== undefined || status === "done";
+          const conclusion = conclusions[step.key];
+          return (
+            <div key={step.key} className="flex shrink-0 items-center gap-1">
+              {i > 0 && <span className="mx-0.5 h-px w-3 bg-[var(--color-border-interactive)]/60" />}
+              <div
+                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors duration-500 ${
+                  isCurrent
+                    ? "border-[var(--color-accent-primary)]/70 bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)]"
+                    : isDone
+                      ? "border-[var(--color-accent-primary)]/30 text-[var(--color-text-secondary)]"
+                      : "border-[var(--color-border-interactive)]/40 text-[var(--color-border-interactive)]"
+                }`}
+              >
+                {isDone && !isCurrent ? (
+                  <span className="text-[var(--color-accent-primary)]">✓</span>
+                ) : (
+                  <span className={`inline-block h-1.5 w-1.5 rounded-full ${isCurrent ? "animate-pulse bg-[var(--color-accent-primary)]" : "bg-[var(--color-border-interactive)]"}`} />
+                )}
+                <span>{step.label}</span>
+                {conclusion && <span className="font-medium text-[var(--color-text-primary)]">{conclusion}</span>}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+      {actionText && (
+        <div className="flex items-center gap-1.5 pl-1 text-[11px] text-[var(--color-text-muted)]">
+          {busy && <span className="inline-block h-1.5 w-1.5 animate-ping rounded-full bg-[var(--color-accent-primary)]" />}
+          <span className="truncate">{busy ? actionText : actionText}</span>
+          {busy && lastMeaningful && lastMeaningful.event_type !== "thinking" && (
+            <span className="shrink-0 text-[var(--color-border-interactive)]">· {lastMeaningful.summary_text.slice(0, 24)}</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -41,8 +41,8 @@ export default function FunnelMiniCard({ event }: { event: SSEEventEnvelope }) {
   }
 
   return (
-    <div className="ml-1 flex w-full max-w-[92%] flex-col gap-1.5 rounded-2xl rounded-tl-sm bg-[#141f2e] px-3.5 py-2.5">
-      <div className="flex items-center justify-between text-[11px] text-[#8d9bad]">
+    <div className="ml-1 flex w-full max-w-[92%] flex-col gap-1.5 rounded-2xl rounded-tl-sm bg-[var(--color-surface-raised)] px-3.5 py-2.5">
+      <div className="flex items-center justify-between text-[11px] text-[var(--color-text-muted)]">
         <span>候选收缩实况</span>
         <span>{total} 双入场</span>
       </div>
@@ -52,21 +52,21 @@ export default function FunnelMiniCard({ event }: { event: SSEEventEnvelope }) {
         return (
           <div key={row.gate} className="flex flex-col gap-0.5">
             <div className="flex items-center gap-2">
-              <span className="w-16 shrink-0 text-[10px] text-[#8d9bad]">{GATE_LABELS[row.gate]}</span>
-              <div className="flex h-4 flex-1 items-center overflow-hidden rounded bg-[#0b111b]">
+              <span className="w-16 shrink-0 text-[10px] text-[var(--color-text-muted)]">{GATE_LABELS[row.gate]}</span>
+              <div className="flex h-4 flex-1 items-center overflow-hidden rounded bg-[var(--color-bg-subtle)]">
                 <motion.div
                   initial={{ width: `${Math.max(4, Math.round((row.before / total) * 100))}%` }}
                   animate={{ width: `${pct}%` }}
                   transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                  className="h-full rounded bg-gradient-to-r from-[#72e4cd]/70 to-[#72e4cd]/40"
+                  className="h-full rounded bg-gradient-to-r from-[var(--color-accent-primary)]/70 to-[var(--color-accent-primary)]/40"
                 />
               </div>
-              <span className="w-14 shrink-0 text-right text-[10px] font-medium text-[#f2f6fb]">
+              <span className="w-14 shrink-0 text-right text-[10px] font-medium text-[var(--color-text-primary)]">
                 {row.before}→{row.after}
               </span>
             </div>
             {dying > 0 && row.eliminated.length > 0 && (
-              <div className="ml-[4.5rem] text-[10px] leading-4 text-[#8d9bad]">
+              <div className="ml-[4.5rem] text-[10px] leading-4 text-[var(--color-text-muted)]">
                 {row.eliminated.slice(0, 1).map((e) => `✕ ${e.reasons[0] ?? e.product_id}`).join("")}
                 {row.eliminated.length > 1 && ` 等 ${dying} 双`}
               </div>

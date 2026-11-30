@@ -1,29 +1,34 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
+/* ============ 亮色暖橙·球场风主题 ============
+   设计语义：米白做底（球场边线漆）、篮球橙做主色、深褐黑做字。
+   所有组件引用 var(--color-*) token，不在组件里写死 hex——换主题只改这里。 */
 @theme inline {
-  --color-canvas: #070b12;
-  --color-bg-subtle: #0b111b;
-  --color-surface-base: #0f1724;
-  --color-surface-raised: #141f2e;
-  --color-glass-fill: rgba(17, 27, 42, 0.72);
-  --color-glass-strong: rgba(18, 29, 45, 0.88);
-  --color-text-primary: #f2f6fb;
-  --color-text-secondary: #b8c4d4;
-  --color-text-muted: #8d9bad;
-  --color-accent-primary: #72e4cd;
-  --color-accent-hover: #91edd9;
-  --color-state-info: #82b4ff;
-  --color-state-warning: #f5c66d;
-  --color-state-danger: #ff8e98;
-  --color-state-success: #65d6a4;
-  --color-state-star: #c5a8ff;
-  --color-state-unknown: #aab5c6;
-  --color-text-onaccent: #07120f;
-  --color-border-interactive: #52677c;
+  /* 底色：暖米白（球馆木地板反光的白） */
+  --color-canvas: #f7f2ea;
+  --color-bg-subtle: #fdfaf4;
+  --color-surface-base: #fffdf9;
+  --color-surface-raised: #fff7ec;
+  /* 文字：深褐黑（篮球接缝线的颜色） */
+  --color-text-primary: #221610;
+  --color-text-secondary: #574437;
+  --color-text-muted: #8d7565;
+  /* 主色：篮球橙 */
+  --color-accent-primary: #e8622c;
+  --color-accent-hover: #f08250;
+  --color-text-onaccent: #fff8f2;
+  /* 状态色 */
+  --color-state-info: #4a7fd4;
+  --color-state-warning: #d9a05b;
+  --color-state-danger: #d64541;
+  --color-state-success: #2e9e6b;
+  --color-state-star: #8b5cf6;
+  --color-state-unknown: #a8978a;
+  --color-border-interactive: #d8c7b5;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -36,47 +41,48 @@ body {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* 亮色玻璃：暖白半透明 + 柔暖阴影，不再是暗夜玻璃 */
 .glass {
-  background: rgba(17, 27, 42, 0.72);
-  backdrop-filter: blur(18px) saturate(125%);
-  border: 1px solid rgba(188, 211, 235, 0.14);
+  background: rgba(255, 252, 247, 0.82);
+  backdrop-filter: blur(18px) saturate(115%);
+  border: 1px solid rgba(90, 70, 50, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 16px 48px rgba(0, 0, 0, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 12px 32px rgba(87, 68, 55, 0.1);
 }
 
 .glass-strong {
-  background: rgba(18, 29, 45, 0.88);
-  backdrop-filter: blur(18px) saturate(125%);
-  border-bottom: 1px solid rgba(188, 211, 235, 0.14);
+  background: rgba(255, 250, 242, 0.92);
+  backdrop-filter: blur(18px) saturate(115%);
+  border-bottom: 1px solid rgba(90, 70, 50, 0.12);
 }
 
 .shadow-l1 {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.24),
-    0 8px 24px rgba(0, 0, 0, 0.2);
+    0 1px 2px rgba(87, 68, 55, 0.08),
+    0 6px 18px rgba(87, 68, 55, 0.08);
 }
 
 .shadow-l2 {
   box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.36),
-    0 2px 8px rgba(0, 0, 0, 0.28);
+    0 14px 40px rgba(87, 68, 55, 0.14),
+    0 2px 8px rgba(87, 68, 55, 0.08);
 }
 
 .selected-glow {
   box-shadow:
-    0 0 0 1px rgba(114, 228, 205, 0.28),
-    0 0 28px rgba(114, 228, 205, 0.1);
+    0 0 0 1px rgba(232, 98, 44, 0.32),
+    0 0 28px rgba(232, 98, 44, 0.12);
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #91edd9;
+  outline: 2px solid #f08250;
   outline-offset: 3px;
 }
 
-/* 投影模式：更大字号、更实填充、更粗分隔线 */
+/* 投影模式：更实填充、更大字号 */
 .projector .glass {
-  background: rgba(17, 27, 42, 0.92);
+  background: rgba(255, 252, 247, 0.96);
   backdrop-filter: blur(8px);
 }
 .projector body,
@@ -97,20 +103,18 @@ select:disabled {
 }
 
 ::selection {
-  background: rgba(114, 228, 205, 0.28);
-  color: #f2f6fb;
+  background: rgba(232, 98, 44, 0.22);
+  color: #221610;
 }
 
 @supports not (backdrop-filter: blur(1px)) {
   .glass,
   .glass-strong {
-    background: #0f1724;
+    background: #fffdf9;
   }
 }
 
-/* 组件中大量使用任意值小字号（text-[8px]…text-[13px]），只提升 .text-xs
-   会留下几十处 8—13px 文字，投影仪上不可读。这里按实际用到的类逐一提升；
-   选择器精确匹配字号类，不会误伤 text-[#xxxxxx] 之类的颜色工具类。 */
+/* 组件中大量使用任意值小字号（text-[8px]…text-[13px]），投影模式逐一提升 */
 .projector :is(
   .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\],
   .text-\[12px\], .text-\[13px\], .text-xs
@@ -140,7 +144,7 @@ select:disabled {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #26344a;
+  background: #d8c7b5;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-track {

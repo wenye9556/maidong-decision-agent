@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDecisionStore } from "@/lib/store";
 
@@ -78,21 +79,18 @@ export default function ProfileEditor() {
   };
 
   const numInput =
-    "focus-ring w-full rounded-lg border border-[#52677c] bg-[#0f1724] px-2.5 py-1.5 text-sm text-[#f2f6fb]";
+    "focus-ring w-full rounded-lg border border-[var(--color-border-interactive)] bg-[var(--color-surface-base)] px-2.5 py-1.5 text-sm text-[var(--color-text-primary)]";
   const selCls = numInput;
 
-  return (
-    <>
-      <button
-        onClick={() => setOpen(true)}
-        className="focus-ring rounded-full border border-[#52677c] px-3 py-1 text-[#b8c4d4] transition-colors hover:border-[#72e4cd]"
-        aria-label="编辑个人档案"
-      >
-        示例档案 · {form.base_size}码 · {form.weight_kg}kg · {POSITIONS.find((p) => p.value === form.position)?.label}
-      </button>
+  // 顶栏 glass-strong 的 backdrop-filter 会创建层叠上下文，
+  // 直接把抽屉渲染在里面会被页面上任何根级 z-index 内容遮挡（历史 bug）——
+  // 用 portal 挂到 body，彻底脱离父级层叠上下文。
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => setPortalTarget(document.body), []);
 
-      <AnimatePresence>
-        {open && (
+  const drawer = (
+    <AnimatePresence>
+      {open && (
           <>
             <motion.div
               className="fixed inset-0 z-[90] bg-black/50"
@@ -112,19 +110,19 @@ export default function ProfileEditor() {
             >
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <div className="text-base font-semibold text-[#f2f6fb]">你的档案</div>
-                  <div className="mt-0.5 text-[11px] text-[#8d9bad]">改动直接驱动决策重跑——个性化不是口号</div>
+                  <div className="text-base font-semibold text-[var(--color-text-primary)]">你的档案</div>
+                  <div className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">改动直接驱动决策重跑——个性化不是口号</div>
                 </div>
-                <button onClick={() => setOpen(false)} className="focus-ring rounded-lg border border-[#52677c] px-2 py-1 text-xs text-[#8d9bad]">
+                <button onClick={() => setOpen(false)} className="focus-ring rounded-lg border border-[var(--color-border-interactive)] px-2 py-1 text-xs text-[var(--color-text-muted)]">
                   ✕
                 </button>
               </div>
 
               <div className="flex flex-col gap-3.5">
                 <label className="block">
-                  <span className="mb-1 flex items-center gap-1.5 text-xs text-[#8d9bad]">
+                  <span className="mb-1 flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                     体重（kg）
-                    <span className="rounded bg-[#141f2e] px-1 text-[9px] text-[#aab5c6]">示例·本机 API</span>
+                    <span className="rounded bg-[var(--color-surface-raised)] px-1 text-[9px] text-[var(--color-state-unknown)]">示例·本机 API</span>
                   </span>
                   <input
                     type="number"
@@ -134,11 +132,11 @@ export default function ProfileEditor() {
                     onChange={(e) => setForm({ ...form, weight_kg: Number(e.target.value) })}
                     className={numInput}
                   />
-                  <span className="mt-0.5 block text-[10px] text-[#52677c]">影响缓震匹配：大体重需要更高缓震极限</span>
+                  <span className="mt-0.5 block text-[10px] text-[var(--color-border-interactive)]">影响缓震匹配：大体重需要更高缓震极限</span>
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs text-[#8d9bad]">球鞋尺码（EU）</span>
+                  <span className="mb-1 block text-xs text-[var(--color-text-muted)]">球鞋尺码（EU）</span>
                   <input
                     type="number"
                     min={34}
@@ -148,11 +146,11 @@ export default function ProfileEditor() {
                     onChange={(e) => setForm({ ...form, base_size: Number(e.target.value) })}
                     className={numInput}
                   />
-                  <span className="mt-0.5 block text-[10px] text-[#52677c]">偏窄楦自动按 +0.5 推导</span>
+                  <span className="mt-0.5 block text-[10px] text-[var(--color-border-interactive)]">偏窄楦自动按 +0.5 推导</span>
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs text-[#8d9bad]">位置打法</span>
+                  <span className="mb-1 block text-xs text-[var(--color-text-muted)]">位置打法</span>
                   <select value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} className={selCls}>
                     {POSITIONS.map((p) => (
                       <option key={p.value} value={p.value}>{p.label}</option>
@@ -161,7 +159,7 @@ export default function ProfileEditor() {
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs text-[#8d9bad]">脚型宽度</span>
+                  <span className="mb-1 block text-xs text-[var(--color-text-muted)]">脚型宽度</span>
                   <select value={form.foot_width} onChange={(e) => setForm({ ...form, foot_width: e.target.value })} className={selCls}>
                     {WIDTHS.map((w) => (
                       <option key={w.value} value={w.value}>{w.label}</option>
@@ -169,16 +167,16 @@ export default function ProfileEditor() {
                   </select>
                 </label>
 
-                <label className="flex items-center justify-between rounded-lg bg-[#141f2e] px-3 py-2.5">
-                  <span className="text-xs text-[#b8c4d4]">
+                <label className="flex items-center justify-between rounded-lg bg-[var(--color-surface-raised)] px-3 py-2.5">
+                  <span className="text-xs text-[var(--color-text-secondary)]">
                     比赛必戴硬质护踝
-                    <span className="ml-1.5 rounded bg-[#0f1724] px-1 text-[9px] text-[#aab5c6]">关联旧伤</span>
+                    <span className="ml-1.5 rounded bg-[var(--color-surface-base)] px-1 text-[9px] text-[var(--color-state-unknown)]">关联旧伤</span>
                   </span>
                   <button
                     role="switch"
                     aria-checked={form.brace_required}
                     onClick={() => setForm({ ...form, brace_required: !form.brace_required })}
-                    className={`h-5 w-9 rounded-full transition-colors ${form.brace_required ? "bg-[#72e4cd]" : "bg-[#52677c]"}`}
+                    className={`h-5 w-9 rounded-full transition-colors ${form.brace_required ? "bg-[var(--color-accent-primary)]" : "bg-[var(--color-border-interactive)]"}`}
                   >
                     <span className={`block h-4 w-4 translate-x-0.5 rounded-full bg-white transition-transform ${form.brace_required ? "translate-x-[18px]" : ""}`} />
                   </button>
@@ -189,31 +187,43 @@ export default function ProfileEditor() {
                 <button
                   onClick={apply}
                   disabled={busy || !decisionId}
-                  className="focus-ring rounded-lg bg-[#72e4cd] py-2 text-sm font-semibold text-[#07120f] transition-transform hover:-translate-y-0.5 disabled:opacity-40"
+                  className="focus-ring rounded-lg bg-[var(--color-accent-primary)] py-2 text-sm font-semibold text-[var(--color-text-onaccent)] transition-transform hover:-translate-y-0.5 disabled:opacity-40"
                 >
                   {busy ? "重算中…" : decisionId ? "应用并重跑决策" : "保存（开始决策后生效）"}
                 </button>
                 {applied && (
-                  <div className="rounded-lg border border-[#65d6a4]/40 bg-[#65d6a4]/10 p-2 text-center text-xs text-[#65d6a4]">
+                  <div className="rounded-lg border border-[var(--color-state-success)]/40 bg-[var(--color-state-success)]/10 p-2 text-center text-xs text-[var(--color-state-success)]">
                     已按新档案重算——观察漏斗与推荐变化
                   </div>
                 )}
                 {error && (
-                  <div role="alert" className="rounded-lg border border-[#ff8e98]/40 bg-[#ff8e98]/10 p-2 text-center text-xs text-[#ff8e98]">
+                  <div role="alert" className="rounded-lg border border-[var(--color-state-danger)]/40 bg-[var(--color-state-danger)]/10 p-2 text-center text-xs text-[var(--color-state-danger)]">
                     {error}
                   </div>
                 )}
                 {!decisionId && (
-                  <div className="text-center text-[10px] text-[#8d9bad]">先开始一次决策，编辑才会驱动重跑</div>
+                  <div className="text-center text-[10px] text-[var(--color-text-muted)]">先开始一次决策，编辑才会驱动重跑</div>
                 )}
-                <div className="mt-1 rounded-lg bg-[#141f2e] p-2.5 text-[10px] leading-4 text-[#8d9bad]">
+                <div className="mt-1 rounded-lg bg-[var(--color-surface-raised)] p-2.5 text-[10px] leading-4 text-[var(--color-text-muted)]">
                   演示档案（示例数据）。字段会提交到本机 API 参与确定性重算，不发送到第三方；调试与审计输出自动脱敏为 [SENSITIVE:*]。
                 </div>
               </div>
             </motion.aside>
           </>
         )}
-      </AnimatePresence>
+    </AnimatePresence>
+  );
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="focus-ring rounded-full border border-[var(--color-border-interactive)] px-3 py-1 text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)]"
+        aria-label="编辑个人档案"
+      >
+        示例档案 · {form.base_size}码 · {form.weight_kg}kg · {POSITIONS.find((p) => p.value === form.position)?.label}
+      </button>
+      {portalTarget ? createPortal(drawer, portalTarget) : null}
     </>
   );
 }

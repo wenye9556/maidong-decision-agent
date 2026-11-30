@@ -54,35 +54,35 @@ export default function AuthStage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="text-xs font-medium text-[#72e4cd]">04 / AUTHORIZATION</div>
+        <div className="text-xs font-medium text-[var(--color-accent-primary)]">04 / AUTHORIZATION</div>
         <h2 className="mt-1 text-xl font-semibold">允许系统做什么</h2>
-        <p className="mt-1 text-xs leading-5 text-[#8d9bad]">默认 L0。每次只执行一个明确动作，授权只写本地模拟审计。</p>
+        <p className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">默认 L0。每次只执行一个明确动作，授权只写本地模拟审计。</p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {LEVELS.map((level) => (
           <div key={level.level} className={`glass flex items-center justify-between gap-3 rounded-xl p-3.5 ${!level.enabled ? "opacity-50" : ""} ${granted === level.level ? "selected-glow" : ""}`}>
             <div>
-              <div className="text-sm font-semibold text-[#f2f6fb]">{level.label}</div>
-              <div className="mt-1 text-xs leading-5 text-[#8d9bad]">{level.desc}</div>
+              <div className="text-sm font-semibold text-[var(--color-text-primary)]">{level.label}</div>
+              <div className="mt-1 text-xs leading-5 text-[var(--color-text-muted)]">{level.desc}</div>
             </div>
             {level.enabled && level.level > 0 && (
-              <button onClick={() => authorize(level.level)} disabled={busy || granted !== null} className="focus-ring shrink-0 rounded-lg border border-[#72e4cd] px-3 py-1.5 text-xs text-[#72e4cd] transition-colors hover:bg-[#72e4cd] hover:text-[#07120f] disabled:opacity-40">
+              <button onClick={() => authorize(level.level)} disabled={busy || granted !== null} className="focus-ring shrink-0 rounded-lg border border-[var(--color-accent-primary)] px-3 py-1.5 text-xs text-[var(--color-accent-primary)] transition-colors hover:bg-[var(--color-accent-primary)] hover:text-[var(--color-text-onaccent)] disabled:opacity-40">
                 {granted === level.level ? "已模拟授权" : level.level === 2 ? "确认生成清单" : "确认模拟提醒"}
               </button>
             )}
-            {level.level === 0 && <span className="rounded-full bg-[#141f2e] px-2 py-1 text-[11px] text-[#8d9bad]">当前默认</span>}
+            {level.level === 0 && <span className="rounded-full bg-[var(--color-surface-raised)] px-2 py-1 text-[11px] text-[var(--color-text-muted)]">当前默认</span>}
           </div>
         ))}
       </div>
-      {error && <div role="alert" className="rounded-lg border border-[#ff8e98]/40 bg-[#ff8e98]/10 p-3 text-xs text-[#ff8e98]">{error}</div>}
+      {error && <div role="alert" className="rounded-lg border border-[var(--color-state-danger)]/40 bg-[var(--color-state-danger)]/10 p-3 text-xs text-[var(--color-state-danger)]">{error}</div>}
       {granted !== null && auditId && (
-        <section className="glass rounded-2xl border-l-2 border-[#65d6a4] p-4" aria-live="polite">
-          <div className="text-xs text-[#8d9bad]">模拟策略已写入本地审计</div>
-          <div className="mt-1 font-mono text-xs text-[#82b4ff]">{auditId}</div>
-          <div className="mt-3 rounded-lg bg-[#141f2e] p-3 text-xs leading-6 text-[#b8c4d4]">
+        <section className="glass rounded-2xl border-l-2 border-[var(--color-state-success)] p-4" aria-live="polite">
+          <div className="text-xs text-[var(--color-text-muted)]">模拟策略已写入本地审计</div>
+          <div className="mt-1 font-mono text-xs text-[var(--color-state-info)]">{auditId}</div>
+          <div className="mt-3 rounded-lg bg-[var(--color-surface-raised)] p-3 text-xs leading-6 text-[var(--color-text-secondary)]">
             {granted === 2 ? (
               <>
-                <div className="font-semibold text-[#f2f6fb]">领券与试穿核验清单（模拟生成，不真实执行）</div>
+                <div className="font-semibold text-[var(--color-text-primary)]">领券与试穿核验清单（模拟生成，不真实执行）</div>
                 <ul className="mt-1 list-inside list-disc">
                   <li>下单前：逐张确认券门槛、适用配色、运费与退换条件{topPlan ? `（${topPlan.product_name}，条件到手价 ¥${topPlan.price_quote.final_price}）` : ""}</li>
                   <li>到货当晚：带硬质护踝+比赛厚袜，室内地毯试穿 15 分钟</li>
@@ -92,12 +92,12 @@ export default function AuthStage() {
               </>
             ) : (
               <>
-                <div className="font-semibold text-[#f2f6fb]">售罄盯守策略（模拟，不会真实通知）</div>
+                <div className="font-semibold text-[var(--color-text-primary)]">售罄盯守策略（模拟，不会真实通知）</div>
                 <ul className="mt-1 list-inside list-disc"><li>目标：{topPlan?.product_name ?? "当前主推款"}的目标尺码</li><li>策略：仅在本地演示审计中记录触发条件，不创建平台提醒</li></ul>
               </>
             )}
           </div>
-          <div className="mt-2 text-[11px] leading-5 text-[#8d9bad]">SIMULATED_POLICY_DEMO_NO_EXTERNAL_EXECUTION · 不下单 · 不真实执行 · 不会真发通知</div>
+          <div className="mt-2 text-[11px] leading-5 text-[var(--color-text-muted)]">SIMULATED_POLICY_DEMO_NO_EXTERNAL_EXECUTION · 不下单 · 不真实执行 · 不会真发通知</div>
         </section>
       )}
     </div>

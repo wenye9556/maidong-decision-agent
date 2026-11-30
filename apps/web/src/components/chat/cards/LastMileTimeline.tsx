@@ -14,17 +14,17 @@ const STEPS = [
 ];
 
 const TONE_COLORS: Record<string, string> = {
-  now: "#72e4cd",
-  key: "#f5c66d",
-  backup: "#aab5c6",
-  normal: "#82b4ff",
-  goal: "#65d6a4",
+  now: "var(--color-accent-primary)",
+  key: "var(--color-state-warning)",
+  backup: "var(--color-state-unknown)",
+  normal: "var(--color-state-info)",
+  goal: "var(--color-state-success)",
 };
 
 export default function LastMileTimeline() {
   return (
     <div className="glass ml-1 max-w-[92%] rounded-2xl p-3">
-      <div className="mb-2 text-xs font-semibold text-[#f2f6fb]">到周六的陪跑计划</div>
+      <div className="mb-2 text-xs font-semibold text-[var(--color-text-primary)]">到周六的陪跑计划</div>
       <div className="flex flex-col">
         {STEPS.map((step, i) => (
           <div key={i} className="flex gap-2.5">
@@ -33,13 +33,13 @@ export default function LastMileTimeline() {
                 className="mt-1 inline-block h-2 w-2 shrink-0 rounded-full"
                 style={{ background: TONE_COLORS[step.tone], boxShadow: step.tone === "key" ? `0 0 8px ${TONE_COLORS[step.tone]}` : "none" }}
               />
-              {i < STEPS.length - 1 && <span className="w-px flex-1 bg-[#52677c]/40" />}
+              {i < STEPS.length - 1 && <span className="w-px flex-1 bg-[var(--color-border-interactive)]/40" />}
             </div>
             <div className="pb-2.5">
               <div className="text-[11px] font-medium" style={{ color: TONE_COLORS[step.tone] }}>
                 {step.day} · {step.action}
               </div>
-              <div className="mt-0.5 text-[10px] leading-4 text-[#8d9bad]">{step.detail}</div>
+              <div className="mt-0.5 text-[10px] leading-4 text-[var(--color-text-muted)]">{step.detail}</div>
             </div>
           </div>
         ))}

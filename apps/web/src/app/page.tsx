@@ -32,7 +32,7 @@ function WorkbenchInner() {
   }, [projector]);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#070b12] text-[#f2f6fb] lg:h-[100dvh]">
+    <div className="flex min-h-[100dvh] flex-col bg-[var(--color-canvas)] text-[var(--color-text-primary)] lg:h-[100dvh]">
       <AnimatePresence>
         {mounted && hookVisible && <HookOverlay onDismiss={() => setHookVisible(false)} />}
       </AnimatePresence>
@@ -46,7 +46,7 @@ function WorkbenchInner() {
       </main>
       <AuditDrawer />
       <CockpitHotkeys />
-      <div className="pointer-events-none relative bottom-auto left-auto z-30 px-4 pb-2 text-center text-[10px] text-[#52677c] lg:fixed lg:bottom-1.5 lg:left-3 lg:px-0 lg:pb-0 lg:text-left">
+      <div className="pointer-events-none relative bottom-auto left-auto z-30 px-4 pb-2 text-center text-[10px] text-[var(--color-border-interactive)] lg:fixed lg:bottom-1.5 lg:left-3 lg:px-0 lg:pb-0 lg:text-left">
         演示数据：真实商品快照 + 标注模拟内容 · 不做医疗建议 · 不代下单
       </div>
     </div>
@@ -55,7 +55,7 @@ function WorkbenchInner() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="flex min-h-[100dvh] items-center justify-center bg-[#070b12] text-[#8d9bad]">加载中…</div>}>
+    <Suspense fallback={<div className="flex min-h-[100dvh] items-center justify-center bg-[var(--color-canvas)] text-[var(--color-text-muted)]">加载中…</div>}>
       <WorkbenchInner />
     </Suspense>
   );

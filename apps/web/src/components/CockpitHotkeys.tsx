@@ -32,11 +32,11 @@ export default function CockpitHotkeys() {
   if (total === 0) return null;
 
   return (
-    <div className="fixed bottom-3 right-4 z-50 flex items-center gap-2 rounded-full border border-[#52677c]/60 bg-[#141f2e] px-3 py-1.5 text-[11px] text-[#b8c4d4] shadow-l1">
-      <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#72e4cd]" />
+    <div className="fixed bottom-3 right-4 z-50 flex items-center gap-2 rounded-full border border-[var(--color-border-interactive)]/60 bg-[var(--color-surface-raised)] px-3 py-1.5 text-[11px] text-[var(--color-text-secondary)] shadow-l1">
+      <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-accent-primary)]" />
       <span>驾驶舱 {released}/{total}</span>
-      <span className="hidden text-[#8d9bad] md:inline">→ 下一事件 · ⇧→ 阶段 · A 全部</span>
-      <button onClick={togglePresenterControl} className="focus-ring rounded-full border border-[#52677c] px-2 py-0.5 text-[#72e4cd]">
+      <span className="hidden text-[var(--color-text-muted)] md:inline">→ 下一事件 · ⇧→ 阶段 · A 全部</span>
+      <button onClick={togglePresenterControl} className="focus-ring rounded-full border border-[var(--color-border-interactive)] px-2 py-0.5 text-[var(--color-accent-primary)]">
         {presenterControl ? "手动" : "自动"}
       </button>
     </div>
