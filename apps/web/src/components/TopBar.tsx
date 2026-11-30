@@ -16,6 +16,8 @@ export default function TopBar() {
   const enabled3D = useDecisionStore((state) => state.enabled3D);
   const manifest = useDecisionStore((state) => state.manifest);
   const toggle3D = useDecisionStore((state) => state.toggle3D);
+  const auditOpen = useDecisionStore((state) => state.auditOpen);
+  const toggleAudit = useDecisionStore((state) => state.toggleAudit);
   const setMode = useDecisionStore((state) => state.setMode);
   const setManifest = useDecisionStore((state) => state.setManifest);
   const [manifestError, setManifestError] = useState(false);
@@ -86,9 +88,16 @@ export default function TopBar() {
         <button
           onClick={toggle3D}
           aria-pressed={enabled3D}
-          className="focus-ring rounded-md border border-[#52677c] px-2 py-1 text-[#b8c4d4] transition-colors hover:border-[#72e4cd]"
+          className="focus-ring hidden rounded-md border border-[#52677c] px-2 py-1 text-[#b8c4d4] transition-colors hover:border-[#72e4cd] sm:inline"
         >
           {enabled3D ? "3D ON" : "2D DOM"}
+        </button>
+        <button
+          onClick={toggleAudit}
+          aria-pressed={auditOpen}
+          className="focus-ring rounded-md border border-[#72e4cd]/50 bg-[#72e4cd]/5 px-2.5 py-1 text-[#72e4cd] transition-colors hover:bg-[#72e4cd]/15"
+        >
+          审计轨迹{auditOpen ? " · 开" : ""}
         </button>
       </div>
     </header>

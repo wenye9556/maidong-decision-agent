@@ -488,6 +488,9 @@ FAST_INTENT_RULES = (
     # (正则, patch 键, 值)。数字类意图一律交给抽取链路，这里只兜底非数字意图。
     (re.compile(r"不想磨合|零磨合|马上穿|直接打"), {"max_breakin_sessions": 0}),
     (re.compile(r"不戴护踝|不用护踝|摘了护踝|没有护踝"), {"brace_required": False}),
+    # 衣橱缺口的用户事实确认：胎纹健康 → 不该买分支；磨平 → 确认缺口
+    (re.compile(r"胎纹.{0,4}(健康|还行|还好|没事)|旧鞋.{0,4}(能穿|还能打)"), {"wardrobe_tread_override": 80}),
+    (re.compile(r"(确实|真的).{0,4}磨平|磨平|打滑"), {"wardrobe_tread_override": 10}),
 )
 
 HARD_TO_PATCH_KEYS = ("budget", "court", "deadline_days", "brace_required", "size_hint")

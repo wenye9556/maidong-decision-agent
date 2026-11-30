@@ -5,11 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { AnimatePresence } from "framer-motion";
 import TopBar from "@/components/TopBar";
-import GoldenThreadNav from "@/components/GoldenThreadNav";
-import LeftColumn from "@/components/LeftColumn";
 import ChatColumn from "@/components/chat/ChatColumn";
-import CenterStage from "@/components/CenterStage";
-import RightColumn from "@/components/RightColumn";
+import AuditDrawer from "@/components/AuditDrawer";
 import CockpitHotkeys from "@/components/CockpitHotkeys";
 import HookOverlay from "@/components/HookOverlay";
 
@@ -40,20 +37,16 @@ function WorkbenchInner() {
         {mounted && hookVisible && <HookOverlay onDismiss={() => setHookVisible(false)} />}
       </AnimatePresence>
       <TopBar />
-      <GoldenThreadNav />
-      <div className="flex flex-1 flex-col gap-4 overflow-visible px-4 pb-6 pt-4 lg:overflow-hidden lg:flex-row lg:px-6 lg:pb-4 lg:pt-0">
-        <aside className="w-full shrink-0 overflow-visible lg:w-80 lg:overflow-hidden">
+      {/* 对话是唯一主角：居中限宽，审计轨迹收进右侧抽屉。
+          这不再是"带聊天窗的仪表盘"——是有完整审计底牌的对话式 agent。 */}
+      <main className="flex flex-1 justify-center overflow-hidden px-3 pb-3 pt-2 sm:px-4">
+        <div className="flex w-full max-w-3xl flex-col overflow-hidden">
           <ChatColumn />
-        </aside>
-        <main className="min-w-0 flex-1 overflow-visible rounded-2xl bg-[#0b111b] p-3 sm:p-4 lg:overflow-y-auto lg:p-6">
-          <CenterStage />
-        </main>
-        <aside className="w-full shrink-0 overflow-visible lg:w-[352px] lg:overflow-y-auto">
-          <RightColumn />
-        </aside>
-      </div>
+        </div>
+      </main>
+      <AuditDrawer />
       <CockpitHotkeys />
-      <div className="pointer-events-none relative bottom-auto left-auto z-50 px-4 pb-4 text-[11px] text-[#8d9bad] lg:fixed lg:bottom-2 lg:left-3 lg:px-0 lg:pb-0">
+      <div className="pointer-events-none relative bottom-auto left-auto z-30 px-4 pb-2 text-center text-[10px] text-[#52677c] lg:fixed lg:bottom-1.5 lg:left-3 lg:px-0 lg:pb-0 lg:text-left">
         演示数据：真实商品快照 + 标注模拟内容 · 不做医疗建议 · 不代下单
       </div>
     </div>
@@ -62,7 +55,7 @@ function WorkbenchInner() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="flex min-h-[100dvh] items-center justify-center text-[#8d9bad]">加载中…</div>}>
+    <Suspense fallback={<div className="flex min-h-[100dvh] items-center justify-center bg-[#070b12] text-[#8d9bad]">加载中…</div>}>
       <WorkbenchInner />
     </Suspense>
   );

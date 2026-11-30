@@ -39,7 +39,10 @@ interface DecisionState {
   constraintCards: ConstraintCardView[];
   manifest: DemoManifest | null;
   enabled3D: boolean;
+  auditOpen: boolean;
   toggle3D: () => void;
+  setAuditOpen: (open: boolean) => void;
+  toggleAudit: () => void;
   setMode: (mode: DemoMode) => void;
   setManifest: (manifest: DemoManifest) => void;
   setError: (message: string) => void;
@@ -72,7 +75,10 @@ export const useDecisionStore = create<DecisionState>((set, get) => ({
   constraintCards: [],
   manifest: null,
   enabled3D: true,
+  auditOpen: false,
   toggle3D: () => set((state) => ({ enabled3D: !state.enabled3D })),
+  setAuditOpen: (open) => set({ auditOpen: open }),
+  toggleAudit: () => set((state) => ({ auditOpen: !state.auditOpen })),
   setMode: (mode) => set({ mode }),
   setManifest: (manifest) => set({ manifest }),
   setError: (message) => set({ status: "error", errorMessage: message }),
