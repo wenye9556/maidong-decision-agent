@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useDecisionStore } from "@/lib/store";
+import LastMileTimeline from "@/components/chat/cards/LastMileTimeline";
 
 /** 授权卡（对话内嵌版）：陪跑最后一公里清单 + L1/L2 确认 */
 export default function AuthCard() {
@@ -27,19 +28,8 @@ export default function AuthCard() {
   return (
     <div className="glass ml-1 max-w-[92%] rounded-2xl p-3">
       <div className="mb-2 text-xs font-semibold text-[#f2f6fb]">陪你走完最后一公里</div>
-      <ul className="flex flex-col gap-1.5 text-[11px] leading-5 text-[#b8c4d4]">
-        <li className="flex items-start gap-1.5">
-          <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-[#72e4cd]" />
-          下单前：确认店铺券+平台券都能领（条件到手价成立的前提）
-        </li>
-        <li className="flex items-start gap-1.5">
-          <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-[#72e4cd]" />
-          周三到货当晚：带护踝+厚袜，室内地毯试穿 15 分钟，侧向滑步试空间
-        </li>
-        <li className="flex items-start gap-1.5">
-          <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-[#72e4cd]" />
-          不合适：周四上午退换，备选方案次日达，周六前还来得及
-        </li>
+      <LastMileTimeline />
+      <ul className="mt-2 flex flex-col gap-1.5 border-t border-[#52677c]/30 pt-2 text-[11px] leading-5 text-[#b8c4d4]">
         <li className="flex items-start gap-1.5">
           <span className="mt-1 inline-block h-1 w-1 shrink-0 rounded-full bg-[#c5a8ff]" />
           顺路：Witness 8 补货了喊你（模拟盯守）

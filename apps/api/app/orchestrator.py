@@ -367,9 +367,43 @@ def run_pipeline(
         },
     )
 
-    # ---- Step 6: 黄金答案（确定性模板+证据槽）----
+    # ---- Step 6: 黄金答案（确定性模板+证据槽；live 模式追加 LLM 解说之声）----
     golden = build_golden_answer(out, constraints)
-    send("golden_answer", "auth", "决策报告生成完毕", {"text": golden, "plans_count": len(plans)})
+    voice_text = None
+    if ctx.mode == "live_llm" and plans:
+        try:
+            from .voice import voice_for_golden_answer
+
+            top = plans[0]
+            pq = top["price_quote"]
+            voice_facts = {
+                "funnel_counts": counts,
+                "rejected": [
+                    {
+                        "name": nr["product_name"],
+                        "reason": nr["rejection_reasons"][0]["reason"] if nr["rejection_reasons"] else "",
+                        "bonus": nr.get("preference_bonus_shown") or 0,
+                    }
+                    for nr in out.get("notable_rejections", [])
+                ],
+                "plan": {
+                    "name": top["product_name"],
+                    "price": pq["final_price"],
+                    "position": pq["timing_inputs"]["price_position"],
+                    "buffer": pq["timing_inputs"]["arrival_buffer_days"],
+                    "cost_note": top.get("cost_per_game_note", ""),
+                },
+                "uncertain": "鞋舌与护踝兼容性不确定，建议到货试穿核验" if top["fit_report"]["verdict"] == "conditional" else "",
+            }
+            voice_text = voice_for_golden_answer(voice_facts)
+        except Exception:
+            voice_text = None  # 任何失败都用模板，体验无差别降级
+    send(
+        "golden_answer",
+        "auth",
+        "决策报告生成完毕",
+        {"text": golden, "voice": voice_text, "plans_count": len(plans)},
+    )
 
     send("done", "meta", "决策流水线完成", {"funnel_counts": counts})
 
